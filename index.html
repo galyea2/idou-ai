@@ -352,7 +352,7 @@ body.tired #chLoc::after{content:'考えを情報整理しに';position:absolute
 .opG{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px}.opC{background:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.06)}.opC b{font-size:26px}.opC h4{margin:8px 0 4px;font:900 18px "Zen Kaku Gothic New"}.opC p{margin:0;font-size:14px;line-height:1.8;color:#5b606b}
 .opK{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px;align-items:start}.opK h4{font:900 18px "Zen Kaku Gothic New";margin:0 0 12px}.opK ul{margin:0;padding-left:1.2em;line-height:2;font-size:15px;color:#3a3f49}.opN{font-size:12px;line-height:1.9;color:#7a7f89;margin-top:16px}
 #opF{background:#14161b;color:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px}#opF h4{color:#fff}#opF label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:rgba(255,255,255,.75)}#opF input,#opF select,#opF textarea{font:500 15px "Zen Kaku Gothic New",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff}#opF select option{color:#14161b}#opF .btn{margin-top:6px;align-self:flex-start}.opP{font-size:11px;color:rgba(255,255,255,.5);margin:0}.opM{margin:0;font-size:14px;color:#ffd769;min-height:1em}
-#opAdmin{border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:13px;line-height:1.7;max-height:260px;overflow:auto}#opAdmin div{padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+.opFlow{list-style:none;counter-reset:f;margin:18px 0;padding:0;display:grid;gap:10px}.opFlow li{counter-increment:f;position:relative;padding:10px 12px 10px 46px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.6}.opFlow li::before{content:counter(f);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:#2bb5a0;color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}.opFlow b{display:block}#opAdmin{border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:13px;line-height:1.7;max-height:260px;overflow:auto}#opAdmin div{padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
 #title .s-sanct{background:radial-gradient(ellipse at 50% 0%,#3a2614,#120b07 60%,#080504);color:#f6ecd8;--pt:#fff3d6;--ps:#e9dcc2;padding-bottom:120px}
 .s-sanct .eyebrow{color:#e8c15a}.s-sanct .body{color:#e9dcc2}
 .scG{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
@@ -717,6 +717,34 @@ body.droneOn #hud>*{visibility:hidden!important}body.droneOn #toast{visibility:h
 .xsTx .xH2{font-size:clamp(22px,2.1vw,30px)!important;white-space:nowrap}
 @media (max-width:980px){.xsTx .xH2{white-space:normal}}
 </style>
+<style>
+/* ===== ローディング（パラパラ漫画） ===== */
+#ldx{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#fffaf0 0%,#efe6d4 70%,#e4d8c2 100%);color:#2b2620;padding:18px;overflow:auto}
+#ldx[hidden]{display:none}
+.ldIn{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.ldEy{margin:0;font:700 11px/1 "Orbitron",sans-serif;letter-spacing:.35em;color:#9c8460}
+.ldCopy{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(17px,4.6vw,22px);letter-spacing:.06em}
+.ldBook{position:relative;width:100%;aspect-ratio:3/2;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ldStack{position:absolute;inset:6px -6px -8px 6px;border-radius:6px;background:#f6efdf;box-shadow:0 1px 0 #ddd0b5,0 3px 0 #efe4cd,0 5px 0 #ddd0b5,0 7px 0 #efe4cd,0 18px 34px rgba(80,60,30,.28)}
+.ldPg{position:absolute;inset:0;border-radius:4px;background-size:1100% 600%;background-color:#fbf6e8;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(120,100,70,.18)}
+.ldCurl{position:absolute;right:0;bottom:0;width:22%;height:30%;pointer-events:none;background:linear-gradient(135deg,transparent 50%,rgba(0,0,0,.06) 52%,#efe4cc 56%,#fffaf0 75%,#e8dcc2 100%);border-top-left-radius:60% 40%;opacity:0;transform-origin:100% 100%}
+.ldCurl.on{animation:ldCurl .11s ease-out}
+@keyframes ldCurl{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.25)}}
+.ldBub{position:absolute;left:8%;top:6%;max-width:62%;padding:8px 14px;border-radius:999px;background:#fff;border:2px solid #3a332b;font:700 clamp(12px,3.4vw,15px)/1.4 "Zen Maru Gothic",sans-serif;box-shadow:0 3px 0 rgba(58,51,43,.15);opacity:0;transform:translateY(6px) scale(.96)}
+.ldBub:after{content:'';position:absolute;left:24px;bottom:-12px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #3a332b}
+.ldBub.on{animation:ldBub .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes ldBub{to{opacity:1;transform:none}}
+.ldMode{margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:var(--c,#555);color:#fff;font-weight:800;font-size:15px;transition:background .3s}
+.ldMode i{display:inline-flex;width:18px;height:18px}.ldMode svg{width:100%;height:100%}
+.ldBar{width:100%;height:8px;border-radius:99px;background:rgba(120,100,70,.16);overflow:hidden}
+.ldBar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#3ca66a,#f08a24,#2f7de1,#8a5cd6,#1d4fa8,#0f8fb8,#c43a6e);background-size:560px 100%;transition:width .2s}
+.ldTx{margin:0;font-size:13px;color:#6b5d4a;min-height:1.4em}
+.ldHint{margin:0;font-size:11px;color:#9c8c74}
+.ldErr{display:flex;flex-direction:column;gap:8px;align-items:center;padding:14px;border-radius:14px;background:#fff;border:1px solid #e3d6bd;font-size:13px;color:#5b4f40}
+.ldErr[hidden]{display:none}.ldErr b{font-size:15px;color:#2b2620}
+.ldErr button{font:inherit;font-weight:800;padding:10px 20px;border-radius:999px;border:0;background:#2b2620;color:#fff;cursor:pointer}.ldErr button.sub{background:transparent;color:#6b5d4a;text-decoration:underline;padding:4px}
+@media (max-height:640px){.ldIn{gap:8px}.ldBook{width:78%}.ldHint{display:none}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -827,10 +855,10 @@ body.droneOn #hud>*{visibility:hidden!important}body.droneOn #toast{visibility:h
 <article><b>🤖</b><h4>AIが暮らす街</h4><p>AIのキャラクターを住ませて、街でどう動き、何を話すかを観察する実験。</p></article></div>
 <p class="big1">ひとつの街を、<em>百通り</em>に。<br>あなたのアイデアで、早稲田がもうひとつ増える。</p></div></section>
 <section class="pgS"><div class="wrap"><p class="eyebrow">FLOW</p><h2 class="h2">参加の流れ（予定）</h2><ol class="flow"><li><b>1</b>下のフォームで、やってみたいことを送る</li><li><b>2</b>準備ができた順に、作者から連絡</li><li><b>3</b>街のデータと見本を受けとる</li><li><b>4</b>作って、みんなに公開する</li></ol></div></section>
-<section class="pgS" id="pgForm"><div class="wrap two"><div><p class="eyebrow">ENTRY</p><h2 class="h2">使ってみたい人は、ひとこと。</h2><p class="opN">街のデータは、国土交通省 PLATEAU 3D都市モデル・国土地理院 標高タイル・© OpenStreetMap contributors（ODbL）をもとに加工したものです。公開時は出典とライセンス条件を守って使っていただきます。実在のお店や大学の公式とは関係ありません。</p></div><form id="opF" autocomplete="off"><h4>使ってみたい人は、ひとこと</h4><label>お名前・ニックネーム<input id="opName" maxlength="30" required></label><label>所属（任意）<input id="opOrg" maxlength="40" placeholder="例：〇〇ゼミ、商店会、個人"></label>
+<section class="pgS" id="pgForm"><div class="wrap two"><div><p class="eyebrow">ENTRY</p><h2 class="h2">使ってみたい人は、ひとこと。</h2><ol class="opFlow"><li><b>申し込む</b>このフォームから、やってみたいことを送る</li><li><b>確認</b>内容を読んで、作者からメールでご連絡</li><li><b>キットが届く</b>街のデータ・3Dモデル・スターター一式。あなたのClaudeに渡せば、同じ早稲田の空間で作りはじめられます</li></ol><p class="opN">街のデータは、国土交通省 PLATEAU 3D都市モデル・国土地理院 標高タイル・© OpenStreetMap contributors（ODbL）をもとに加工したものです。公開時は出典とライセンス条件を守って使っていただきます。実在のお店や大学の公式とは関係ありません。</p></div><form id="opF" autocomplete="off"><h4>使ってみたい人は、ひとこと</h4><label>お名前・ニックネーム<input id="opName" maxlength="30" required></label><label>所属（任意）<input id="opOrg" maxlength="40" placeholder="例：〇〇ゼミ、商店会、個人"></label>
 <label>つくりたいもの<select id="opKind"><option>ゲーム</option><option>防災シミュレーション</option><option>まちづくり</option><option>授業・ゼミ</option><option>お店・商店街</option><option>研究</option><option>その他</option></select></label>
 <label>やってみたいこと<textarea id="opWhat" maxlength="300" rows="3" required placeholder="例：新入生向けに、早稲田の坂と古本屋をめぐるスタンプラリーを作りたい"></textarea></label>
-<label>連絡先（任意・メールやSNS）<input id="opMail" maxlength="80"></label><p class="opP">連絡先は、このページの作者だけが見られます。</p><button class="btn" type="submit">参加したい</button><p id="opMsg" class="opM"></p><div id="opAdmin" hidden></div></form></div></section>
+<label>メールアドレス（キットのお届け先）<input id="opMail" type="email" maxlength="80" required></label><p class="opP">送っていただいた内容とメールアドレスは、このページの作者だけが見られます。</p><button class="btn" type="submit">申し込む</button><p id="opMsg" class="opM"></p><div id="opAdmin" hidden></div></form></div></section>
 <footer class="pgF"><button class="pgX">← トップへもどる</button></footer></div>
 <div class="pg dark" id="pgChurch" hidden><div class="pgBar"><button class="pgX">← もどる</button><span>SPECIAL ─ AI × CHURCH</span><button class="pgX ico" aria-label="閉じる">✕</button></div>
 <header class="pgH"><img src="church_kv.jpg" alt=""><div class="pgHc"><p class="eyebrow">Special Feature</p><h1 class="min">AI時代に、<br><em>教会最強説。</em></h1><p>答えはAIが出してくれる。<br>じゃあ、考えを<b>整理する場所</b>はどこにある？</p></div><div class="cScroll">SCROLL</div></header>
@@ -863,6 +891,208 @@ body.droneOn #hud>*{visibility:hidden!important}body.droneOn #toast{visibility:h
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>/* meshoptimizer decoder (MIT, Arseny Kapoulkine) */
+// This file is part of meshoptimizer library and is distributed under the terms of MIT License.
+// Copyright (C) 2016-2026, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+var MeshoptDecoder = (function () {
+	// Built with clang version 22.1.0-wasi-sdk
+	// Built from meshoptimizer 1.3
+	var wasm_base =
+		'b9H79Tebbbe8Fv9Gbb9Gvuuuuueu9Giuuub9Geueu9Giuuueuixkbeeeddddillviebeoweuecj:Gdkr;Neqo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbeY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVbdE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbiL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtblK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949WboY9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVJ9V29VVbrl79IV9Rbwq;X8:kdbk:kYi5ud9:du8Jjjjjbcjq9Rgv8Kjjjjbc9:hodnalTmbcuhoaiRbbgrc;WeGc:Ge9hmbarcsGgwce0mbc9:hoalcufadcd4cbawEgDadfgrcKcaawEgqaraq0Egk6mbaicefhxcj;abad9Uc;WFbGcjdadca0EhmaialfgPar9Rgoadfhsavaoadz:jjjjbgzceVhHcbhOdndninaeaO9nmeaPax9RaD6mdamaeaO9RaOamfgoae6EgAcsfglc9WGhCaAcethXaxaDfhiaOaeaoaeao6E9RhQalcl4cifcd4hLazcjdfaAfhKcbhYabaOad2fg8AhEaHh3incbh5dnawTmbaxaYcd4fRbbh5kcbh8Eazcjdfhqinaih8Fdndndndna5a8Ecet4ciGgoc9:fPdebdkaPa8F9RaA6mrazcjdfa8EaA2fa8FaAz:jjjjb8Aa8FaAfhixdkazcjdfa8EaA2fcbaAz:kjjjb8Aa8FhixekaPa8F9RaL6mva8FaLfhidnaCTmbaPai9RcK6mbaocdtc:q:G:cjbfcj:G:cjbawEhaczhrcbhlinargoc9Wfghaqfhrdndndndndndnaaa8Fahco4fRbbalcoG4ciGcdtfydbPDbedvivvvlvkar9cb83bwar9cb83bbxlkarcbaiRbdai8Xbb9c:c:qj:bw9:9c:q;c1:I1e:d9c:b:c:e1z9:gg9cjjjjjz:dg8J9qE86bbaqaofgrcGfcbaicdfa8J9c8N1:NfghRbbag9cjjjjjw:dg8J9qE86bbarcVfcbaha8J9c8M1:NfghRbbag9cjjjjjl:dg8J9qE86bbarc7fcbaha8J9c8L1:NfghRbbag9cjjjjjd:dg8J9qE86bbarctfcbaha8J9c8K1:NfghRbbag9cjjjjje:dg8J9qE86bbarc91fcbaha8J9c8J1:NfghRbbag9cjjjj;ab:dg8J9qE86bbarc4fcbaha8J9cg1:NfghRbbag9cjjjja:dg8J9qE86bbarc93fcbaha8J9ch1:NfghRbbag9cjjjjz:dgg9qE86bbarc94fcbahag9ca1:NfghRbbai8Xbe9c:c:qj:bw9:9c:q;c1:I1e:d9c:b:c:e1z9:gg9cjjjjjz:dg8J9qE86bbarc95fcbaha8J9c8N1:NfgiRbbag9cjjjjjw:dg8J9qE86bbarc96fcbaia8J9c8M1:NfgiRbbag9cjjjjjl:dg8J9qE86bbarc97fcbaia8J9c8L1:NfgiRbbag9cjjjjjd:dg8J9qE86bbarc98fcbaia8J9c8K1:NfgiRbbag9cjjjjje:dg8J9qE86bbarc99fcbaia8J9c8J1:NfgiRbbag9cjjjj;ab:dg8J9qE86bbarc9:fcbaia8J9cg1:NfgiRbbag9cjjjja:dg8J9qE86bbarcufcbaia8J9ch1:NfgiRbbag9cjjjjz:dgg9qE86bbaiag9ca1:NfhixikaraiRblaiRbbghco4g8Ka8KciSg8KE86bbaqaofgrcGfaiclfa8Kfg8KRbbahcl4ciGg8La8LciSg8LE86bbarcVfa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc7fa8Ka8Lfg8KRbbahciGghahciSghE86bbarctfa8Kahfg8KRbbaiRbeghco4g8La8LciSg8LE86bbarc91fa8Ka8Lfg8KRbbahcl4ciGg8La8LciSg8LE86bbarc4fa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc93fa8Ka8Lfg8KRbbahciGghahciSghE86bbarc94fa8Kahfg8KRbbaiRbdghco4g8La8LciSg8LE86bbarc95fa8Ka8Lfg8KRbbahcl4ciGg8La8LciSg8LE86bbarc96fa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc97fa8Ka8Lfg8KRbbahciGghahciSghE86bbarc98fa8KahfghRbbaiRbigico4g8Ka8KciSg8KE86bbarc99faha8KfghRbbaicl4ciGg8Ka8KciSg8KE86bbarc9:faha8KfghRbbaicd4ciGg8Ka8KciSg8KE86bbarcufaha8KfgrRbbaiciGgiaiciSgiE86bbaraifhixdkaraiRbwaiRbbghcl4g8Ka8KcsSg8KE86bbaqaofgrcGfaicwfa8Kfg8KRbbahcsGghahcsSghE86bbarcVfa8KahfghRbbaiRbeg8Kcl4g8La8LcsSg8LE86bbarc7faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarctfaha8KfghRbbaiRbdg8Kcl4g8La8LcsSg8LE86bbarc91faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc4faha8KfghRbbaiRbig8Kcl4g8La8LcsSg8LE86bbarc93faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc94faha8KfghRbbaiRblg8Kcl4g8La8LcsSg8LE86bbarc95faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc96faha8KfghRbbaiRbvg8Kcl4g8La8LcsSg8LE86bbarc97faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc98faha8KfghRbbaiRbog8Kcl4g8La8LcsSg8LE86bbarc99faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc9:faha8KfghRbbaiRbrgicl4g8Ka8KcsSg8KE86bbarcufaha8KfgrRbbaicsGgiaicsSgiE86bbaraifhixekarai8Pbw83bwarai8Pbb83bbaiczfhikdnaoaC9pmbalcdfhlaoczfhraPai9RcL0mekkaoaC6moaimexokaCmva8FTmvkaqaAfhqa8Ecefg8Ecl9hmbkdndndndnawTmbasaYcd4fRbbgociGPlbedrbkaATmdazaYfh8Fazcjdfhhcbh8EaEhaina8FRbbhraahocbhlinaoahalfRbbgqce4cbaqceG9R7arfgr86bbaoadfhoaAalcefgl9hmbkaacefhaa8Fcefh8FahaAfhha8Ecefg8Ecl9hmbxikkaATmeazaYfhaazcjdfhhcbhoceh8EaKh8FinaEaofhlaa8Vbbhrcbhoinala8FaofRbbcwtahaofRbbgqVc;:FiGce4cbaqceG9R7arfgr87bbaladfhlaQaocefgofmbka8FaXfh8FcdhoaacdfhaahaXfhha8EceGhlcbh8EalmbxdkkaATmbaocl4h8EazaYfRbbhqcwhoa3hlinalRbbaotaqVhqalcefhlaocwfgoca9hmbkcbhhaEh8FaKhainazcjdfahfRbbhrcwhoaahlinalRbbaotarVhralaAfhlaocwfgoca9hmbkara8E94aq7hqcbhoa8Fhlinalaqao486bbalcefhlaocwfgoca9hmbka8Fadfh8FaacefhaahcefghaA9hmbkkaEclfhEa3clfh3aYclfgYad6mbkaza8AaAcufad2fadz:jjjjb8AaAaOfhOaihxaimbkc9:hoxdkcbc99aPax9RakSEhoxekc9:hokavcjqf8Kjjjjbaok:bsesu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnalaeci9UgrcHf6mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecjez:kjjjb8Aav9cu83iUav9cu83i8Wav9cu83iyav9cu83iaav9cu83iKav9cu83izav9cu83iwav9cu83ibaialfc9WfhDaicefgiarfhqdndnaeci9pmbaqhexekcmcsawceSEhkcbhxcbhmaqhecbhlcbhoindndnaiRbbgrc;Ve0mbavc;abfaoarcu7gPcl4fcsGcitfgwydlhsawydbhzdndnarcsGgwak9pmbavalaPfcsGcdtfydbaxawEhraxawTgHfhxxekdnaeaD9nmbc9:hoxokdndnawcsSmbcehHamawcetfcWfhrxekaecefhrae8SbbgwcFeGhPdndnawcu9mmbarhexekaecvfheaPcFbGhPcrhwdninar8SbbgHcFbGawtaPVhPaHcu9kmearcefhrawcrfgwc8J9hmbxdkkarcefhekcehHaPce4cbaPceG9R7amfhrkarhmkavc;abfaocitfgwarBdbawasBdlavalcdtfarBdbavc;abfaocefcsGcitfgwazBdbawarBdlaocdfhoaHalfhldnadcd9hmbabar87elabas87edabaz87ebabcofhbxdkabarBdwabasBdlabazBdbabcxfhbxekdnarcpe0mbavalaDarcsGfRbbgwcl4gP9RcsGcdtfydbaxcefgsaPEhravalaw9RcsGcdtfydbasaPTgzfgsawcsGgPEhwaPThPdndnadcd9hmbabaw87elabar87edabax87ebcohHxekabawBdwabarBdlabaxBdbcxhHkavalcdtfaxBdbavc;abfaocitfgOarBdbaOaxBdlavalcefglcsGcdtfarBdbavc;abfaocefcsGcitfgOawBdbaOarBdlavalazfglcsGcdtfawBdbavc;abfaocdfcsGcitfgraxBdbarawBdlaocifhoabaHfhbalaPfhlasaPfhxxekdnaeaD9nmbc9:hoxlkaxcbaeRbbgwEgHarc;:eSgrfhsawcsGhOdndnawcl4gAmbascefhzxekashzavalaA9RcsGcdtfydbhskdndnaOmbazcefhxxekazhxavalaw9RcsGcdtfydbhzkdndnarTmbaecefhrxekaecdfhrae8SbegPcFeGhwdnaPcu9kmbaecofhHawcFbGhwcrhedninar8SbbgPcFbGaetawVhwaPcu9kmearcefhraecrfgec8J9hmbkaHhrxekarcefhrkawce4cbawceG9R7amfgmhHkdndnaAcsSmbarhwxekarcefhwar8SbbgecFeGhPdnaecu9kmbarcvfhsaPcFbGhPcrhedninaw8SbbgrcFbGaetaPVhParcu9kmeawcefhwaecrfgec8J9hmbkashwxekawcefhwkaPce4cbaPceG9R7amfgmhskdndnaOcsSmbawhexekawcefheaw8SbbgrcFeGhPdnarcu9kmbawcvfhzaPcFbGhPcrhrdninae8SbbgwcFbGartaPVhPawcu9kmeaecefhearcrfgrc8J9hmbkazhexekaecefhekaPce4cbaPceG9R7amfgmhzkdndnadcd9hmbabaz87elabas87edabaH87ebcohrxekabazBdwabasBdlabaHBdbcxhrkavc;abfaocitfgwasBdbawaHBdlavalcdtfaHBdbavc;abfaocefcsGcitfgwazBdbawasBdlavalcefglcsGcdtfasBdbavc;abfaocdfcsGcitfgwaHBdbawazBdlavalaATaAcsSVfglcsGcdtfazBdbalaOTaOcsSVfhlaocifhoabarfhbkaocsGhoalcsGhlaicefgiaq6mbkkcbc99aeaDSEhokavc;aef8Kjjjjbaok:clevu8Jjjjjbcz9Rhvdnalaecvf9pmbc9:skdnaiRbbc;:eGc;qeSmbcuskav9cb83iwaicefhoaialfc98fhrdnaeTmbdnadcdSmbcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcdtfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgiBdbalaiBdbawcefgwae9hmbxdkkcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcetfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgi87ebalaiBdbawcefgwae9hmbkkcbc99aoarSEk:Lvoeue99dud99eud99dndnadcl9hmbaeTmeindndnabcdfgd8Sbb:Yab8Sbbgi:Ygl:l:tabcefgv8Sbbgo:Ygr:l:tgwJbb;:9cawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai86bbdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad86bbdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad86bbabclfhbaecufgembxdkkaeTmbindndnabclfgd8Ueb:Yab8Uebgi:Ygl:l:tabcdfgv8Uebgo:Ygr:l:tgwJb;:FSawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai87ebdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad87ebdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad87ebabcwfhbaecufgembkkk:4ioiue99dud99dud99dnaeTmbcbhiabhlindndnal8Uebgv:YgoJ:ji:1Salcof8UebgrciVgw:Y:vgDNJbbbZJbbb:;avcu9kEMgq:lJbbb9p9DTmbaq:Ohkxekcjjjj94hkkalclf8Uebhvalcdf8UebhxalarcefciGcetfak87ebdndnax:YgqaDNJbbbZJbbb:;axcu9kEMgm:lJbbb9p9DTmbam:Ohxxekcjjjj94hxkabaiarciGgkfcd7cetfax87ebdndnav:YgmaDNJbbbZJbbb:;avcu9kEMgP:lJbbb9p9DTmbaP:Ohvxekcjjjj94hvkalarcufciGcetfav87ebdndnawaw2:ZgPaPMaoaoN:taqaqN:tamamN:tgoJbbbbaoJbbbb9GE:raDNJbbbZMgD:lJbbb9p9DTmbaD:Ohrxekcjjjj94hrkalakcetfar87ebalcwfhlaiclfhiaecufgembkkk9mbdnadcd4ae2gdTmbinababydbgecwtcw91:Yaece91cjjj98Gcjjj;8if::NUdbabclfhbadcufgdmbkkk:Tvirud99eudndnadcl9hmbaeTmeindndnabRbbgiabcefgl8Sbbgvabcdfgo8Sbbgrf9R:YJbbuJabcifgwRbbgdce4adVgDcd4aDVgDcl4aDVgD:Z:vgqNJbbbZMgk:lJbbb9p9DTmbak:Ohxxekcjjjj94hxkaoax86bbdndnaraif:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohoxekcjjjj94hokalao86bbdndnavaifar9R:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohixekcjjjj94hikabai86bbdndnaDadcetGadceGV:ZaqNJbbbZMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkawad86bbabclfhbaecufgembxdkkaeTmbindndnab8Vebgiabcdfgl8Uebgvabclfgo8Uebgrf9R:YJbFu9habcofgw8Vebgdce4adVgDcd4aDVgDcl4aDVgDcw4aDVgD:Z:vgqNJbbbZMgk:lJbbb9p9DTmbak:Ohxxekcjjjj94hxkaoax87ebdndnaraif:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohoxekcjjjj94hokalao87ebdndnavaifar9R:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohixekcjjjj94hikabai87ebdndnaDadcetGadceGV:ZaqNJbbbZMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkawad87ebabcwfhbaecufgembkkk9teiucbcbyd:K:G:cjbgeabcifc98GfgbBd:K:G:cjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaeczfheaiczfhiadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabkk83dbcj:Gdk8Kbbbbdbbblbbbwbbbbbbbebbbdbbblbbbwbbbbc:K:Gdkl8W:qbb'; // embed! base
+	var wasm_simd =
+		'b9H79TebbbeKl9Gbb9Gvuuuuueu9Giuuub9Geueuixkbbebeeddddilve9Weeeviebeoweuecj:Gdkr;Neqo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbdY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVblE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtboK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbrL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949WbwY9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVJ9V29VVbDl79IV9Rbqq:I9Dklbzik94evu8Jjjjjbcz9Rhbcbheincbhdcbhiinabcwfadfaicjuaead4ceGglE86bbaialfhiadcefgdcw9hmbkaeai86b:q:W:cjbaecitab8Piw83i:q:G:cjbaecefgecjd9hmbkk:SBlEud97dur978Jjjjjbcj;kb9Rgv8Kjjjjbc9:hodnalTmbcuhoaiRbbgrc;WeGc:Ge9hmbarcsGgwce0mbc9:hoalcufadcd4cbawEgDadfgrcKcaawEgqaraq0Egk6mbaialfgxar9RhodnadTgmmbavaoad;8qbbkaicefhPcj;abad9Uc;WFbGcjdadca0EhsdndndnadTmbaoadfhzcbhHinaeaH9nmdaxaP9RaD6miabaHad2fgOavcjdfasaeaH9RaHasfae6EgAaAcsfgoc9WGgCSEhXaPaDfhQaocl4cifcd4hLavcj;cbfaCcetfhKavcj;cbfaCci2fhYavcj;cbfaCfh8AcbhEaoc;ab6h3incbh5dnawTmbaPaEcd4fRbbh5kcbh8Eavcj;cbfh8Findndndndna5a8Ecet4ciGgoc9:fPdebdkaxaQ9RaC6mwdnaCTmbavcj;cbfa8EaC2faQaC;8qbbkaQaAfhQxdkaCTmeavcj;cbfa8EaC2fcbaC;8kbxekaxaQ9RaL6moaoclVcbawEhraQaLfhocbhidna3mbaxao9Rc;Gb6mbcbhlina8FalfhidndndndndndnaQalco4fRbbgqciGarfPDbedibledibkaipxbbbbbbbbbbbbbbbbpklbxlkaiaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaiaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaiaopbbbpklbaoczfhoxekaiaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqcd4ciGarfPDbedibledibkaiczfpxbbbbbbbbbbbbbbbbpklbxlkaiczfaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaiczfaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaiczfaopbbbpklbaoczfhoxekaiczfaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqcl4ciGarfPDbedibledibkaicafpxbbbbbbbbbbbbbbbbpklbxlkaicafaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaicafaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaicafaopbbbpklbaoczfhoxekaicafaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqco4arfPDbedibledibkaic8Wfpxbbbbbbbbbbbbbbbbpklbxlkaic8Wfaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Ngicitpbi:q:G:cjbaiRb:q:W:cjbgipsaap5e9cjF;8;4;W;G;ab9:9cU1:Ngqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbaiaoclffaqRb:q:W:cjbfhoxikaic8Wfaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Ngicitpbi:q:G:cjbaiRb:q:W:cjbgipsaap5e9cjF;8;4;W;G;ab9:9cU1:Ngqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbaiaocwffaqRb:q:W:cjbfhoxdkaic8Wfaopbbbpklbaoczfhoxekaic8WfaopbbdaoRbbgicitpbi:q:G:cjbaiRb:q:W:cjbgipsaoRbegqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbaiaocdffaqRb:q:W:cjbfhokalc;abfhialcjefaC0meaihlaxao9Rc;Fb0mbkkdnaiaC9pmbaici4hlinaxao9RcK6mwa8FaifhqdndndndndndnaQaico4fRbbalcoG4ciGarfPDbedibledibkaqpxbbbbbbbbbbbbbbbbpkbbxlkaqaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spkbbagaoclffa8JRb:q:W:cjbfhoxikaqaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spkbbagaocwffa8JRb:q:W:cjbfhoxdkaqaopbbbpkbbaoczfhoxekaqaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpkbbagaocdffa8JRb:q:W:cjbfhokalcdfhlaiczfgiaC6mbkkaohQaoTmoka8FaCfh8Fa8Ecefg8Ecl9hmbkdndndndnawTmbazaEcd4fRbbglciGPlbedwbkaCTmdaXaEfhlavaEfpbdbh8Kcbhoinalavcj;cbfaofpblbg8La8Aaofpblbg8MpmbzeHdOiAlCvXoQrLg8NaKaofpblbgyaYaofpblbg8PpmbzeHdOiAlCvXoQrLgIpmbezHdiOAlvCXorQLgacep9Taapxeeeeeeeeeeeeeeeeghp9op9Hp9rgaa8Kp9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8NaIpmwDKYqk8AExm35Ps8E8Fgacep9Taaahp9op9Hp9rgap9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8La8MpmwKDYq8AkEx3m5P8Es8Fg8Laya8PpmwKDYq8AkEx3m5P8Es8Fg8MpmbezHdiOAlvCXorQLgacep9Taaahp9op9Hp9rgap9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8La8MpmwDKYqk8AExm35Ps8E8Fgacep9Taaahp9op9Hp9rgap9Ughp9Abbbaladfglahaaaapmlvorlvorlvorlvorp9Ughp9AbbbaladfglahaaaapmwDqkwDqkwDqkwDqkp9Ughp9AbbbaladfglahaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9AbbbaladfhlaoczfgoaC6mbxikkaCTmeaXaEfhlavaEfpbdbh8Kcbhoinalavcj;cbfaofpblbg8La8Aaofpblbg8MpmbzeHdOiAlCvXoQrLg8NaKaofpblbgyaYaofpblbg8PpmbzeHdOiAlCvXoQrLgIpmbezHdiOAlvCXorQLgacep:neaapxebebebebebebebebghp9op:bep9rgaa8Kp:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8NaIpmwDKYqk8AExm35Ps8E8Fgacep:neaaahp9op:bep9rgap:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8La8MpmwKDYq8AkEx3m5P8Es8Fg8Laya8PpmwKDYq8AkEx3m5P8Es8Fg8MpmbezHdiOAlvCXorQLgacep:neaaahp9op:bep9rgap:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8La8MpmwDKYqk8AExm35Ps8E8Fgacep:neaaahp9op:bep9rgap:oeghp9Abbbaladfglahaaaapmlvorlvorlvorlvorp:oeghp9AbbbaladfglahaaaapmwDqkwDqkwDqkwDqkp:oeghp9AbbbaladfglahaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9AbbbaladfhlaoczfgoaC6mbxdkkaCTmbaXaEfhrcbhocbalcl4gl9Rc8FGhiavaEfpbdbhhinaravcj;cbfaofpblbg8Ka8Aaofpblbg8LpmbzeHdOiAlCvXoQrLg8MaKaofpblbg8NaYaofpblbgypmbzeHdOiAlCvXoQrLg8PpmbezHdiOAlvCXorQLgaaip:Reaaalp:Tep9qgaahp9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ma8PpmwDKYqk8AExm35Ps8E8Fgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ka8LpmwKDYq8AkEx3m5P8Es8Fg8Ka8NaypmwKDYq8AkEx3m5P8Es8Fg8LpmbezHdiOAlvCXorQLgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ka8LpmwDKYqk8AExm35Ps8E8Fgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9AbbbaradfhraoczfgoaC6mbkkaEclfgEad6mbkdnaXavcjdf9hmbaAad2goTmbaOavcjdfao;8qbbkdnammbavaXaAcufad2fad;8qbbkaAaHfhHc9:hoaQhPaQmbxlkkaeTmbaDalfhrcbhocuhlinaralaD9RglfaD6mdasaeao9Raoasfae6Eaofgoae6mbkaial9RhPkcbc99axaP9RakSEhoxekc9:hokavcj;kbf8Kjjjjbaokwbz:bjjjbkpPesu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnalaeci9UgrcHf6mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecje;8kbav9cu83iUav9cu83i8Wav9cu83iyav9cu83iaav9cu83iKav9cu83izav9cu83iwav9cu83ibaialfc9WfhDaicefgiarfhqdndnaeci9pmbaqhexekcmcsawceSEhkcbhxcbhmaqhecbhlcbhoindndnaiRbbgrc;Ve0mbavc;abfaoarcu7gPcl4fcsGcitfgwydlhsawydbhzdndnarcsGgwak9pmbavalaPfcsGcdtfydbaxawEhraxawTgHfhxxekdnaeaD9nmbc9:hoxokdndnawcsSmbcehHamawcetfcWfhrxekaecefhrae8SbbgwcFeGhPdndnawcu9mmbarhexekaecvfheaPcFbGhPcrhwdninar8SbbgHcFbGawtaPVhPaHcu9kmearcefhrawcrfgwc8J9hmbxdkkarcefhekcehHaPce4cbaPceG9R7amfhrkarhmkavc;abfaocitfgwarBdbawasBdlavalcdtfarBdbavc;abfaocefcsGcitfgwazBdbawarBdlaocdfhoaHalfhldnadcd9hmbabar87elabas87edabaz87ebabcofhbxdkabarBdwabasBdlabazBdbabcxfhbxekdnarcpe0mbavalaDarcsGfRbbgwcl4gP9RcsGcdtfydbaxcefgsaPEhravalaw9RcsGcdtfydbasaPTgzfgsawcsGgPEhwaPThPdndnadcd9hmbabaw87elabar87edabax87ebcohHxekabawBdwabarBdlabaxBdbcxhHkavalcdtfaxBdbavc;abfaocitfgOarBdbaOaxBdlavalcefglcsGcdtfarBdbavc;abfaocefcsGcitfgOawBdbaOarBdlavalazfglcsGcdtfawBdbavc;abfaocdfcsGcitfgraxBdbarawBdlaocifhoabaHfhbalaPfhlasaPfhxxekdnaeaD9nmbc9:hoxlkaxcbaeRbbgwEgHarc;:eSgrfhsawcsGhOdndnawcl4gAmbascefhzxekashzavalaA9RcsGcdtfydbhskdndnaOmbazcefhxxekazhxavalaw9RcsGcdtfydbhzkdndnarTmbaecefhrxekaecdfhrae8SbegPcFeGhwdnaPcu9kmbaecofhHawcFbGhwcrhedninar8SbbgPcFbGaetawVhwaPcu9kmearcefhraecrfgec8J9hmbkaHhrxekarcefhrkawce4cbawceG9R7amfgmhHkdndnaAcsSmbarhwxekarcefhwar8SbbgecFeGhPdnaecu9kmbarcvfhsaPcFbGhPcrhedninaw8SbbgrcFbGaetaPVhParcu9kmeawcefhwaecrfgec8J9hmbkashwxekawcefhwkaPce4cbaPceG9R7amfgmhskdndnaOcsSmbawhexekawcefheaw8SbbgrcFeGhPdnarcu9kmbawcvfhzaPcFbGhPcrhrdninae8SbbgwcFbGartaPVhPawcu9kmeaecefhearcrfgrc8J9hmbkazhexekaecefhekaPce4cbaPceG9R7amfgmhzkdndnadcd9hmbabaz87elabas87edabaH87ebcohrxekabazBdwabasBdlabaHBdbcxhrkavc;abfaocitfgwasBdbawaHBdlavalcdtfaHBdbavc;abfaocefcsGcitfgwazBdbawasBdlavalcefglcsGcdtfasBdbavc;abfaocdfcsGcitfgwaHBdbawazBdlavalaATaAcsSVfglcsGcdtfazBdbalaOTaOcsSVfhlaocifhoabarfhbkaocsGhoalcsGhlaicefgiaq6mbkkcbc99aeaDSEhokavc;aef8Kjjjjbaok:clevu8Jjjjjbcz9Rhvdnalaecvf9pmbc9:skdnaiRbbc;:eGc;qeSmbcuskav9cb83iwaicefhoaialfc98fhrdnaeTmbdnadcdSmbcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcdtfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgiBdbalaiBdbawcefgwae9hmbxdkkcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcetfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgi87ebalaiBdbawcefgwae9hmbkkcbc99aoarSEk;Toio97eue97aec98Ghedndnadcl9hmbaeTmecbhdinababpbbbgicKp:RecKp:Sep;6eglaicwp:RecKp:Sep;6ealp;Geaiczp:RecKp:Sep;6egvp;Gep;Kep;Legopxbbbbbbbbbbbbbbbbp:2egralpxbbbjbbbjbbbjbbbjgwp9op9rp;Keglpxbb;:9cbb;:9cbb;:9cbb;:9calalp;Meaoaop;Meavaravawp9op9rp;Keglalp;Mep;Kep;Kep;Jep;Negvp;Mepxbbn0bbn0bbn0bbn0grp;KepxFbbbFbbbFbbbFbbbp9oaipxbbbFbbbFbbbFbbbFp9op9qalavp;Mearp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaoavp;Mearp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpkbbabczfhbadclfgdae6mbxdkkaeTmbcbhdinabczfgDaDpbbbgipxbbbbbbFFbbbbbbFFgwp9oabpbbbgoaipmbediwDqkzHOAKY8AEgvczp:Reczp:Sep;6eglaoaipmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eavczp:Sep;6egvp;Gealp;Gep;Kep;Legipxbbbbbbbbbbbbbbbbp:2egralpxbbbjbbbjbbbjbbbjgqp9op9rp;Keglpxb;:FSb;:FSb;:FSb;:FSalalp;Meaiaip;Meavaravaqp9op9rp;Keglalp;Mep;Kep;Kep;Jep;Negvp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbp9oaiavp;Mearp;Keczp:Rep9qgialavp;Mearp;KepxFFbbFFbbFFbbFFbbp9oglpmwDKYqk8AExm35Ps8E8Fp9qpkbbabaoawp9oaialpmbezHdiOAlvCXorQLp9qpkbbabcafhbadclfgdae6mbkkk;2ileue97euo97dnaec98GgiTmbcbheinabcKfpx:ji:1S:ji:1S:ji:1S:ji:1SabpbbbglabczfgvpbbbgopmlvorxmPsCXQL358E8Fgrczp:Segwpxibbbibbbibbbibbbp9qp;6egDp;NegqaDaDp;MegDaDp;KealaopmbediwDqkzHOAKY8AEgDczp:Reczp:Sep;6eglalp;MeaDczp:Sep;6egoaop;Mearczp:Reczp:Sep;6egrarp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jep;Mepxbbn0bbn0bbn0bbn0gDp;KepxFFbbFFbbFFbbFFbbgkp9oaqaop;MeaDp;Keczp:Rep9qgoaqalp;MeaDp;Keakp9oaqarp;MeaDp;Keczp:Rep9qgDpmwDKYqk8AExm35Ps8E8Fglp5eawclp:RegqpEi:T:j83ibavalp5baqpEd:T:j83ibabcwfaoaDpmbezHdiOAlvCXorQLgDp5eaqpEe:T:j83ibabaDp5baqpEb:T:j83ibabcafhbaeclfgeai6mbkkkuee97dnadcd4ae2c98GgeTmbcbhdinababpbbbgicwp:Recwp:Sep;6eaicep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepkbbabczfhbadclfgdae6mbkkk:Sodw97euaec98Ghedndnadcl9hmbaeTmecbhdinabpxbbuJbbuJbbuJbbuJabpbbbgicKp:TeglaicYp:Tep9qgvcdp:Teavp9qgvclp:Teavp9qgop;6ep;Negvaicwp:RecKp:SegraipxFbbbFbbbFbbbFbbbgwp9ogDp:Uep;6ep;Mepxbbn0bbn0bbn0bbn0gqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9oavaDarp:Xeaiczp:RecKp:Segip:Uep;6ep;Meaqp;Keawp9op9qavaDaraip:Uep:Xep;6ep;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qavaoalcep:Rep9oalpxebbbebbbebbbebbbp9op9qp;6ep;Meaqp;KecKp:Rep9qpkbbabczfhbadclfgdae6mbxdkkaeTmbcbhdinabczfgkpxbFu9hbFu9hbFu9hbFu9habpbbbglakpbbbgrpmlvorxmPsCXQL358E8Fgvczp:TegqavcHp:Tep9qgicdp:Teaip9qgiclp:Teaip9qgicwp:Teaip9qgop;6ep;NegialarpmbediwDqkzHOAKY8AEgDpxFFbbFFbbFFbbFFbbglp9ograDczp:Segwp:Ueavczp:Reczp:SegDp:Xep;6ep;Mepxbbn0bbn0bbn0bbn0gvp;Kealp9oaiarawaDp:Uep:Xep;6ep;Meavp;Keczp:Rep9qgwaiaoaqcep:Rep9oaqpxebbbebbbebbbebbbp9op9qp;6ep;Meavp;Keczp:ReaiaDarp:Uep;6ep;Meavp;Kealp9op9qgipmwDKYqk8AExm35Ps8E8FpkbbabawaipmbezHdiOAlvCXorQLpkbbabcafhbadclfgdae6mbkkk9teiucbcbydj:G:cjbgeabcifc98GfgbBdj:G:cjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaikkxebcj:Gdklz:zbb'; // embed! simd
+
+	var detector = new Uint8Array([
+		0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 3, 2, 0, 0, 5, 3, 1, 0, 1, 12, 1, 0, 10, 22, 2, 12, 0, 65, 0, 65, 0, 65, 0, 252, 10, 0, 0,
+		11, 7, 0, 65, 0, 253, 15, 26, 11,
+	]);
+	var wasmpack = new Uint8Array([
+		32, 0, 65, 2, 1, 106, 34, 33, 3, 128, 11, 4, 13, 64, 6, 253, 10, 7, 15, 116, 127, 5, 8, 12, 40, 16, 19, 54, 20, 9, 27, 255, 113, 17, 42, 67,
+		24, 23, 146, 148, 18, 14, 22, 45, 70, 69, 56, 114, 101, 21, 25, 63, 75, 136, 108, 28, 118, 29, 73, 115,
+	]);
+
+	if (typeof WebAssembly !== 'object') {
+		return {
+			supported: false,
+		};
+	}
+
+	var wasm = WebAssembly.validate(detector) ? unpack(wasm_simd) : unpack(wasm_base);
+
+	var instance;
+
+	var ready = WebAssembly.instantiate(wasm, {}).then(function (result) {
+		instance = result.instance;
+		instance.exports.__wasm_call_ctors();
+	});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 97 : ch > 64 ? ch - 39 : ch + 4;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = result[i] < 60 ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function decode(instance, fun, target, count, size, source, filter) {
+		var sbrk = instance.exports.sbrk;
+		var count4 = (count + 3) & ~3;
+		var tp = sbrk(count4 * size);
+		var sp = sbrk(source.length);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(source, sp);
+		var res = fun(tp, count, size, sp, source.length);
+		if (res == 0 && filter) {
+			filter(tp, count4, size);
+		}
+		target.set(heap.subarray(tp, tp + count * size));
+		sbrk(tp - sbrk(0));
+		if (res != 0) {
+			throw new Error('Malformed buffer data: ' + res);
+		}
+	}
+
+	var filters = {
+		NONE: '',
+		OCTAHEDRAL: 'meshopt_decodeFilterOct',
+		QUATERNION: 'meshopt_decodeFilterQuat',
+		EXPONENTIAL: 'meshopt_decodeFilterExp',
+		COLOR: 'meshopt_decodeFilterColor',
+	};
+
+	var decoders = {
+		ATTRIBUTES: 'meshopt_decodeVertexBuffer',
+		TRIANGLES: 'meshopt_decodeIndexBuffer',
+		INDICES: 'meshopt_decodeIndexSequence',
+	};
+
+	var workers = [];
+	var requestId = 0;
+
+	function createWorker(url) {
+		var worker = {
+			object: new Worker(url),
+			pending: 0,
+			requests: {},
+		};
+
+		worker.object.onmessage = function (event) {
+			var data = event.data;
+
+			worker.pending -= data.count;
+			worker.requests[data.id][data.action](data.value);
+			delete worker.requests[data.id];
+		};
+
+		return worker;
+	}
+
+	function initWorkers(count) {
+		var source =
+			'self.ready = WebAssembly.instantiate(new Uint8Array([' +
+			new Uint8Array(wasm) +
+			']), {})' +
+			'.then(function(result) { result.instance.exports.__wasm_call_ctors(); return result.instance; });' +
+			'self.onmessage = ' +
+			workerProcess.name +
+			';' +
+			decode.toString() +
+			workerProcess.toString();
+
+		var blob = new Blob([source], { type: 'text/javascript' });
+		var url = URL.createObjectURL(blob);
+
+		for (var i = workers.length; i < count; ++i) {
+			workers[i] = createWorker(url);
+		}
+
+		for (var i = count; i < workers.length; ++i) {
+			workers[i].object.postMessage({});
+		}
+
+		workers.length = count;
+
+		URL.revokeObjectURL(url);
+	}
+
+	function decodeWorker(count, size, source, mode, filter) {
+		var worker = workers[0];
+
+		for (var i = 1; i < workers.length; ++i) {
+			if (workers[i].pending < worker.pending) {
+				worker = workers[i];
+			}
+		}
+
+		return new Promise(function (resolve, reject) {
+			var data = new Uint8Array(source);
+			var id = ++requestId;
+
+			worker.pending += count;
+			worker.requests[id] = { resolve: resolve, reject: reject };
+			worker.object.postMessage({ id: id, count: count, size: size, source: data, mode: mode, filter: filter }, [data.buffer]);
+		});
+	}
+
+	function workerProcess(event) {
+		var data = event.data;
+		self.ready.then(function (instance) {
+			if (!data.id) {
+				return self.close();
+			}
+			try {
+				var target = new Uint8Array(data.count * data.size);
+				decode(instance, instance.exports[data.mode], target, data.count, data.size, data.source, instance.exports[data.filter]);
+				self.postMessage({ id: data.id, count: data.count, action: 'resolve', value: target }, [target.buffer]);
+			} catch (error) {
+				self.postMessage({ id: data.id, count: data.count, action: 'reject', value: error });
+			}
+		});
+	}
+
+	return {
+		ready: ready,
+		supported: true,
+		useWorkers: function (count) {
+			initWorkers(count);
+		},
+		decodeVertexBuffer: function (target, count, size, source, filter) {
+			decode(instance, instance.exports.meshopt_decodeVertexBuffer, target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeIndexBuffer: function (target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexBuffer, target, count, size, source);
+		},
+		decodeIndexSequence: function (target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexSequence, target, count, size, source);
+		},
+		decodeGltfBuffer: function (target, count, size, source, mode, filter) {
+			decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeGltfBufferAsync: function (count, size, source, mode, filter) {
+			if (workers.length > 0) {
+				return decodeWorker(count, size, source, decoders[mode], filters[filter]);
+			}
+
+			return ready.then(function () {
+				var target = new Uint8Array(count * size);
+				decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+				return target;
+			});
+		},
+	};
+})();
+
+if (typeof exports === 'object' && typeof module === 'object') module.exports = MeshoptDecoder;
+else if (typeof define === 'function' && define['amd']) define([], function () { return MeshoptDecoder; });
+else if (typeof exports === 'object') exports['MeshoptDecoder'] = MeshoptDecoder;
+else (typeof self !== 'undefined' ? self : this).MeshoptDecoder = MeshoptDecoder;
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 {
@@ -912,13 +1142,25 @@ function pickTime(){if(PT!=='auto'&&TIMES[PT])return TIMES[PT];const h=new Date(
 /* ===== まちのデータ ===== */
 let CITY=null,ROAD=null;const TILE=200;let EXT=2080;
 const CELL=16,CG={map:new Map(),P:[]};
-async function loadCity(prog){
- const r=await fetch('city5.json');if(!r.ok)throw new Error('city');prog('街のかたちを読みこみ中…');CITY=await r.json();EXT=CITY.ext;
+/* 先読み：HPを見ているあいだに、街のデータと主人公を取りに行っておく（解析はゲーム開始時） */
+const PRE={};
+function warm(){if(PRE.on)return;PRE.on=1;
+ PRE.city=fetch('city5.json').then(r=>{if(!r.ok)throw new Error('city');return r.text()});PRE.city.catch(()=>{});
+ PRE.img=[0,1,2,3].map(n=>{const i=n&1,j=n>>1;return new Promise((res,rej)=>{const m=new Image();m.decoding='async';m.onload=()=>res({i,j,im:m});m.onerror=rej;m.src=`rc${i}${j}.png`})});PRE.img.forEach(p=>p.catch(()=>{}));
+ if(typeof BUNDLED!=='undefined')PRE.glb=Object.fromEntries(Object.entries(BUNDLED).map(([k,u])=>[k,fetch(u).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]))}
+async function loadCity(prog){warm();
+ let txt;try{txt=await PRE.city}catch(e){PRE.on=0;warm();txt=await PRE.city}
+ prog('街のかたちを読みこみ中…');CITY=JSON.parse(txt);txt=null;EXT=CITY.ext;
  prog('道路を読みこみ中…');
  const S=2*EXT,H=EXT;ROAD={S,img:[],a:new Uint8Array(S*S)};
- for(let j=0;j<2;j++)for(let i=0;i<2;i++){const im=await new Promise((res,rej)=>{const m=new Image();m.onload=()=>res(m);m.onerror=rej;m.src=`rc${i}${j}.png`});ROAD.img.push({i,j,im});
-  const c=document.createElement('canvas');c.width=c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,H,H).data;
-  for(let y=0;y<H;y++)for(let k=0;k<H;k++){const q=(y*H+k)*4;if(d[q+3]){ROAD.a[(j*H+y)*S+i*H+k]=PALC[d[q]*65536+d[q+1]*256+d[q+2]]||0}}}
+ /* 色の赤成分だけで種類がわかる（8色とも赤が違う）ので、表を引くだけにして速くする */
+ const LUT=new Uint8Array(256);for(const k in PALC)LUT[(k/65536)|0]=PALC[k];
+ const c=document.createElement('canvas');c.width=c.height=H;const x=c.getContext('2d');
+ let ims;try{ims=await Promise.all(PRE.img)}catch(e){PRE.on=0;warm();ims=await Promise.all(PRE.img)}
+ for(const{i,j,im}of ims){ROAD.img.push({i,j,im});x.clearRect(0,0,H,H);x.drawImage(im,0,0);const d=new Uint32Array(x.getImageData(0,0,H,H).data.buffer),A=ROAD.a;
+  for(let y=0;y<H;y++){const row=(j*H+y)*S+i*H,src=y*H;for(let k=0;k<H;k++){const v=d[src+k];if(v>>>24)A[row+k]=LUT[v&255]}}
+  await new Promise(r=>setTimeout(r,0))}
+ c.width=c.height=1;
  prog('建物をならべ中…');
  const B=CITY.b,tiles=new Map();CITY.tiles=tiles;
  for(let bi=0;bi<B.length;bi++){const b=B[bi],e=b,n=(e.length-3)/2,xs=new Float32Array(n),zs=new Float32Array(n);let x=e[3],z=e[4];xs[0]=x/10;zs[0]=z/10;for(let k=1;k<n;k++){x+=e[3+k*2];z+=e[4+k*2];xs[k]=x/10;zs[k]=z/10}
@@ -1152,9 +1394,9 @@ function nightLights(dt){if(!TM.lamp||FAR)return;if(!NLIGHT.length){for(let i=0;
  NLIGHT.forEach((l,i)=>{const q=near[i];if(q){l.position.set(q[0],q[1]-.4,q[2]);l.intensity=1.5}else l.intensity=0})}
 function disposeTile(t){scene.remove(t.root);t.root.traverse(o=>{if(o.geometry&&!Object.values(G).includes(o.geometry))o.geometry.dispose();if(o.material){for(const m of[].concat(o.material)){if(m===SIGNMAT||Object.values(BMAT||{}).includes(m)||m===lampMat||[...mats.values()].includes(m))continue;if(m.map)m.map.dispose();m.dispose()}}})}
 let tileBusy=0;
-function streamTiles(force){const p=player.position,Rv=(typeof DRONE!=='undefined'&&DRONE.on)?1100:MD[st.mode].vis,ci=Math.floor((p.x+EXT)/TILE),cj=Math.floor((p.z+EXT)/TILE),r=Math.ceil(Rv/TILE)+1,need=[];
+function streamTiles(force){const p=player.position,Rv=(typeof DRONE!=='undefined'&&DRONE.on)?(MOBILE?760:1100):MD[st.mode].vis,ci=Math.floor((p.x+EXT)/TILE),cj=Math.floor((p.z+EXT)/TILE),r=Math.ceil(Rv/TILE)+1,need=[];
  for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){if(i<0||j<0||i>=2*EXT/TILE+1||j>=2*EXT/TILE+1)continue;const cx=i*TILE-EXT+TILE/2,cz=j*TILE-EXT+TILE/2,d=Math.hypot(cx-p.x,cz-p.z);if(d<Rv+TILE*.75&&!TL.has(i*100+j))need.push([d,i,j])}
- need.sort((a,b)=>a[0]-b[0]);let n=force?need.length:Math.min(need.length,1);for(let q=0;q<n;q++){const[,i,j]=need[q];TL.set(i*100+j,buildTile(i,j))}
+ need.sort((a,b)=>a[0]-b[0]);let n=force===true?need.length:Math.min(need.length,force>1?force:1);for(let q=0;q<n;q++){const[,i,j]=need[q];TL.set(i*100+j,buildTile(i,j))}
  for(const[k,t]of TL){const i=Math.floor(k/100),j=k%100,cx=i*TILE-EXT+TILE/2,cz=j*TILE-EXT+TILE/2;if(Math.hypot(cx-p.x,cz-p.z)>Rv+TILE*1.6){disposeTile(t);TL.delete(k)}}
  return need.length}
 
@@ -1195,12 +1437,12 @@ const K={};
 /* ===== 主人公（Tripo GLB） ===== */
 const BUNDLED={hero:'hero.glb',bike:'bike.glb',car:'car.glb'};let BIKEGL=null,CARGL=null;
 let BUF={},BASEGL=null,heroMixer=null,heroClip=null;const HEROACT={};
-const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;
+const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;try{if(loader&&window.MeshoptDecoder)loader.setMeshoptDecoder(MeshoptDecoder)}catch(e){}
 const parse=buf=>new Promise((res,rej)=>{if(!loader)return rej(new Error('GLTFLoader'));loader.parse(buf.slice(0),'',res,rej)});
 function prep(gl){gl.scene.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;[].concat(o.material).forEach(m=>{for(const k of['map','emissiveMap'])if(m[k]){m[k].encoding=THREE.LinearEncoding;m[k].needsUpdate=true}if('metalness'in m){m.metalness=Math.min(m.metalness,.15);m.roughness=Math.max(m.roughness,.55)}})}});return gl}
 function fitH(obj,h){const w=new THREE.Group();obj.rotation.y=0;w.add(obj);w.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(obj);const sz=b.getSize(new V());obj.scale.multiplyScalar(h/Math.max(sz.y,1e-6));w.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(obj);const c=b.getCenter(new V());obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b.min.y;return w}
 function pin(clip){for(const t of clip.tracks)if(/\.position$/.test(t.name)&&t.values.length>=3){const v=t.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}}}
-async function loadHero(){for(const[k,u]of Object.entries(BUNDLED)){if(BUF[k])continue;try{const r=await fetch(u);if(r.ok)BUF[k]=await r.arrayBuffer()}catch(e){}}
+async function loadHero(){warm();await Promise.all(Object.keys(BUNDLED).map(async k=>{if(BUF[k])return;let b=await PRE.glb[k];if(!b){try{const r=await fetch(BUNDLED[k]);if(r.ok)b=await r.arrayBuffer()}catch(e){}}if(b)BUF[k]=b}));
  if(BUF.hero){try{BASEGL=prep(await parse(BUF.hero))}catch(e){BASEGL=null}}if(BUF.bike){try{BIKEGL=prep(await parse(BUF.bike))}catch(e){}}if(BUF.car){try{CARGL=prep(await parse(BUF.car))}catch(e){}}}
 function lowPerson(shirt,hair='#2b2b2b',pants='#2b3a55'){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const l1=box(b,pants,-.13,0,0,.18,.82,.2),l2=box(b,pants,.13,0,0,.18,.82,.2);box(b,shirt,0,.82,0,.56,.74,.32);mk('sph','#f1c9a5',b,0,1.76,0,.2);mk('sph',hair,b,0,1.84,.04,.21,.15,.21);b.children.forEach(c=>c.castShadow=true);g.userData={l1,l2,b};return g}
 function heroWalker(){const g=new THREE.Group(),src=CUSTOM.hero?CUSTOM.hero.gl:BASEGL;if(src){const sc=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(src.scene):src.scene;sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});const f=fitH(sc,1.72);if(CUSTOM.hero)f.rotation.y=CUSTOM.hero.rot;g.add(f);
@@ -2080,7 +2322,10 @@ document.querySelectorAll('.slot').forEach(el=>{const k=el.dataset.k;el.querySel
  el.querySelector('.del').onclick=async()=>{await IDB.set(k,null);refreshSlots()}});
 refreshSlots();
 async function loadCustom(){loadFaceImg();for(const k of['hero','bike','car','shin','plane','rocket','ship']){const v=await IDB.get(k);if(!v)continue;try{const gl=prep(await parse(v.buf));CUSTOM[k]={gl,rot:(v.rot||0)*PI/180}}catch(e){}}
- const TB={shin:'shin.glb',plane:'plane.glb',rocket:'rocket.glb',ship:'ship.glb'};for(const k of['shin','plane','rocket','ship']){if(CUSTOM[k]||!TB[k])continue;try{const r=await fetch(TB[k]);if(r.ok){const gl=prep(await parse(await r.arrayBuffer()));CUSTOM[k]={gl,rot:k==='ship'?PI:0,builtin:true}}}catch(e){}}}
+ setTimeout(loadFar,4000)}
+function loadFar(){if(loadFar.p)return loadFar.p;const TB={shin:'shin.glb',plane:'plane.glb',rocket:'rocket.glb',ship:'ship.glb'};return loadFar.p=Promise.all(['shin','plane','rocket','ship'].map(async k=>{if(CUSTOM[k]||!TB[k])return;try{const r=await fetch(TB[k]);if(r.ok){const gl=prep(await parse(await r.arrayBuffer()));CUSTOM[k]={gl,rot:k==='ship'?PI:0,builtin:true}}}catch(e){}})).then(()=>{
+  /* あとから届いた乗り物で、飛行機・ロケットを作り直す（いま乗っていなければ） */
+  try{if(typeof player!=='undefined'&&player&&RIG.plane&&!(st&&(st.mode==='plane'||st.mode==='rocket'))){for(const k of['plane','rocket']){player.remove(RIG[k])}farRigs()}}catch(e){}})}
 function fitLen(obj,len,rot){const w=new THREE.Group(),inner=new THREE.Group();inner.add(obj);inner.rotation.y=rot;w.add(inner);w.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(inner);const s=b.getSize(new V());const sc=len/Math.max(s.x,s.z,1e-6);inner.scale.setScalar(sc);w.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(inner);const c=b.getCenter(new V());inner.position.set(-c.x,-b.min.y,-c.z);return w}
 /* ===== 追加：自転車をこぐ・車の当たり判定と運転・考えが変わる瞬間のアップ ===== */
 /* 自転車：Tripoの骨は自転車の部品まで足にくっついているので、足から離れた頂点は腰に付けなおす */
@@ -2289,20 +2534,20 @@ function aiFar(dt){if(!AI.on||(typeof IDEA!=='undefined'&&IDEA.on))return;AI.far
 function setAuto(on){AI.on=on;AI.path=null;$('#bAuto').textContent=on?'自動 ON':'自動 OFF';$('#bAuto').classList.toggle('on',on)}
 
 /* ===== 開始 ===== */
-async function start(auto,story=true){const ld=$('#loading');const prog=s=>ld.textContent=s;$('#tStart').disabled=$('#tAuto').disabled=$('#tFree').disabled=true;auInit();
- try{TM=pickTime();if(!CITY){prog('街のデータを読みこみ中…（はじめは少し時間がかかります）');await loadCity(prog);prog('主人公を準備中…');await loadHero();await loadCustom();['earth_day.jpg','earth_night.jpg','earth_bump.jpg','earth_spec.jpg','earth_clouds.jpg','milkyway.jpg'].forEach(tx);
+async function start(auto,story=true){const prog=s=>LD.set(s);try{document.querySelectorAll('#title video').forEach(v=>v.pause())}catch(e){}$('#tStart').disabled=$('#tAuto').disabled=$('#tFree').disabled=true;auInit();
+ try{TM=pickTime();if(!CITY){prog('街のデータを読みこみ中…（はじめは少し時間がかかります）');await loadCity(prog);prog('主人公を準備中…');await loadHero();await loadCustom();setTimeout(()=>['earth_day.jpg','earth_night.jpg','earth_bump.jpg','earth_spec.jpg','earth_clouds.jpg','milkyway.jpg'].forEach(tx),20000);
    setupEnv();buildPOIs();CHURCH.build();setupHero();WORDS.init();setupPeople();chainLines();setupTraffic();buildMapImg();$('#src').textContent=CITY.src}
   if(FAR)exitFar();const hs=CITY.home,saved=store.get('pos',null);st={x:hs[0],z:hs[1],h:0,v:0,mode:'walk',modeT:0,dist:{walk:0,run:0,bike:0,car:0},total:0,lastTrail:0,used:new Set(['walk']),stam:1,grade:0,hold:0,lookT:0,effort:0};
   if(saved&&Math.abs(saved[0])<EXT-50&&Math.abs(saved[1])<EXT-50){st.x=saved[0];st.z=saved[1];const[a,b]=pushOut(st.x,st.z,.5);st.x=a;st.z=b}
   alignToRoad();player.position.set(st.x,hAt(st.x,st.z),st.z);
   scene.fog.near=MD.walk.fog[0]*TM.fog;scene.fog.far=MD.walk.fog[1]*TM.fog;
-  prog('まわりの建物を建てています…');await new Promise(r=>setTimeout(r,30));streamTiles(true);
+  prog('まわりの建物を建てています…');await new Promise(r=>setTimeout(r,30));streamTiles(MOBILE?5:9);
   document.documentElement.style.setProperty('--mc',MD.walk.c);renderModes();showRig('walk');updView();updIns();MIND.init();$('#chatList').innerHTML='';CHAT.mind('walk');STORY.removeComp();STORY.init(story);
   VOICE.on=$('#tVoice').checked;store.set('voice',VOICE.on);AIM.on=!!(AIM.fn&&$('#tAI').checked);store.set('ai',AIM.on);
   $('#title').hidden=true;$('#hud').hidden=false;running=true;camInit=false;setAuto(!!auto);prog('');
   setTimeout(()=>{CHAT.add({type:'sys',text:MOBILE?'下のボタンで、歩く・走る・自転車・車をいつでも切りかえられます':'1〜4キーか下のボタンで、歩く・走る・自転車・車をいつでも切りかえられます'});MIND.say(story&&store.get('story',0)===0?'土曜日。きょうは予定がない……と思ってたら、スマホが鳴った。':'さて、どこへ行こう。','obs')},600);
   if(AIM.on)setTimeout(()=>AIM.think('街を歩き出したところ'),15000)}
- catch(e){console.error(e);prog('読みこみに失敗しました。ページを再読みこみしてください。')}
+ catch(e){console.error(e);LD.error('読みこみに失敗しました')}
  $('#tStart').disabled=$('#tAuto').disabled=$('#tFree').disabled=false}
 function toTitle(){if(typeof IDEA!=='undefined')IDEA.stop();try{if(CHURCH.in){CHURCH.in=false;CHURCH.pad(false);$('#church').hidden=true}CHURCH.title();$('#chEnter').hidden=true;$('#mindFog').style.opacity=0}catch(e){}try{MEET.close();MEET.release();LETTER.clearSp();$('#noteBox').hidden=$('#noteWrite').hidden=true;BUB.clear()}catch(e){}running=false;setAuto(false);store.set('pos',[Math.round(st.x),Math.round(st.z)]);store.set('trail',TRAIL);store.set('cells',[...MIND.cells].slice(-3000));$('#hud').hidden=true;$('#cabin').hidden=true;$('#card').hidden=true;$('#title').hidden=false;try{speechSynthesis.cancel()}catch(e){}}
 $('#tStart').onclick=()=>start(false,true);$('#tFree').onclick=()=>start(false,false);$('#tAuto').onclick=()=>start(true,true);$('#nStory').onclick=()=>{store.set('story',0);toast('ストーリーを最初からにしました');if(st&&running){STORY.removeComp();STORY.init(true)}};$('#bBack').onclick=toTitle;$('#bAuto').onclick=()=>setAuto(!AI.on);$('#bSound').onclick=()=>setSound(!AU.on);$('#bSound').textContent=AU.on?'音 ON':'音 OFF';
@@ -2316,13 +2561,48 @@ setTimeout(()=>AIM.init(),50);
 /* ===== 毎フレーム ===== */
 let last=performance.now(),T=0,streamT=0;
 function update(dt){const rdt=dt;if(CUT.on)dt*=.12;T+=dt;if(typeof IDEA!=='undefined')IDEA.step(dt);MEET.tick(dt);LETTER.tick(dt);LOAD.tick(dt);CHURCH.tick(dt);BUB.step(dt);TRANS.step(dt);stepMove(dt);WORDS.step(dt);if(FAR){MIND.tickFar(dt);auUpdate(dt);stepCam(dt);stepCut(rdt);aiFar(dt);$('#spd').textContent=`${fs.kmh} km/h`;if((T*4|0)%4===0)$('#where').textContent=fs.last||MD[st.mode].n;return}
- STORY.step(dt);stepSignals(T);streamT-=dt;if(streamT<=0){streamTiles(false);streamT=.08}envStep(dt);stepPeople(T,dt);stepTraffic(dt);poiStep();MIND.tick(dt);auUpdate(dt);if(!(DRONE.on&&DRONE.cam(dt)))stepCam(dt);stepCut(rdt);
+ STORY.step(dt);stepSignals(T);streamT-=dt;if(streamT<=0){streamTiles(DRONE.on?2:false);streamT=.08}envStep(dt);stepPeople(T,dt);stepTraffic(dt);poiStep();MIND.tick(dt);auUpdate(dt);if(!(DRONE.on&&DRONE.cam(dt)))stepCam(dt);stepCut(rdt);
  for(const t of TL.values())for(const c of t.cats)if(c.tail)c.tail.rotation.z=Math.sin(T*3+c.x)*.5;
  const kmh=Math.round(Math.abs(st.v)*3.6);$('#spd').textContent=`${kmh} km/h`;if(st.mode==='car')$('#spdt').textContent=kmh;
  if((T*4|0)%4===0)$('#where').textContent=placeName();
  const vv=Math.abs(st.v);$('#vig').style.opacity=st.mode==='car'&&carInside?0:Math.min(.85,Math.max(0,(vv-3)*.07)).toFixed(2);$('#lines').style.opacity=st.mode==='car'&&carInside?Math.min(.5,Math.max(0,(vv-8)*.06)).toFixed(2):st.mode==='bike'?Math.min(.5,Math.max(0,(vv-5)*.12)).toFixed(2):0}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}update(dt);if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
 requestAnimationFrame(loop);
+
+/* ===== ローディング：ゲームの素材でつくったパラパラ漫画 ===== */
+const LD={el:null,f:0,fps:9,timer:0,pct:0,goal:0,tick:0,
+ SEG:[['walk',10,'あのカフェ、行ってみたいな'],['run',8,'5年後の自分は、なにしてる？'],['bike',8,'母さん、元気かな'],['car',8,'この街、もっと好きになれそう'],['shin',8,'日本のこれから'],['plane',8,'戦争のない世界'],['rocket',8,'宇宙の端っこって、あるのかな'],['ship',8,'次の世代に、なにを残す？']],
+ STAGE:[['街のデータ',8],['街のかたち',34],['道路',46],['建物をならべ',58],['主人公',66],['まわりの建物',84]],
+ sheet(){if(this.src)return this.src;let w=false;try{w=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')}catch(e){}return this.src=w?'flip.webp':'flip.jpg'},
+ preload(){const im=new Image();im.src=this.sheet()},
+ build(){if(this.el)return;const d=document.createElement('div');d.id='ldx';d.hidden=true;
+  d.innerHTML=`<div class="ldIn"><p class="ldEy">LOADING</p><p class="ldCopy">移動が変わると、考えが変わる。</p>
+  <div class="ldBook" id="ldBook"><div class="ldStack"></div><div class="ldPg" id="ldPg"></div><div class="ldCurl" id="ldCurl"></div><div class="ldBub" id="ldBub"><span id="ldTh"></span></div></div>
+  <div class="ldMode" id="ldMode"></div>
+  <div class="ldBar"><i id="ldFill"></i></div><p class="ldTx" id="ldTx"></p>
+  <p class="ldHint">本を押しているあいだ、はやくめくれます</p><div class="ldErr" id="ldErr" hidden></div></div>`;
+  document.body.appendChild(d);this.el=d;const pg=$('#ldPg');pg.style.backgroundImage=`url(${this.sheet()})`;
+  const bk=$('#ldBook'),fast=on=>{this.fps=on?24:9;this.run()};
+  bk.addEventListener('pointerdown',e=>{e.preventDefault();fast(1)});for(const ev of['pointerup','pointerleave','pointercancel'])bk.addEventListener(ev,()=>fast(0))},
+ seg(f){let k=f;for(const s of this.SEG){if(k<s[1])return s;k-=s[1]}return this.SEG[0]},
+ draw(){const n=66,f=this.f%n,c=f%11,r=(f/11)|0;$('#ldPg').style.backgroundPosition=`${c*10}% ${r*20}%`;
+  const s=this.seg(f),m=MD[s[0]];if(this.cur!==s[0]){this.cur=s[0];const md=$('#ldMode');md.innerHTML=`<i>${ICON[s[0]]||''}</i>${m?m.n:''}`;md.style.setProperty('--c',m?m.c:'#555');
+   const b=$('#ldBub');b.classList.remove('on');void b.offsetWidth;$('#ldTh').textContent=s[2];b.classList.add('on')}
+  const cu=$('#ldCurl');cu.classList.remove('on');void cu.offsetWidth;cu.classList.add('on');
+  if(this.pct<this.goal)this.pct+=Math.max(.15,(this.goal-this.pct)*.06);else if(this.pct<this.goal+8&&this.goal<100)this.pct+=.04;$('#ldFill').style.width=Math.min(100,this.pct).toFixed(1)+'%'},
+ run(){clearInterval(this.timer);if(this.el&&!this.el.hidden)this.timer=setInterval(()=>{this.f++;this.draw()},1000/this.fps)},
+ set(s){this.build();if(!s){this.goal=100;this.pct=100;this.draw();setTimeout(()=>{this.el.hidden=true;clearInterval(this.timer);document.body.classList.remove('ldOn')},150);return}
+  if(this.el.hidden){this.el.hidden=false;this.pct=0;this.goal=0;this.f=0;this.cur=null;$('#ldErr').hidden=true;document.body.classList.add('ldOn');this.draw();this.run()}
+  $('#ldTx').textContent=s;for(const[k,g]of this.STAGE)if(s.includes(k))this.goal=Math.max(this.goal,g)},
+ error(msg){this.build();this.el.hidden=false;clearInterval(this.timer);const E=$('#ldErr');E.hidden=false;
+  E.innerHTML=`<b>${esc(msg)}</b><span>通信が不安定なときや、ほかのアプリをたくさん開いているときに起こることがあります。</span><button type="button" id="ldRe">もう一度読みこむ</button><button type="button" id="ldBk" class="sub">トップへもどる</button>`;
+  $('#ldRe').onclick=()=>location.reload();$('#ldBk').onclick=()=>{this.el.hidden=true;document.body.classList.remove('ldOn')}}};
+try{canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();LD.error('画面の表示が止まってしまいました')})}catch(e){}
+/* HPを見ているあいだに、パラパラ漫画と街のデータを先に取りに行く */
+(function(){const c=navigator.connection||{};const slow=c.saveData||/2g/.test(c.effectiveType||'');
+ const go=()=>{try{LD.preload()}catch(e){}if(!slow)setTimeout(()=>{try{warm()}catch(e){}},2500)};
+ if(document.readyState==='complete')setTimeout(go,800);else addEventListener('load',()=>setTimeout(go,800));
+ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#tIdea,#tIdea3,#tPlayNav,.goPlay,#tStart,#tAuto,#tFree,#tResume,.walkBtn')){try{LD.preload();warm()}catch(err){}}},true)})();
 /* ===== アイデア散歩：考えを集め、教会で心を整えると、次の移動手段（次の考えの次元）が選べるようになる ===== */
 const IDEA={on:false,theme:'',seeds:[],lv:0,busy:false,autoT:6,unl:0,g:[0,0,0,0,0,0,0],shipOK:false,
  ORDER:['walk','run','bike','car','shin','plane','rocket'],NAME:['自分','将来','まわりの人','地域','国','世界','超越'],NEED:[3,3,3,3,3,3,3],
@@ -2913,7 +3193,7 @@ const TRANS={t:0,on:false,
 /* ===== ドローン：散歩の前に、早稲田の街全体を上空から ===== */
 const DRONE={on:false,t:0,T:10,done:false,C:{x:110,z:70},
  start(cb){if(!player||FAR){cb&&cb();return}this.on=true;this.t=0;this.cb=cb;this.done=true;document.body.classList.add('droneOn');$('#drT').hidden=false;
-  this.fog=[scene.fog.near,scene.fog.far];scene.fog.near=700;scene.fog.far=2600;camera.far=6000;camera.updateProjectionMatrix();try{streamTiles(true)}catch(e){}},
+  this.fog=[scene.fog.near,scene.fog.far];scene.fog.near=MOBILE?320:700;scene.fog.far=MOBILE?900:2600;camera.far=6000;camera.updateProjectionMatrix();try{streamTiles(MOBILE?12:24)}catch(e){}},
  pose(u){const C=this.C,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,a=-2.5+1.7*e,R=560-250*e,H=320-170*e;return{x:C.x+Math.cos(a)*R,y:H,z:C.z+Math.sin(a)*R}},
  cam(dt){if(!this.on)return false;this.t+=dt;st.v=0;for(const k in K)K[k]=false;const u=Math.min(1,this.t/this.T),C=this.C,p=player.position;
   const fw=new V(Math.sin(st.h),0,Math.cos(st.h)),hc=new V(p.x-fw.x*3.4,p.y+1.75,p.z-fw.z*3.4),hl=new V(p.x+fw.x*2,p.y+1.45,p.z+fw.z*2);
@@ -2947,6 +3227,8 @@ let topLast=0;function topLoop(now){requestAnimationFrame(topLoop);if(!TOP.r||$(
  if(TOP.mx)TOP.mx.update(dt*.9);if(TOP.obj)TOP.obj.rotation.y=Math.sin(TOP.t*.3)*.18;TOP.r.render(TOP.sc,TOP.cam)}
 setTimeout(topInit,30);
 /* ===== HP：早稲田の街を使いたい人の募集フォーム ／ 教会の再発見（ろうそくを灯す） ===== */
+/* Googleフォームの送信先（formResponse のURL と各質問の entry 番号） */
+const GFORM={action:'',e:{name:'',org:'',kind:'',what:'',mail:''}};
 const OPEN={db:null,uid:null,owner:false,
  async init(){const F=$('#opF');if(!F||F.dataset.on)return;F.dataset.on=1;F.addEventListener('submit',e=>{e.preventDefault();this.send()});
   try{if(window.claude&&typeof claude.use==='function'){const db=await claude.use('db');if(db){this.db=db;const u=await claude.use('user');this.uid=u?await u.id():null;try{this.owner=u?!!(await u.isOwner()):false}catch(e){}
@@ -2954,12 +3236,15 @@ const OPEN={db:null,uid:null,owner:false,
    if(this.owner)this.admin()}}}catch(e){this.db=null}},
  clean(t,n){return String(t||'').normalize('NFKC').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n)},
  async send(){const v={name:this.clean($('#opName').value,30),org:this.clean($('#opOrg').value,40),kind:this.clean($('#opKind').value,20),what:this.clean($('#opWhat').value,300),mail:this.clean($('#opMail').value,80),d:Date.now()};const M=$('#opMsg');
-  if(!v.name||!v.what){M.textContent='お名前と、やってみたいことを書いてください';return}
+  if(!v.name||!v.what||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.mail)){M.textContent='お名前・やってみたいこと・メールアドレスを書いてください';return}
   if(this.db&&this.uid){try{await this.db.doc('join/'+this.uid).set(v);M.textContent='ありがとうございます！ 受けとりました。準備ができたら、ご連絡します。';if(this.owner)this.admin();return}catch(e){}}
-  /* Claudeの外（GitHub版など）では、GitHubのIssueで受けつける（連絡先は公開されるので入れない） */
+  /* Claudeの外（GitHub版など）では、Googleフォームへ送る（回答は作者だけが見られる） */
+  if(GFORM.action){const fd=new FormData();const E=GFORM.e;fd.append(E.name,v.name);fd.append(E.org,v.org);fd.append(E.kind,v.kind);fd.append(E.what,v.what);fd.append(E.mail,v.mail);
+   try{await fetch(GFORM.action,{method:'POST',mode:'no-cors',body:fd});M.textContent='ありがとうございます！ 受けとりました。内容を読んで、メールでご連絡します。';$('#opF').reset();}catch(e){M.textContent='送れませんでした。時間をおいてもう一度お試しください'}return}
+  /* フォームの準備ができるまでは、GitHubのIssueで受けつける（公開されるので連絡先は入れない） */
   const body=`お名前：${v.name}\n所属：${v.org||'-'}\nつくりたいもの：${v.kind}\n\nやってみたいこと：\n${v.what}`;
   window.open('https://github.com/galyea2/idou-ai/issues/new?title='+encodeURIComponent('【参加希望】'+v.kind+'：'+v.name)+'&body='+encodeURIComponent(body),'_blank','noopener');
-  M.textContent='GitHubのページで「Submit」を押すと送られます（GitHubに公開されるので、連絡先は書かないでください）'},
+  M.textContent='GitHubのページで「Submit」を押すと送られます（公開されるので、メールアドレスは書かないでください）'},
  async admin(){const A=$('#opAdmin');if(!A||!this.db)return;try{const s=await this.db.collection('join').limit(200).get();const L=[];for(const d of s.docs){const b=d.data()||{};L.push(b)}L.sort((a,b)=>(b.d||0)-(a.d||0));
   A.hidden=false;A.innerHTML=`<b>届いた参加希望 ${L.length}件（作者だけに表示）</b>`+L.map(b=>`<div><b>${esc(b.name||'')}</b>${b.org?'（'+esc(b.org)+'）':''}・${esc(b.kind||'')}<br>${esc(b.what||'')}${b.mail?'<br>📮 '+esc(b.mail):''}</div>`).join('')}catch(e){}}};
 const SANCT={n:0,init(){const cs=[...document.querySelectorAll('.sc')];if(!cs.length||cs[0].dataset.on)return;cs.forEach(c=>{c.dataset.on=1;c.addEventListener('click',e=>{if(e.target.tagName==='A')return;if(c.classList.contains('lit'))return;c.classList.add('lit');this.n++;$('#scN').textContent=this.n;try{tone(660+this.n*40,.5,'sine',.06)}catch(err){}if(this.n>=cs.length)$('#scQ').classList.add('on')})})}};
