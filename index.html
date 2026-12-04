@@ -745,6 +745,16 @@ body.droneOn #hud>*{visibility:hidden!important}body.droneOn #toast{visibility:h
 .ldErr button{font:inherit;font-weight:800;padding:10px 20px;border-radius:999px;border:0;background:#2b2620;color:#fff;cursor:pointer}.ldErr button.sub{background:transparent;color:#6b5d4a;text-decoration:underline;padding:4px}
 @media (max-height:640px){.ldIn{gap:8px}.ldBook{width:78%}.ldHint{display:none}}
 </style>
+<style>
+/* ===== 早稲田から宇宙へ ===== */
+body.ascOn #hud{visibility:hidden}
+#ascUi{position:fixed;inset:0;z-index:60;pointer-events:none}#ascUi[hidden]{display:none}
+#ascCap{position:absolute;z-index:2;left:50%;bottom:16%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+#ascCap b{display:block;font:900 clamp(30px,8vw,64px)/1.1 "Zen Maru Gothic",sans-serif;letter-spacing:.2em;transition:opacity .4s}
+#ascCap span{display:block;margin-top:8px;font:700 14px/1 "Orbitron",sans-serif;letter-spacing:.18em;opacity:.85}
+#ascSkip{z-index:3;pointer-events:auto;position:absolute;right:16px;bottom:16px;font:700 14px/1 sans-serif;padding:11px 18px;border-radius:999px;border:0;background:rgba(255,255,255,.88);color:#111;cursor:pointer}
+#ascFade{position:absolute;inset:0;background:#f4f8ff;opacity:0}#ascHaze{position:absolute;inset:0;opacity:0}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -826,9 +836,9 @@ body.droneOn #hud>*{visibility:hidden!important}body.droneOn #toast{visibility:h
   </div>
  
  <div id="loading"></div>
- <p class="src" id="src">出典：国土交通省 PLATEAU 3D都市モデル（新宿区・文京区・豊島区 2025年度）、国土地理院 標高タイル をもとに加工</p>
+ <p class="src" id="src">出典：国土交通省 PLATEAU 3D都市モデル（新宿区・文京区・豊島区 2025年度）、国土地理院 標高タイル をもとに加工。© OpenStreetMap contributors。宇宙：星の位置 Hipparcos・Tycho（d3-celestial, © Olaf Frohn, BSD-3）、天の川・地球 NASA、惑星・月・太陽の模様 Solar System Scope（CC BY 4.0）</p>
 </div></section>
-<footer class="sf"><img class="sfLogo" src="logo_s.png" alt="移動はAI"><span>Made with three.js ・ PLATEAU ・ OpenStreetMap ・ NASA</span></footer>
+<footer class="sf"><img class="sfLogo" src="logo_s.png" alt="移動はAI"><span>Made with three.js ・ PLATEAU ・ OpenStreetMap ・ NASA ・ Solar System Scope (CC BY 4.0) ・ d3-celestial</span></footer>
 <div class="xModal" id="xModal" hidden><div class="xmIn"><button class="xmX" id="xmX" aria-label="閉じる">✕</button><video id="xmV" controls playsinline preload="none" poster="film.jpg" data-src="film.mp4"></video></div></div>
 <div class="pg" id="pgOpen" hidden><div class="pgBar"><button class="pgX">← もどる</button><span>VIRTUAL WASEDA</span><button class="pgX ico" aria-label="閉じる">✕</button></div>
 <header class="pgH"><img src="pg_open.jpg" alt=""><div class="pgHc"><p class="eyebrow">VIRTUAL WASEDA ─ RECRUIT</p><h1>バーチャル早稲田、<br><em>活用してくれる人</em>募集中。</h1><p>本物の地形と建物のデータでつくった早稲田の街を、あなたの実験場に。<br>ゲームも、防災も、まちづくりも、研究も。ひとつの街を、百通りに。</p><a class="btn gold" href="#opF" data-go="opF">参加したい →</a></div></header>
@@ -1477,7 +1487,7 @@ canvas.addEventListener('dblclick',()=>{camYaw=0;camPitch=0;camZoom=1});
 /* ===== 乗りかえ ===== */
 function canMode(m){if(STORY.comp&&(m==='run'||m==='bike'||isFar(m)))return{ok:false,why:'佐倉さんといっしょだから、歩くか車にしよう。'};if(isFar(m))return{ok:true};if(FAR&&m==='car')return{ok:true};if(STORY.comp&&(m==='run'||m==='bike'))return{ok:false,why:'佐倉さんといっしょだから、歩くか車にしよう。'};if(m!=='car')return{ok:true};const p={x:st.x,z:st.z},w=roadW(p.x,p.z,st.h);if(!roadAt(p.x,p.z)||w.w<3.6)return{ok:false,why:'車は、車が通れる道の上でしか運転できない。'};return{ok:true}}
 function switchMode(m,quiet){if(!st||st.mode===m)return;if(typeof IDEA!=='undefined'&&IDEA.locked(m)){toast(m==='ship'?'この移動手段は、まだ選べない':'まだ選べない。いまの考えを集めて、教会で心を整えると選べるようになる');return}if(typeof IDEA!=='undefined'&&IDEA.newUnl===ORDER.indexOf(m))IDEA.newUnl=null;const c=canMode(m);if(!c.ok){toast(c.why);MIND.event('cantCar');return}
- const prev=st.mode;st.mode=m;st.modeT=0;st.cy=undefined;st.v=Math.min(st.v,MD[m].v*.5);if(isFar(m)){enterFar(m);document.documentElement.style.setProperty('--mc',MD[m].c);showRig(m);renderModes();updView();SFX.whoosh();if(!quiet)MIND.switched(prev,m);return}if(FAR){exitFar();if(m==='car'){const[px,pz]=snapCar(st.x,st.z);st.x=px;st.z=pz}}if(m==='car'){const p=player.position;const[px,pz]=snapCar(p.x,p.z);st.x=px;st.z=pz;alignToRoad()}
+ const prev=st.mode;st.mode=m;st.modeT=0;st.cy=undefined;st.v=Math.min(st.v,MD[m].v*.5);if(isFar(m)){const go=()=>{enterFar(m);document.documentElement.style.setProperty('--mc',MD[m].c);showRig(m);renderModes();updView();SFX.whoosh();if(!quiet)MIND.switched(prev,m)};if(m==='rocket'&&prev!=='ship'&&!quiet&&typeof ASC!=='undefined'&&ASC.ok()){ASC.play(go);return}go();return}if(FAR){exitFar();if(m==='car'){const[px,pz]=snapCar(st.x,st.z);st.x=px;st.z=pz}}if(m==='car'){const p=player.position;const[px,pz]=snapCar(p.x,p.z);st.x=px;st.z=pz;alignToRoad()}
  if(prev==='car'){const[px,pz]=pushOut(st.x,st.z,.6);st.x=px;st.z=pz}
  document.documentElement.style.setProperty('--mc',MD[m].c);showRig(m);renderModes();updView();SFX.whoosh();
  scene.fog.near=MD[m].fog[0]*TM.fog;scene.fog.far=MD[m].fog[1]*TM.fog;
@@ -1729,13 +1739,18 @@ function stepPlane(dt,f,t){fs.v=Math.max(10,Math.min(36,fs.v+f*12*dt));fs.q.mult
  const up=tmpV.copy(player.position).normalize();for(const c of S.cities)if(up.dot(c.d)>.9985&&fs.last!==c.n){fs.last=c.n;MIND.farArrive(c.n)}}
 
 /* --- ロケット：宇宙へ --- */
-const PLN={地球:[[0,0,0],60,'#3f7fd6'],月:[[160,40,-120],16,'#c9c9c9'],火星:[[700,120,520],30,'#c8653a'],木星:[[-900,-60,900],110,['#d9b48a','#c99a6c','#ead2b0','#b98a62']],土星:[[-600,200,-1500],85,['#e8d8a6','#d8c38a','#f1e6c2']],太陽:[[2600,300,-400],220,'#ffcf5a']};
+/* 惑星：大きさと距離はゲーム用にちぢめ、方向だけは「今日の本当の空」にあわせる */
+const PLN={地球:[0,60,'#3f7fd6'],月:[210,16,'#c9c9c9'],水星:[380,13,'#9a958c'],金星:[540,27,'#e8d8a8'],火星:[880,30,'#c8653a'],木星:[1270,110,'#d9b48a'],土星:[1630,85,'#e8d8a6'],太陽:[2650,220,'#ffcf5a']};
 function stripeTex(cols){const c=document.createElement('canvas');c.width=16;c.height=128;const x=c.getContext('2d');for(let i=0;i<16;i++){x.fillStyle=cols[i%cols.length];x.fillRect(0,i*8,16,8)}return new THREE.CanvasTexture(c)}
-function buildRocket(){const sc=new THREE.Scene();sc.background=new THREE.Color('#03040a');sc.add(new THREE.AmbientLight('#ffffff',.42));sc.add(new THREE.HemisphereLight('#eef4ff','#3a3550',.75));const pl=new THREE.PointLight('#fff1d6',1.7,0,0);pl.position.set(...PLN.太陽[0]);sc.add(pl);stars(sc,900,4500);var rsky=skySphere(5200,'#d6d9ea');rsky.rotation.z=.5;sc.add(rsky);const planets=[];
- for(const[n,[pp,r,c]]of Object.entries(PLN)){const pos=new V(...pp);let m;if(n==='太陽'){m=mk('sph',new THREE.MeshBasicMaterial({map:planetTex('sun')}),sc,pos.x,pos.y,pos.z,r);for(const[c2,k2,o2]of[['rgba(255,236,190,1)',2.6,1],['rgba(255,190,90,1)',6,.8],['rgba(255,150,60,1)',13,.35]]){const gl=glowS(c2,r*k2);gl.material.opacity=o2;gl.position.copy(pos);sc.add(gl)}}
-  else if(n==='地球'){const eg=realEarth(r,new V(...PLN.太陽[0]).sub(pos));eg.position.copy(pos);eg.rotation.y=-1.2;sc.add(eg);m=eg}
-  else{const kd={月:'moon',火星:'mars',木星:'jupiter',土星:'saturn'}[n];m=new THREE.Mesh(new THREE.SphereGeometry(r,64,32),new THREE.MeshPhongMaterial({map:kd?planetTex(kd):null,color:kd?'#ffffff':c,shininess:kd==='jupiter'||kd==='saturn'?8:3}));m.position.copy(pos);sc.add(m)}
-  if(n==='土星'){const rg=ringMesh(r*1.25,r*2.4);rg.position.copy(pos);rg.rotation.x=-PI/2+.45;sc.add(rg);m.rotation.x=.45}
+function plPos(n){if(n==='地球')return new V(0,0,0);const g=EPH.geo(n);return EPH.dir(g.lon,g.lat).multiplyScalar(PLN[n][0])}
+function buildRocket(){const sc=new THREE.Scene();sc.background=new THREE.Color('#010207');sc.add(new THREE.AmbientLight('#ffffff',.1));sc.add(new THREE.HemisphereLight('#eef4ff','#2a2540',.18));const SUN=plPos('太陽');const pl=new THREE.PointLight('#fff4e0',1.3,0,0);pl.position.copy(SUN);sc.add(pl);
+ const rsky=SKY.build(sc,4500,{ecliptic:true,mw:1});const planets=[];
+ for(const[n,[dd,r,c]]of Object.entries(PLN)){const pos=plPos(n);let m;
+  if(n==='太陽'){m=mk('sph',new THREE.MeshBasicMaterial({map:plTex('sun')}),sc,pos.x,pos.y,pos.z,r);for(const[c2,k2,o2]of[['rgba(255,236,190,1)',2.6,1],['rgba(255,190,90,1)',6,.8],['rgba(255,150,60,1)',13,.35]]){const gl=glowS(c2,r*k2);gl.material.opacity=o2;gl.position.copy(pos);sc.add(gl)}}
+  else if(n==='地球'){const eg=realEarth(r,SUN.clone().sub(pos));eg.position.copy(pos);eg.rotation.y=-1.2;sc.add(eg);m=eg}
+  else{const kd={月:'moon',水星:'mercury',金星:'venus',火星:'mars',木星:'jupiter',土星:'saturn'}[n];m=new THREE.Mesh(new THREE.SphereGeometry(r,64,32),new THREE.MeshPhongMaterial({map:plTex(kd),color:'#ffffff',shininess:kd==='jupiter'||kd==='saturn'?6:2,specular:new THREE.Color('#222')}));m.position.copy(pos);sc.add(m);
+   if(n==='金星'){const a=atmo(r*1.05,'#fff1c8',2.6,THREE.BackSide,.8);a.position.copy(pos);sc.add(a)}}
+  if(n==='土星'){const rg=ringMesh(r*1.24,r*2.3);rg.position.copy(pos);rg.rotation.x=-PI/2+.47;sc.add(rg);m.rotation.x=.47}
   const lb=label(n,n==='太陽'?40:14,false);lb.position.set(pos.x,pos.y+r*1.25+8,pos.z);sc.add(lb);planets.push({n,pos,r,m})}
  return{sc,planets,sky:rsky}}
 function stepRocket(dt,f,t){fs.h+=t*1.1*dt;fs.v+=f*40*dt;if(!f)fs.v*=1-dt*.12;fs.v=Math.max(-20,Math.min(160,fs.v));fs.time=(fs.time||0)+dt;
@@ -1775,7 +1790,7 @@ function galaxyTex(){return cnv(512,512,(x,w,h)=>{const g=x.createRadialGradient
 function diskTex(){return cnv(512,512,(x,w,h)=>{for(let r=256;r>80;r-=1){const k=(r-80)/176,a=k<.12?k/.12:1-(k-.12)/.88;x.strokeStyle=`rgba(255,${Math.round(150+100*(1-k))},${Math.round(80+120*(1-k))},${(a*.85).toFixed(3)})`;x.lineWidth=1.2;x.beginPath();x.arc(256,256,r,0,PI*2);x.stroke()}
  for(let i=0;i<260;i++){const r=R(90,250),a=R(0,PI*2);x.strokeStyle=`rgba(255,${Math.round(R(170,240))},150,${R(.1,.35).toFixed(2)})`;x.lineWidth=R(1,3);x.beginPath();x.arc(256,256,r,a,a+R(.3,1.4));x.stroke()}})}
 function buildShip(){const sc=new THREE.Scene();sc.background=new THREE.Color('#020208');sc.add(new THREE.AmbientLight('#b8c4ff',.42));const dl=new THREE.DirectionalLight('#fff4e0',1.0);dl.position.set(.6,.5,.3).multiplyScalar(1000);sc.add(dl);
- sc.add(skySphere(9500,'#c3c8e4'));const sky=new THREE.Mesh(new THREE.SphereGeometry(9000,48,24),new THREE.MeshBasicMaterial({map:nebulaTex(),side:THREE.BackSide,depthWrite:false,fog:false,transparent:true,opacity:.7,blending:THREE.AdditiveBlending}));sky.renderOrder=-1;sc.add(sky);stars(sc,1500,7000,1.6);
+ SKY.build(sc,8500,{mw:1.1});const sky=new THREE.Mesh(new THREE.SphereGeometry(9000,48,24),new THREE.MeshBasicMaterial({map:nebulaTex(),side:THREE.BackSide,depthWrite:false,fog:false,transparent:true,opacity:.7,blending:THREE.AdditiveBlending}));sky.renderOrder=-1;sc.add(sky);
  const D={};for(const[n,pp]of Object.entries(SHIPDEST))D[n]=new V(...pp);const dest=[];
  {const p=D.オリオン大星雲,gp=new THREE.Group();gp.position.copy(p);sc.add(gp);for(let i=0;i<10;i++){const s=glowS(pick(['rgba(255,110,170,1)','rgba(90,210,230,1)','rgba(255,160,90,1)','rgba(170,120,255,1)']),R(500,1100));s.material.opacity=R(.35,.6);s.position.set(R(-300,300),R(-200,200),R(-300,300));gp.add(s)}for(let i=0;i<14;i++){const s=glowS('rgba(255,255,255,1)',R(20,50));s.position.set(R(-200,200),R(-150,150),R(-200,200));gp.add(s)}dest.push({n:'オリオン大星雲',pos:p,r:420})}
  {const p=D.ブラックホール,gp=new THREE.Group();gp.position.copy(p);gp.rotation.set(1.25,0,.35);sc.add(gp);mk('sph',new THREE.MeshBasicMaterial({color:'#000000'}),gp,0,0,0,130);const dk=new THREE.Mesh(new THREE.RingGeometry(150,560,128,1),new THREE.MeshBasicMaterial({map:diskTex(),side:THREE.DoubleSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gp.add(dk);const h=glowS('rgba(255,180,110,1)',520);h.material.opacity=.5;gp.add(h);dest.push({n:'ブラックホール',pos:p,r:380,disk:dk})}
@@ -1810,7 +1825,7 @@ function enterFar(m){if(!FARS[m]){FARS[m]=m==='shin'?buildShin2():m==='plane'?bu
  camera.near=m==='ship'?1:m==='shin'?.5:.1;camera.far=m==='ship'?20000:m==='shin'?12000:6000;camera.updateProjectionMatrix();
  if(m==='shin')fs={u:Math.max(FARS.shin.stations[0].u,100/FARS.shin.L),v:0,last:'東京',kmh:0};
  else if(m==='plane'){const q=new Q().setFromUnitVectors(YV,ll(35.7,139.7)),lo=139.7*PI/180,w=new V(Math.sin(lo),0,Math.cos(lo)).applyQuaternion(q.clone().invert());q.multiply(new Q().setFromAxisAngle(YV,Math.atan2(-w.x,-w.z)));fs={q,v:22,bank:0,last:'東京',kmh:0};FARS.plane.tinit=false}
- else if(m==='rocket')fs={p:new V(0,70,0),h:0,pitch:1.1,v:20,last:'地球',kmh:0,seen:new Set(),time:0};
+ else if(m==='rocket'){const mo=FARS.rocket.planets.find(p=>p.n==='月').pos.clone().sub(new V(0,70,0)).normalize();fs={p:new V(0,70,0),h:Math.atan2(-mo.x,-mo.z),pitch:Math.asin(mo.y),v:20,last:'地球',kmh:0,seen:new Set(),time:0}}
  else fs={p:new V(0,0,700),h:0,pitch:0,v:40,bank:0,last:'深宇宙',kmh:0,seen:new Set()};
  camInit=false;$('#map').hidden=true;$('#mis').hidden=true;STORY.beam&&(STORY.beam.visible=false)}
 function exitFar(){if(!FAR)return;VIEW.remove(player);VIEW=scene;VIEW.add(player);VIEW.add(WORDS.g);player.quaternion.identity();player.rotation.set(0,0,0);FAR=null;camera.near=.1;camera.far=6000;camera.updateProjectionMatrix();if(cityBack){st.x=cityBack.x;st.z=cityBack.z;st.h=cityBack.h}st.y=undefined;camInit=false;$('#map').hidden=false}
@@ -1851,9 +1866,138 @@ function planetTex(kind){const W=1024,H=512,c=document.createElement('canvas');c
  x.putImageData(im,0,0);if(kind==='moon'||kind==='mars'){for(let q=0;q<(kind==='moon'?260:90);q++){const cx=Math.random()*W,cy=H*.1+Math.random()*H*.8,r=Math.pow(Math.random(),2.5)*28+2;const g=x.createRadialGradient(cx,cy,r*.2,cx,cy,r);g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(.8,'rgba(0,0,0,.12)');g.addColorStop(.92,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,PI*2);x.fill()}}
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 function ringTex(){return cnv(512,8,(x,w,h)=>{for(let i=0;i<w;i++){const t=i/w,a=(.35+.65*Math.abs(Math.sin(t*40+Math.sin(t*9)*2)))*(t<.05||t>.97?0:1)*(t>.62&&t<.66?.1:1);const c=Math.round(200+40*Math.sin(t*23));x.fillStyle=`rgba(${c},${c-14},${c-50},${a.toFixed(3)})`;x.fillRect(i,0,1,h)}})}
-function ringMesh(r0,r1){const g=new THREE.RingGeometry(r0,r1,128,1),p=g.attributes.position,uv=g.attributes.uv,v=new V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);uv.setXY(i,(v.length()-r0)/(r1-r0),.5)}return new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:ringTex(),side:THREE.DoubleSide,transparent:true,depthWrite:false}))}
+function ringMesh(r0,r1){if(typeof plTex==='function'){const g=new THREE.RingGeometry(r0,r1,160,1),p=g.attributes.position,uv=g.attributes.uv,v=new V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);uv.setXY(i,(v.length()-r0)/(r1-r0),.5)}const t=tx('pl_ring.png');return new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,transparent:true,depthWrite:false}))}
+const g=new THREE.RingGeometry(r0,r1,128,1),p=g.attributes.position,uv=g.attributes.uv,v=new V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);uv.setXY(i,(v.length()-r0)/(r1-r0),.5)}return new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:ringTex(),side:THREE.DoubleSide,transparent:true,depthWrite:false}))}
 /* 本物の質感の地球（ロケット・宇宙船用） */
 function realEarth(r,sun){const g=new THREE.Group(),geo=new THREE.SphereGeometry(r,128,64),e=new THREE.Mesh(geo,earthMat());g.add(e);const nm=nightMesh(geo,sun);nm.scale.setScalar(1.001);g.add(nm);const cl=cloudMesh(r*1.012);g.add(cl);g.add(atmo(r*1.06,'#6fb4ff',2.4,THREE.BackSide,1));g.add(atmo(r*1.015,'#8fc8ff',3.4,THREE.FrontSide,.5));g.userData.cl=cl;g.userData.e=e;return g}
+
+/* ===== 本物の宇宙：実在の星・星座・天の川と、今日の惑星の位置 =====
+   星：Hipparcos / Tycho（d3-celestial のデータ, BSD-3）
+   天の川：NASA Tycho Star Map（パブリックドメイン）
+   惑星・月・太陽の模様：Solar System Scope（CC BY 4.0）
+   惑星の位置：JPL の近似軌道要素（1800〜2050年） */
+const EPS=23.4393*PI/180;
+const EPH={
+ E:{水星:[.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593,.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],
+  金星:[.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255,.0000039,-.00004107,-.0007889,58517.81538729,.00268329,-.27769418],
+  地球:[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],
+  火星:[1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],
+  木星:[5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],
+  土星:[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.0012506,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]},
+ days(d=new Date()){return d.getTime()/864e5+2440587.5-2451545},
+ helio(n,D){const T=D/36525,k=this.E[n],g=i=>k[i]+k[i+6]*T,r=PI/180;const a=g(0),e=g(1),I=g(2)*r,L=g(3),w=g(4),O=g(5)*r;
+  let M=((L-w)%360+540)%360-180;M*=r;let E=M+e*Math.sin(M);for(let i=0;i<6;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const x1=a*(Math.cos(E)-e),y1=a*Math.sqrt(1-e*e)*Math.sin(E),om=(w*r)-O,co=Math.cos(om),so=Math.sin(om),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I),sI=Math.sin(I);
+  return[(co*cO-so*sO*cI)*x1+(-so*cO-co*sO*cI)*y1,(co*sO+so*cO*cI)*x1+(-so*sO+co*cO*cI)*y1,(so*sI)*x1+(co*sI)*y1]},
+ /* 地球から見た方向（黄道座標の経度・緯度, ラジアン） */
+ geo(n,D=this.days()){const r=PI/180;
+  if(n==='月'){const L=218.316+13.176396*D,M=(134.963+13.064993*D)*r,F=(93.272+13.22935*D)*r;return{lon:(L+6.289*Math.sin(M))*r,lat:5.128*Math.sin(F)*r}}
+  const e=this.helio('地球',D);let p=[0,0,0];if(n!=='太陽')p=this.helio(n,D);const x=p[0]-e[0],y=p[1]-e[1],z=p[2]-e[2];
+  return{lon:Math.atan2(y,x),lat:Math.atan2(z,Math.hypot(x,y))}},
+ /* 黄道座標 → ゲームの座標（y が黄道の北） */
+ dir(lon,lat){return new V(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon))}};
+
+const SKY={data:null,p:null,
+ load(){if(!this.p)this.p=fetch('sky.json').then(r=>r.json()).then(d=>this.data=d).catch(()=>null);return this.p},
+ eq(ra,dec){ra*=PI/180;dec*=PI/180;return[Math.cos(dec)*Math.cos(ra),Math.sin(dec),-Math.cos(dec)*Math.sin(ra)]},
+ bvRGB(bv){bv=Math.max(-.4,Math.min(2,bv));const T=4600*(1/(.92*bv+1.7)+1/(.92*bv+.62))/100;let r,g,b;
+  r=T<=66?255:329.7*Math.pow(T-60,-.1332);g=T<=66?99.47*Math.log(T)-161.12:288.12*Math.pow(T-60,-.0755);b=T>=66?255:T<=19?0:138.52*Math.log(T-10)-305.04;
+  const c=v=>Math.max(0,Math.min(255,v))/255;r=c(r);g=c(g);b=c(b);return[.55*r+.45,.55*g+.45,.55*b+.45]},
+ /* 空ぜんたい（カメラについてくる） */
+ build(sc,R,opt={}){const g=new THREE.Group();g.renderOrder=-3;if(opt.ecliptic)g.rotation.x=-EPS;
+  /* 天の川 */
+  const mw=new THREE.Mesh(new THREE.SphereGeometry(R,64,32),new THREE.ShaderMaterial({uniforms:{t:{value:tx(MOBILE?'mw_eq_s.jpg':'mw_eq.jpg')},k:{value:opt.mw||1}},side:THREE.BackSide,depthWrite:false,
+   vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform sampler2D t;uniform float k;varying vec3 vD;void main(){vec3 d=normalize(vD);float ra=atan(-d.z,d.x);float u=fract(.5+ra/6.2831853);float v=.5+asin(clamp(d.y,-1.,1.))/3.1415927;gl_FragColor=vec4(texture2D(t,vec2(u,v)).rgb*k,1.);}'}));
+  mw.renderOrder=-3;g.add(mw);
+  const add=()=>{const D=this.data;if(!D)return;
+   /* 星 */
+   const S=D.s,n=S.length/4,pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n),dpr=Math.min(devicePixelRatio||1,2);
+   for(let i=0;i<n;i++){const ra=S[i*4]/100,de=S[i*4+1]/100,m=S[i*4+2]/100,bv=S[i*4+3]/100,v=this.eq(ra,de),c=this.bvRGB(bv),a=Math.max(.18,Math.min(1,.3+(6.5-m)*.17));
+    pos.set([v[0]*R*.98,v[1]*R*.98,v[2]*R*.98],i*3);col.set([c[0]*a,c[1]*a,c[2]*a],i*3);sz[i]=Math.max(1.1,Math.min(9,1.1+(6.8-m)*.95))*dpr}
+   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(col,3));pg.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+   const pts=new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:{tm:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float sz;attribute vec3 color;varying vec3 vC;uniform float tm;void main(){vC=color*(.9+.1*sin(tm*3.+position.x*.07+position.z*.05));gl_PointSize=sz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vC;void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;float a=smoothstep(1.,.0,r);a=a*a*.85+smoothstep(.35,.0,r)*.6;gl_FragColor=vec4(vC*a,1.);}'}));
+   pts.frustumCulled=false;pts.renderOrder=-2;g.add(pts);g.userData.pts=pts;
+   /* 星座の線 */
+   const lp=[];for(const L of D.l){for(let k=0;k+3<L.length;k+=2){const a=this.eq(L[k]/10,L[k+1]/10),b=this.eq(L[k+2]/10,L[k+3]/10);lp.push(a[0]*R*.97,a[1]*R*.97,a[2]*R*.97,b[0]*R*.97,b[1]*R*.97,b[2]*R*.97)}}
+   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
+   const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:'#7fa6ff',transparent:true,opacity:.22,depthWrite:false}));ln.frustumCulled=false;ln.renderOrder=-2;g.add(ln);
+   /* 名前（星座はうすい青、明るい星は白） */
+   const lab=(t,col,fs,op)=>{const c=document.createElement('canvas'),x=c.getContext('2d'),f=`700 ${fs}px "Zen Maru Gothic",sans-serif`;x.font=f;const w=Math.ceil(x.measureText(t).width)+12;c.width=w;c.height=fs+14;x.font=f;x.fillStyle=col;x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=4;x.fillText(t,6,(fs+14)/2);
+    const tt=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tt,transparent:true,depthWrite:false,opacity:op,sizeAttenuation:false}));const h=MOBILE?.034:.026;s.scale.set(h*w/(fs+14),h,1);s.renderOrder=-1;return s};
+   for(const[t,ra,de,rk]of D.c){if(rk>2)continue;const v=this.eq(ra,de),s=lab(t,'#a9c0ff',28,.62);s.position.set(v[0]*R*.95,v[1]*R*.95,v[2]*R*.95);g.add(s)}
+   for(const[t,ra,de]of D.n){const v=this.eq(ra,de),s=lab(t,'#fff6e0',24,.78);s.scale.multiplyScalar(.85);s.position.set(v[0]*R*.95,v[1]*R*.95+R*.012,v[2]*R*.95);g.add(s)}};
+  if(this.data)add();else this.load().then(add);
+  const prev=sc.onBeforeRender;sc.onBeforeRender=(r,s,cam,rt)=>{if(prev&&prev!==THREE.Object3D.prototype.onBeforeRender)prev(r,s,cam,rt);g.position.copy(cam.position);g.updateMatrixWorld(true);const p=g.userData.pts;if(p)p.material.uniforms.tm.value=performance.now()/1000};
+  sc.add(g);return g}};
+/* 惑星・月・太陽の本物の模様 */
+function plTex(k){return tx(`pl_${k}${MOBILE?'_s':''}.jpg`)}
+
+/* ===== 早稲田から宇宙へ：切れ目のない上昇 =====
+   A：早稲田の3Dの街から、ロケットが上がっていく（2.2秒）
+   B：本物の大きさの地球（半径6371km）。早稲田の地図 → 東京 → 日本 → 地球（7.5秒）
+   太陽の向きは「いまこの瞬間」の本物。夜なら東京の明かりが見える。 */
+const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
+ /* 緯度経度 → 地球の表面（three.js の球のUVと同じ向き） */
+ at(lat,lon,r){const p=(lon+180)*PI/180,l=lat*PI/180;return new V(-Math.cos(p)*Math.cos(l),Math.sin(l),Math.sin(p)*Math.cos(l)).multiplyScalar(r)},
+ sunDir(){const D=EPH.days(window.__ascDate?new Date(window.__ascDate):undefined),g=EPH.geo('太陽',D),ra=Math.atan2(Math.sin(g.lon)*Math.cos(EPS),Math.cos(g.lon)),dec=Math.asin(Math.sin(g.lon)*Math.sin(EPS));
+  const gmst=(280.46061837+360.98564736629*D)%360;let lon=(ra*180/PI-gmst)%360;if(lon>180)lon-=360;if(lon<-180)lon+=360;return this.at(dec*180/PI,lon,1).normalize()},
+ decal(night){/* 早稲田の地図を4.16km四方の画像に（夜は街の明かりで） */
+  const S=MOBILE?1024:2048,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),k=S/(2*EXT);
+  const im=x.createImageData(S,S),d=im.data,A=ROAD.a,RS=ROAD.S,q=RS/S;
+  const DAY=[[189,182,168],[92,94,100],[170,166,158],[120,121,126],[128,178,92],[146,190,104],[84,128,66],[150,160,130],[64,104,150]];
+  const NIT=[[10,12,20],[255,176,92],[150,110,70],[214,140,62],[14,22,16],[14,22,16],[10,16,12],[16,18,18],[8,12,26]];
+  for(let y=0;y<S;y++){const ry=((y*q)|0)*RS;for(let i=0;i<S;i++){const cl=A[ry+((i*q)|0)],o=(y*S+i)*4,col=(night?NIT:DAY)[cl]||DAY[0];d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}}
+  x.putImageData(im,0,0);
+  for(const P of CG.P){const v=Math.max(0,Math.min(1,P.h/40));x.fillStyle=night?`rgb(${18+v*10|0},${19+v*10|0},${26+v*12|0})`:`rgb(${(200-v*62)|0},${(196-v*60)|0},${(190-v*52)|0})`;x.beginPath();x.moveTo((P.xs[0]+EXT)*k,(P.zs[0]+EXT)*k);for(let i=1;i<P.xs.length;i++)x.lineTo((P.xs[i]+EXT)*k,(P.zs[i]+EXT)*k);x.fill();
+   if(night&&P.h>6){const n=Math.min(6,(P.h/8)|0);x.fillStyle='rgba(255,214,150,.75)';for(let w=0;w<n;w++){const t=Math.random(),ix=(P.cx+EXT)*k+(Math.random()-.5)*4,iy=(P.cz+EXT)*k+(Math.random()-.5)*4;x.fillRect(ix,iy,1.2,1.2)}}}
+  if(night){x.globalCompositeOperation='lighter';x.filter='blur(3px)';x.globalAlpha=.55;x.drawImage(c,0,0);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+  x.globalCompositeOperation='destination-in';const g=x.createRadialGradient(S/2,S/2,S*.28,S/2,S/2,S*.5);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t},
+ build(){if(this.sc)return;const sc=new THREE.Scene(),R=this.R;sc.background=new THREE.Color('#000');this.sc=sc;
+  const sd=this.sunDir();this.sd=sd;sc.add(new THREE.AmbientLight('#ffffff',.06));const dl=new THREE.DirectionalLight('#fff6ea',1.15);dl.position.copy(sd).multiplyScalar(1e5);sc.add(dl);
+  const e=realEarth(R,sd);sc.add(e);this.earth=e;e.userData.cl.scale.setScalar(1.0016/1.012);
+  e.children.forEach(m=>{if(m!==e.userData.e&&m!==e.userData.cl&&m.material&&m.material.type==='ShaderMaterial'&&!m.material.uniforms.t){m.userData.atm=1;const r0=m.geometry.parameters.radius;m.scale.setScalar(R*(r0>R*1.03?1.022:1.006)/r0)}});
+  /* 早稲田の地図を地表に貼る */
+  const n=this.at(this.LAT,this.LON,1);this.night=n.dot(sd)<.04;const east=this.at(this.LAT,this.LON+.01,1).sub(n).normalize(),north=this.at(this.LAT+.01,this.LON,1).sub(n).normalize();this.n=n;this.north=north;
+  const dm=new THREE.Mesh(new THREE.PlaneGeometry(2*EXT/1000,2*EXT/1000),new THREE.MeshBasicMaterial({map:this.decal(this.night),color:this.night?'#ffffff':new THREE.Color().setScalar(.55+.45*Math.max(0,Math.min(1,n.dot(sd)*3))),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
+  dm.matrix.makeBasis(east,north,n);dm.matrix.setPosition(n.clone().multiplyScalar(R+.004));dm.matrixAutoUpdate=false;dm.renderOrder=2;sc.add(dm);this.dm=dm;
+  if(this.night){const S=1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,S,S);
+   for(let i=0;i<70;i++){x.strokeStyle=`rgba(255,${150+Math.random()*60|0},80,${.25+Math.random()*.35})`;x.lineWidth=.6+Math.random()*1.2;x.beginPath();let px=Math.random()*S,py=Math.random()*S,a=Math.random()*PI*2;x.moveTo(px,py);for(let k=0;k<12;k++){a+=(Math.random()-.5)*.5;px+=Math.cos(a)*40;py+=Math.sin(a)*40;x.lineTo(px,py)}x.stroke()}
+   for(let i=0;i<26000;i++){const px=Math.random()*S,py=Math.random()*S,v=Math.random();x.fillStyle=`rgba(255,${190+v*50|0},${110+v*60|0},${.15+v*.5})`;x.fillRect(px,py,1,1)}
+   x.globalCompositeOperation='destination-in';const g=x.createRadialGradient(S/2,S/2,S*.04,S/2,S/2,S*.5);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.3,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
+   const lm=new THREE.Mesh(new THREE.PlaneGeometry(48,48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2}));
+   lm.matrix.makeBasis(east,north,n);lm.matrix.setPosition(n.clone().multiplyScalar(R+.003));lm.matrixAutoUpdate=false;lm.renderOrder=1;sc.add(lm);this.lm=lm}
+  this.sky=SKY.build(sc,3e5,{mw:.9})},
+ ui(on){let o=$('#ascUi');if(!o){o=document.createElement('div');o.id='ascUi';o.innerHTML='<div id="ascCap"><b id="ascName"></b><span id="ascAlt"></span></div><button type="button" id="ascSkip">スキップ ▶</button><div id="ascHaze"></div><div id="ascFade"></div>';document.body.appendChild(o);$('#ascSkip').onclick=()=>this.end()}
+  o.hidden=!on;document.body.classList.toggle('ascOn',on)},
+ ok(){return typeof ROAD!=='undefined'&&ROAD&&CG&&CG.P&&CG.P.length},
+ play(done){this.done=done;this.cam={fov:camera.fov,near:camera.near,far:camera.far,up:camera.up.clone()};this.on=true;this.t=0;this.fromCity=!FAR;try{this.build()}catch(e){console.error(e);this.on=false;done();return}
+  this.ui(true);$('#ascName').textContent='早稲田';$('#ascAlt').textContent='';
+  if(this.fromCity){this.y0=player.position.y;for(const k in RIG)if(RIG[k]&&RIG[k].isObject3D)RIG[k].visible=false;if(RIG.rocket){RIG.rocket.visible=true;RIG.rocket.rotation.set(0,0,0)}if(RIG.rocketFlame)RIG.rocketFlame.visible=true}else this.t=this.TA;
+  try{SFX.whoosh&&SFX.whoosh();tone(220,1.2,'sawtooth',.03)}catch(e){}},
+ end(){if(!this.on)return;this.on=false;this.ui(false);if(this.fromCity)player.position.y=this.y0;const c=this.cam;if(c){camera.fov=c.fov;camera.near=c.near;camera.far=c.far;camera.up.copy(c.up);camera.updateProjectionMatrix()}const d=this.done;this.done=null;d&&d()},
+ /* 毎フレーム：自分で描く */
+ frame(dt){if(!this.on)return false;this.t+=Math.min(dt,.05);const t=this.t,fd=$('#ascFade');
+  if(t<this.TA){/* A：街から */const s=t/this.TA,p=player.position,ry=this.y0+620*s*s*s;p.y=ry;if(RIG.rocketFlame)RIG.rocketFlame.scale.setScalar(2.5+Math.random()*1.2+s*3);
+   const a=1.1+s*.9;camera.position.set(p.x+Math.sin(a)*(26-s*14),ry+8+s*s*130,p.z+Math.cos(a)*(26-s*14));camera.lookAt(p.x,ry-s*s*40,p.z);
+   fd.style.opacity=Math.max(0,(s-.82)/.18).toFixed(3);renderer.render(VIEW,camera);return true}
+  /* B：本物の地球 */
+  const u=Math.min(1,(t-this.TA)/this.TB),R=this.R,K=[[0,1.2],[.24,5.5],[.42,700],[1,26000]];let h=1.2;for(let i=1;i<K.length;i++)if(u<=K[i][0]){const a=K[i-1],b=K[i],f=(u-a[0])/(b[0]-a[0]),e=f*f*(3-2*f);h=Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*e);break}if(u>=1)h=26000;
+  const hz=$('#ascHaze'),hk=h<1.8?0:h<8?(h-1.8)/6.2:h<60?1:h<500?1-Math.log(h/60)/Math.log(500/60):0;hz.style.opacity=Math.max(0,Math.min(1,hk)).toFixed(3);
+  {const r0=this.dm.material.opacity*Math.max(0,(2.08/h)/Math.tan((MOBILE?62:52)*PI/360)*innerHeight/2*.62),col=this.night?'#04060c':'#b7cbe6';hz.style.background=`radial-gradient(circle at 50% 50%,rgba(0,0,0,0) ${r0.toFixed(0)}px,${col} ${(r0*1.55+30).toFixed(0)}px)`}
+  fd.style.opacity=Math.max(0,1-(t-this.TA)/.45).toFixed(3);
+  const cp=this.n.clone().multiplyScalar(R+h);let al;if(h<25)al=0;else if(h<900)al=(Math.log(h/25)/Math.log(36))*.95;else if(h<9000)al=.95*(1-Math.log(h/900)/Math.log(10));else al=0;
+  const look=this.n.clone().multiplyScalar(-Math.cos(al)).addScaledVector(this.north,Math.sin(al));camera.position.copy(cp);camera.up.copy(this.north);if(al>.02)camera.up.copy(this.n);camera.lookAt(cp.clone().add(look));
+  camera.near=Math.max(.02,h*.2);camera.far=4e5;camera.fov=MOBILE?62:52;camera.updateProjectionMatrix();
+  this.dm.material.opacity=1-Math.max(0,Math.min(1,(h-14)/36));if(this.lm)this.lm.material.opacity=1-Math.max(0,Math.min(1,(h-150)/500));const cl=this.earth.userData.cl;cl.material.opacity=.95*Math.max(0,Math.min(1,(h-8)/120));
+  this.earth.children.forEach(m=>{if(m.userData.atm)m.visible=h>300;else if(m!==this.earth.userData.e)m.visible=h>40})
+  const nm=h<6?'早稲田':h<90?'東京':h<3000?'日本':'地球';if($('#ascName').textContent!==nm)$('#ascName').textContent=nm;
+  $('#ascAlt').textContent='高度 '+(h<10?h.toFixed(1):Math.round(h).toLocaleString())+' km';
+  if(u>=1){fd.style.opacity=Math.min(1,(t-this.TA-this.TB)/.35).toFixed(3);if(t>this.TA+this.TB+.35)this.end()}
+  renderer.render(this.sc,camera);return true}};
 /* ===== 新幹線：実際の東海道・山陽新幹線の沿線を、実スケールの景色で流す ===== */
 /* 線路の上の1mは実物の1m。進み具合だけを縮めて（約73倍）、東京から博多までの沿線の顔を順番に見せる */
 const SH={LV:16000,KM:1175,T:400};
@@ -2077,7 +2221,7 @@ const L={
  far:{ship:['窓の外を、星が川みたいに流れていく。この船では、何世代もの人が生まれて、育っていくんだ。','ロケットでは、むかしの人のことばが浮かんだ。ここでは、まだ生まれていない人たちのことを考える。','1000年後の人は、ぼくたちの時代をどう思うだろう。','地球も、もともと一つの大きな宇宙船だったのかもしれない。','この船を動かしてるのは、エンジンだけじゃない。ここで暮らす人たちの、毎日の小さな仕事だ。','宇宙は広すぎて、自分の悩みが見えなくなる。でも、消えたわけじゃない。','こんなに遠くまで来たのに、思い出すのは早稲田の商店街のにおいだ。','いつか、ぼくの考えたことも、だれかの「むかしの人のことば」になるのかな。'],shin:['窓の外の田んぼ、守ってる人がいるんだよな。','東京から離れるほど、駅前が静かになる。','この国の人口、これからどうなるんだろう。','地方で働くって、どんな感じだろう。','日本の技術が、この速さを支えてる。','選挙、ちゃんと行こう。','山が多い国だ。トンネルの数がそれを教えてくれる。','ふるさとの長野も、この国の一部だ。','窓の外を、街と田んぼと山が交互に流れていく。日本って、こんなに広かったんだ。','この国のあちこちに、ぼくと同じように毎日を生きてる人がいる。','長野から東京に出てきたとき、ぼくは「地方」と「東京」を比べてばかりいた。','人口が減っていく国で、ぼくらの世代は何を引き受けるんだろう。','災害のニュースを見るたびに、何もできない自分がもどかしかった。でも、できることはきっとある。','選挙、ちゃんと行こう。国のことは、遠いようで自分の暮らしにつながってる。','ふるさとを元気にする仕事って、どんなものがあるんだろう。','写真で、日本の小さな町の良さを伝えられたらいいな。'],
   plane:['雲の下に、80億人の暮らしがある。','国境は、空からは見えない。','世界のどこかで、今も戦争が続いてる。','海の向こうの子どもたちは、何を夢見てるんだろう。','温暖化で、この雲の形も変わっていくのかな。','いろんな国の人と、もっと話してみたい。','世界の食べもの、全部食べてみたい。','世界のためにできること、小さくてもいい。','雲の上から見ると、国境なんてどこにも見えない。','地球の上では、今日もどこかで戦争が起きてる。この景色からは、それが見えないのがこわい。','きれいな水が飲めること。学校に行けること。ぼくにとってのあたりまえは、世界のあたりまえじゃない。','気候が変わっていくのを、ぼくらは止められるんだろうか。','言葉がちがっても、笑い方はたぶんどこでも同じだ。','世界をよくするって、大きすぎる。でも、知ることから始められる。','フェアトレードのコーヒーを選ぶくらいなら、明日からでもできる。','いつか、世界の写真を撮りに行きたい。そこで暮らす人の顔を。'],
   rocket:['地球、きれいだ……。あんなにきれいな星に、ぼくは住んでたんだ。','人間って、なんで生きてるんだろう。ここから見ると、本気でわからなくなる。','宇宙の端っこって、あるのかな。あったら、その向こうには何があるんだろう。','人類の歴史を、もっと学びたい。この星の上で、何千年も何かが起きてきたんだ。','国境の線なんて、どこにも見えない。','ぼくの悩みは、あの青い点のどこかに置いてきた。','考えが、自分をこえて、どんどん遠くへ広がっていく。']},
- farAt:{オリオン大星雲:'オリオン大星雲。ここでは今も、新しい星が生まれている。いのちのはじまりの場所だ。',ブラックホール:'ブラックホール。光さえ戻れない場所。ここでは時間の流れまでゆがむ。',アンドロメダ銀河:'アンドロメダ銀河。250万年前に出た光が、いまぼくの目に届いている。',名もない惑星:'まだ名前のない星。いつか、まだ生まれていないだれかが、ここに名前をつけるんだろう。',ふるさとの地球:'地球が、青い点に見える。あの点の上に、母さんも、佐倉さんも、ぼくの全部がある。',東京:'東京駅。ここから日本中に線路がのびている。',新横浜:'新横浜。都会はまだ続いてる。',静岡:'静岡。お茶畑が見えた気がする。',名古屋:'名古屋。ものづくりの街だ。この国の技術を支えてきた人たちがいる。',京都:'京都。千年以上も、この国の文化を守ってきた街。',新大阪:'新大阪。東京とはちがう、もうひとつの中心。',岡山:'岡山。',広島:'広島。平和について考えずには通れない街だ。',博多:'博多。終点。アジアへの玄関口だ。',富士山:'富士山だ。',ソウル:'ソウル。となりの国。近いのに、知らないことばかりだ。',北京:'北京。大きな国の、大きな首都。',ニューデリー:'ニューデリー。世界でいちばん人が多い国のひとつ。',カイロ:'カイロ。ナイル川と砂漠の街。',ナイロビ:'ナイロビ。アフリカの未来がここにある。',パリ:'パリ。芸術と、気候のための約束の街。',ロンドン:'ロンドン。',ニューヨーク:'ニューヨーク。国連がある街。世界の話し合いの場所だ。',リオデジャネイロ:'リオデジャネイロ。森と海と大きな街。',シドニー:'シドニー。南半球。季節が反対だ。',地球:'地球をはなれる。',月:'月。人類が歩いたことのある、地球の外でただひとつの場所。',火星:'火星。いつか人が住むかもしれない星。',木星:'木星。大きすぎて、こわいくらいだ。',土星:'土星。輪っかが本当にある。',太陽:'太陽。ぜんぶのはじまり。'},
+ farAt:{オリオン大星雲:'オリオン大星雲。ここでは今も、新しい星が生まれている。いのちのはじまりの場所だ。',ブラックホール:'ブラックホール。光さえ戻れない場所。ここでは時間の流れまでゆがむ。',アンドロメダ銀河:'アンドロメダ銀河。250万年前に出た光が、いまぼくの目に届いている。',名もない惑星:'まだ名前のない星。いつか、まだ生まれていないだれかが、ここに名前をつけるんだろう。',ふるさとの地球:'地球が、青い点に見える。あの点の上に、母さんも、佐倉さんも、ぼくの全部がある。',東京:'東京駅。ここから日本中に線路がのびている。',新横浜:'新横浜。都会はまだ続いてる。',静岡:'静岡。お茶畑が見えた気がする。',名古屋:'名古屋。ものづくりの街だ。この国の技術を支えてきた人たちがいる。',京都:'京都。千年以上も、この国の文化を守ってきた街。',新大阪:'新大阪。東京とはちがう、もうひとつの中心。',岡山:'岡山。',広島:'広島。平和について考えずには通れない街だ。',博多:'博多。終点。アジアへの玄関口だ。',富士山:'富士山だ。',ソウル:'ソウル。となりの国。近いのに、知らないことばかりだ。',北京:'北京。大きな国の、大きな首都。',ニューデリー:'ニューデリー。世界でいちばん人が多い国のひとつ。',カイロ:'カイロ。ナイル川と砂漠の街。',ナイロビ:'ナイロビ。アフリカの未来がここにある。',パリ:'パリ。芸術と、気候のための約束の街。',ロンドン:'ロンドン。',ニューヨーク:'ニューヨーク。国連がある街。世界の話し合いの場所だ。',リオデジャネイロ:'リオデジャネイロ。森と海と大きな街。',シドニー:'シドニー。南半球。季節が反対だ。',地球:'地球をはなれる。星も惑星も、今日の本当の空と同じ並びだ。',水星:'水星。太陽にいちばん近い、小さな星。昼はとても熱く、夜はとても寒い。',金星:'金星。地球とほぼ同じ大きさなのに、厚い雲の下は灼熱だ。',月:'月。人類が歩いたことのある、地球の外でただひとつの場所。',火星:'火星。いつか人が住むかもしれない星。',木星:'木星。大きすぎて、こわいくらいだ。',土星:'土星。輪っかが本当にある。',太陽:'太陽。ぜんぶのはじまり。'},
  peekAfter:['……すれちがっただけの人にも、それぞれの事情がある。','見た目だけじゃ、何を考えてるかなんてわからない。','車の中からだったら、この人はただの「歩行者」だった。','立ち止まって、はじめて人の顔が見えた。']};
 const NOTE={cat:'ねこがいた',plant:'玄関先に植木鉢があった',bikes:'自転車がたくさんとめてあった',sign:'{s}の看板を読んだ',slopeUp:'坂がきつかった',slopeDown:'下り坂が気持ちよかった',alley:'細い路地があった',park:'木かげがすずしかった',people:'人がたくさんいた',school:'子どもの声がした',cross:'横断歩道で信号を待った',main:'車の音がうるさかった'};
 const NOW={walk:{cat:'ねこがいた',plant:'植木鉢がならんでた',sign:'看板の文字が読める',alley:'細い路地がある',slopeUp:'坂がある',house:'家の表札が見える',shop:'お店のにおいがする',park:'木かげがある',_:'いろんなものがある'},bike:{slopeUp:'坂がこんなにきつい',slopeDown:'下り坂がこんなに気持ちいい',main:'車がこんなに近い',_:'風が気持ちいい'},run:{slopeUp:'坂がこんなにきつい',_:'息が苦しい'}};
@@ -2566,7 +2710,7 @@ function update(dt){const rdt=dt;if(CUT.on)dt*=.12;T+=dt;if(typeof IDEA!=='undef
  const kmh=Math.round(Math.abs(st.v)*3.6);$('#spd').textContent=`${kmh} km/h`;if(st.mode==='car')$('#spdt').textContent=kmh;
  if((T*4|0)%4===0)$('#where').textContent=placeName();
  const vv=Math.abs(st.v);$('#vig').style.opacity=st.mode==='car'&&carInside?0:Math.min(.85,Math.max(0,(vv-3)*.07)).toFixed(2);$('#lines').style.opacity=st.mode==='car'&&carInside?Math.min(.5,Math.max(0,(vv-8)*.06)).toFixed(2):st.mode==='bike'?Math.min(.5,Math.max(0,(vv-5)*.12)).toFixed(2):0}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}update(dt);if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}if(ASC.on&&ASC.frame(dt))return;update(dt);if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
 requestAnimationFrame(loop);
 
 /* ===== ローディング：ゲームの素材でつくったパラパラ漫画 ===== */
