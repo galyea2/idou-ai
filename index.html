@@ -766,7 +766,7 @@ body.ascOn #hud{visibility:hidden}
 @keyframes catPop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #catHud{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:8px 18px;border-radius:999px;background:rgba(20,16,30,.8);color:#fff;font-family:"Zen Maru Gothic",sans-serif;box-shadow:0 0 0 2px rgba(255,190,210,.6);white-space:nowrap}
 #catHud b{font:900 26px/1 "Orbitron",sans-serif;color:#ffd36e}#catHud small{font-size:13px;opacity:.85}
-#catHud span{margin-left:10px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25);font:700 20px/1 "Orbitron",sans-serif}#catHud span:after{content:'秒';font:700 12px "Zen Maru Gothic";margin-left:3px;opacity:.8}
+#catEnd{margin-left:10px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:800 12px/1 "Zen Maru Gothic",sans-serif;cursor:pointer}#catEnd:hover{background:rgba(255,211,110,.35)}#catHelp .sm{font-size:12px;opacity:.75}#catHud span{margin-left:10px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25);font:700 20px/1 "Orbitron",sans-serif}#catHud span:after{content:'秒';font:700 12px "Zen Maru Gothic";margin-left:3px;opacity:.8}
 #catHud em{position:absolute;left:50%;top:100%;margin-top:10px;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:linear-gradient(135deg,#ff9fb8,#ffd36e);color:#3a2230;font:900 15px/1 "Zen Maru Gothic";font-style:normal;white-space:nowrap;opacity:0}
 #catHud em.on{animation:catCb 2.2s ease-out}@keyframes catCb{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.12)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
 #catToy{position:fixed;z-index:40;right:14px;bottom:calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;align-items:flex-end;gap:7px}
@@ -776,7 +776,7 @@ body.ascOn #hud{visibility:hidden}
 #catToy .ty{display:flex;align-items:center;gap:6px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(20,16,30,.8);color:#fff;font:800 12px/1 "Zen Maru Gothic";box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
 #catToy .ty i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.12) url(kit_toys.webp) no-repeat;background-size:300% 100%}
 #catToy .ty.on{background:linear-gradient(135deg,#ffd36e,#ff9fb8);color:#3a2230}#catToy .ty.lk{opacity:.55}
-#catHelp{position:fixed;z-index:41;left:50%;top:42%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:18px;background:rgba(20,16,30,.82);color:#fff;text-align:center;font:700 15px/1.7 "Zen Maru Gothic",sans-serif;box-shadow:0 0 0 2px rgba(255,190,210,.55);animation:catIn .5s}
+#catHelp{width:max-content;max-width:88vw;position:fixed;z-index:41;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translateX(-50%);padding:14px 22px;border-radius:18px;background:rgba(20,16,30,.82);color:#fff;text-align:center;font:700 15px/1.7 "Zen Maru Gothic",sans-serif;box-shadow:0 0 0 2px rgba(255,190,210,.55);animation:catIn .5s}
 #catHelp p{margin:0}#catHelp b{color:#ffd36e;font-size:18px}
 #catArr{position:fixed;z-index:39;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
 #catArr:before{content:'🐱';position:absolute;inset:0;display:grid;place-items:center;font-size:22px;border-radius:50%;background:rgba(255,211,110,.92);box-shadow:0 0 16px rgba(255,211,110,.8)}
@@ -2063,7 +2063,7 @@ const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
    ・3匹以上いっしょにじゃれると「ねこまつり」で なかよしが2倍
    ・最後にみんなで記念写真。ねこ手帳に名前・なかよし度が残る
    子猫と おもちゃの絵：ChatGPT で生成 */
-const CAT={on:false,list:[],T:75,N:14,fx:[],
+const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  KINDS:[
   {id:'mugi',nm:'むぎ',kd:'ちゃとら',per:'nonbiri',r:1,ln:'おなかすいたにゃ'},
   {id:'komugi',nm:'こむぎ',kd:'キジトラ',per:'itazura',r:1,ln:'つかまえてみて！'},
@@ -2094,7 +2094,7 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
  ph(id){const i=this.idx(id);return `<span class="kph" style="background-position:${(i%4)*100/3}% ${((i/4)|0)*100/3}%"></span>`},
  toyOK(t){return Object.keys(this.book()).length>=t.need},
  /* ---- 絵 ---- */
- tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp')}return this.TX},
+ tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('kit_teaser.webp')}return this.TX},
  sprite(i){const g=new THREE.PlaneGeometry(1,1),uv=g.attributes.uv,c=i%4,r=(i/4)|0,u0=c/4,v0=1-(r+1)/4;
   for(let k=0;k<uv.count;k++)uv.setXY(k,u0+uv.getX(k)/4,v0+uv.getY(k)/4);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.tex(),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=4;return m},
@@ -2103,7 +2103,7 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
  /* ---- 画面の部品 ---- */
  ui(){if($('#catBtn'))return;const w=document.createElement('div');w.id='catBar';w.hidden=true;w.innerHTML='<button type="button" id="catBtn"><i>🐾</i>うちゅうねこじゃらし</button><button type="button" id="catBookBtn">ねこ手帳 <b id="catBookN">0/16</b></button>';document.body.appendChild(w);
   $('#catBtn').onclick=()=>this.start();$('#catBookBtn').onclick=()=>this.openBook();
-  const h=document.createElement('div');h.id='catHud';h.hidden=true;h.innerHTML='<b id="catN">0</b><small>匹なかよし</small><span id="catT">75</span><em id="catCombo"></em>';document.body.appendChild(h);
+  const h=document.createElement('div');h.id='catHud';h.hidden=true;h.innerHTML='<b id="catN">0</b><small>匹なかよし</small><button type="button" id="catEnd">📷 記念写真でおわる</button><em id="catCombo"></em>';document.body.appendChild(h);$('#catEnd').onclick=()=>this.stop();
   const tb=document.createElement('div');tb.id='catToy';tb.hidden=true;document.body.appendChild(tb);
   const a=document.createElement('div');a.id='catArr';a.hidden=true;document.body.appendChild(a);
   for(const id of['catRes','catCard','catBook','catHelp']){const d=document.createElement('div');d.id=id;d.hidden=true;document.body.appendChild(d)}
@@ -2117,22 +2117,53 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
  updN(){const n=Object.keys(this.book()).length;const e=$('#catBookN');if(e)e.textContent=n+'/'+this.KINDS.length},
  sc(){return FARS.rocket&&FARS.rocket.sc},
  /* ---- ねこじゃらし（しなる棒） ---- */
- rod(){const sc=this.sc(),N=14;this.R={N,p:[],o:[],seg:3.4,t:0};for(let i=0;i<N;i++){this.R.p.push(fs.p.clone());this.R.o.push(fs.p.clone())}
-  this.R.mat=new THREE.MeshPhongMaterial({color:'#e9e2d0',shininess:40,emissive:new THREE.Color('#3a3020')});this.R.mesh=null;
+ /* ---- ロケットの先がパカっと開く ---- */
+ nose(){const rw=RIG.rocket,rk=rw&&rw.children[0];if(!rk)return null;if(this.NZ&&this.NZ.rk===rk)return this.NZ;
+  rk.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(rk.matrixWorld).invert(),bb=new THREE.Box3();
+  /* 圧縮された頂点（正規化された整数）も実寸にもどして測る */
+  const nf=a=>!a.normalized?1:a.array instanceof Int16Array?1/32767:a.array instanceof Uint16Array?1/65535:a.array instanceof Int8Array?1/127:a.array instanceof Uint8Array?1/255:1;
+  const each=(fn)=>rk.traverse(o=>{if(o.isMesh&&!o.isSprite){const p=o.geometry.attributes.position,f=nf(p),m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),v=new V();for(let i=0;i<p.count;i++){v.set(p.getX(i)*f,p.getY(i)*f,p.getZ(i)*f).applyMatrix4(m);fn(v)}}});
+  each(v=>bb.expandByPoint(v));
+  const top=bb.max.y,H=bb.max.y-bb.min.y,cut=top-H*.2,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
+  /* 切り口の太さ：その高さの頂点から測る */
+  let r=0;each(v=>{if(Math.abs(v.y-cut)<H*.03)r=Math.max(r,Math.hypot(v.x-cx,v.z-cz))});if(!r)r=(bb.max.x-bb.min.x)*.4;
+  const g=new THREE.Group();g.position.set(cx,cut,cz);rk.add(g);const pm=new THREE.MeshPhongMaterial({color:'#eef1f5',shininess:90,specular:new THREE.Color('#ffffff'),emissive:new THREE.Color('#3a3d44'),side:THREE.DoubleSide}),pr=new THREE.MeshPhongMaterial({color:'#d2263a',shininess:60,side:THREE.DoubleSide});
+  const petals=[];for(let i=0;i<4;i++){const a=(i+.5)*PI/2,hinge=new THREE.Group();hinge.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.add(hinge);
+   const cone=new THREE.Mesh(new THREE.ConeGeometry(r,top-cut,24,1,true,PI/2-a-PI/4,PI/2),pm);cone.position.set(-Math.cos(a)*r,(top-cut)/2,-Math.sin(a)*r);hinge.add(cone);
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(r*1.01,r*1.01,(top-cut)*.12,24,1,true,PI/2-a-PI/4,PI/2),pr);band.position.set(-Math.cos(a)*r,(top-cut)*.06,-Math.sin(a)*r);hinge.add(band);
+   petals.push({hinge,ax:new V(-Math.sin(a),0,Math.cos(a))})}
+  const hole=new THREE.Mesh(new THREE.CircleGeometry(r*.92,24),new THREE.MeshBasicMaterial({color:'#15121c'}));hole.rotation.x=-PI/2;hole.position.y=.01;g.add(hole);
+  const plane=new THREE.Plane();const mats=[];rk.traverse(o=>{if(o.isMesh&&!o.isSprite&&o.parent!==g&&!petals.some(p=>p.hinge===o.parent))(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m))});
+  g.visible=false;return this.NZ={rk,g,petals,plane,mats,top,cut,open:0}},
+ noseSet(on){const N=this.nose();if(!N)return;renderer.localClippingEnabled=true;N.g.visible=on;N.mats.forEach(m=>{m.clippingPlanes=on?[N.plane]:null;m.needsUpdate=true});if(!on)N.open=0},
+ noseStep(dt){const N=this.NZ;if(!N||!N.g.visible)return null;N.open=Math.min(1,N.open+dt*1.6);const e=N.open<.5?2*N.open*N.open:1-Math.pow(-2*N.open+2,2)/2;
+  for(const p of N.petals)p.hinge.quaternion.setFromAxisAngle(p.ax,-e*1.25);
+  N.rk.updateMatrixWorld(true);const base=new V(0,N.cut,0).applyMatrix4(N.rk.matrixWorld),up=new V(0,1,0).applyQuaternion(N.rk.getWorldQuaternion(new THREE.Quaternion()));
+  N.plane.setFromNormalAndCoplanarPoint(up.clone().negate(),base);return base},
+ /* ---- ねこじゃらし（しなる棒） ---- */
+ rod(){const sc=this.sc(),N=14;this.R={N,p:[],o:[],seg:3.2,t:0,ext:0};for(let i=0;i<N;i++){this.R.p.push(fs.p.clone());this.R.o.push(fs.p.clone())}
+  this.R.mat=new THREE.MeshPhongMaterial({color:'#cfae78',shininess:30,emissive:new THREE.Color('#3a2a14')});this.R.mesh=null;
   const tip=new THREE.Group();this.R.tip=tip;sc.add(tip);
-  const gl=glowS('rgba(255,230,160,1)',22);gl.material.opacity=.55;tip.add(gl);this.R.gl=gl;this.setTip()},
- setTip(){const R=this.R;if(!R)return;if(R.tm)R.tip.remove(R.tm);const i=this.TOYS.findIndex(t=>t.id===this.toy);const m=this.toyMesh(i);m.scale.setScalar(15);R.tip.add(m);R.tm=m},
+  const gl=glowS('rgba(255,236,190,1)',14);gl.material.opacity=.35;tip.add(gl);this.R.gl=gl;this.setTip();this.noseSet(true)},
+ setTip(){const R=this.R;if(!R)return;if(R.tm)R.tip.remove(R.tm);let m;
+  if(this.toy==='jarashi'){const g=new THREE.PlaneGeometry(.4,1);m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TJ,transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.scale.setScalar(16);m.position.set(.22*.4*16,8,0)}
+  else{m=this.toyMesh(this.toy==='suzu'?1:2);m.scale.setScalar(9);m.position.set(0,4.2,0)}
+  m.renderOrder=5;const w=new THREE.Group();w.add(m);R.tip.add(w);R.tm=w;R.gl.position.set(0,this.toy==='jarashi'?9:4,0)},
  bell(){try{[2093,2637,3136].forEach((f,i)=>tone(f,.5,'sine',.04,i*.05))}catch(e){}},
  stepRod(dt){const R=this.R;R.t+=dt;const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),up=new V(0,1,0),sd=new V().crossVectors(fw,up).normalize();
-  const w=this.fast?7.5:2.2;this.wv=(this.wv||2.2)+(w-(this.wv||2.2))*Math.min(1,dt*3);R.ph=(R.ph||0)+dt*this.wv;const A=this.fast?14:9;
-  const base=fs.p.clone().addScaledVector(fw,7).addScaledVector(up,2),L=R.seg*(R.N-1);
-  const goal=base.clone().addScaledVector(fw,L*.82).addScaledVector(sd,Math.sin(R.ph)*A).addScaledVector(up,Math.cos(R.ph*.73)*A*.55+6);
+  const w=this.fast?7.5:2.2;this.wv=(this.wv||2.2)+(w-(this.wv||2.2))*Math.min(1,dt*3);R.ph=(R.ph||0)+dt*this.wv;
+  const nb=this.noseStep(dt);const base=nb||fs.p.clone().addScaledVector(fw,5);
+  if(!this.NZ||this.NZ.open>=.65)R.ext=Math.min(1,R.ext+dt*1.1);const ex=R.ext<1?1-Math.pow(1-R.ext,3):1;
+  const seg=R.seg*Math.max(.02,ex),L=seg*(R.N-1),A=(this.fast?12:7)*ex;
+  const goal=base.clone().addScaledVector(fw,L*.82).addScaledVector(sd,Math.sin(R.ph)*A).addScaledVector(up,(Math.cos(R.ph*.73)*A*.55+5)*ex);
   for(let i=1;i<R.N;i++){const p=R.p[i],o=R.o[i],v=p.clone().sub(o).multiplyScalar(.86);o.copy(p);p.add(v);const k=i/(R.N-1);p.lerp(base.clone().lerp(goal,k),Math.min(1,dt*(2+k*k*10)))}
-  R.p[0].copy(base);for(let it=0;it<3;it++)for(let i=1;i<R.N;i++){const a=R.p[i-1],b=R.p[i],d=b.clone().sub(a),l=d.length();if(l>0)b.copy(a).addScaledVector(d,R.seg/l)}
-  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}R.mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R.p),40,.45,6),R.mat);this.sc().add(R.mesh);
-  const tp=R.p[R.N-1];R.tip.position.copy(tp);R.tip.quaternion.copy(camera.quaternion);R.tm.rotation.z=Math.sin(R.ph*1.3)*.35;R.gl.material.opacity=.4+.25*Math.sin(R.t*5);
+  R.p[0].copy(base);for(let it=0;it<3;it++)for(let i=1;i<R.N;i++){const a=R.p[i-1],b=R.p[i],d=b.clone().sub(a),l=d.length();if(l>0)b.copy(a).addScaledVector(d,seg/l)}
+  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}R.mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R.p),40,.28,6),R.mat);this.sc().add(R.mesh);
+  /* 先っぽは棒の向きに合わせて、画面のほうを向ける */
+  const tp=R.p[R.N-1],tg=tp.clone().sub(R.p[R.N-3]).applyQuaternion(camera.quaternion.clone().invert());const ang=Math.atan2(tg.y,tg.x)-PI/2;
+  R.tip.position.copy(tp);R.tip.quaternion.copy(camera.quaternion);R.tm.rotation.z=ang;R.tm.scale.setScalar(Math.max(.05,ex));R.gl.material.opacity=(.25+.15*Math.sin(R.t*5))*ex;
   if(Math.abs(fs.v)<4&&!this.fast)this.still=(this.still||0)+dt;else this.still=0;
-  return tp},
+  const tw=tp.clone().sub(R.p[R.N-3]).normalize();return ex>.6?tp.clone().addScaledVector(tw,this.toy==='jarashi'?8:4):tp.clone().addScaledVector(fw,1e4)},
  /* ---- はじめる ---- */
  start(){const sc=this.sc();if(!sc||FAR!=='rocket')return;this.tex();this.clear();this.on=true;document.body.classList.add('catOn');this.t=this.T;this.n=0;this.got=[];this.friends=[];this.trail=[];this.fest=0;this.fast=0;
   this.toy=this.toy&&this.toyOK(this.TOYS.find(t=>t.id===this.toy))?this.toy:'jarashi';
@@ -2140,19 +2171,20 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
   const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),B=this.book();
   const commons=this.KINDS.filter(k=>k.r===1),picks=[],unseen=commons.filter(k=>!B[k.id]);
   while(picks.length<this.N){const pool=(unseen.length&&Math.random()<.6)?unseen:commons;picks.push(pool[(Math.random()*pool.length)|0])}if(window.__catPicks){picks.length=0;window.__catPicks.forEach(id=>picks.push(this.kind(id)))}
-  const spawn=(kd,p)=>{const g=new THREE.Group(),sp=this.sprite(this.idx(kd.id));sp.scale.setScalar(kd.r===3?11:10);g.add(sp);
-   if(kd.per==='nebosuke'){const z=this.label('💤',3.4);z.position.set(4,5,0);g.add(z);g.userData.z=z}
-   const ex=this.label('！',4,'#ffd36e');ex.position.set(0,7,0);ex.visible=false;g.add(ex);
-   if(kd.r>1){const gl=glowS(kd.r===3?'rgba(255,220,120,1)':'rgba(170,220,255,1)',18);gl.material.opacity=.6;g.add(gl);g.userData.gl=gl}
+  const spawn=(kd,p)=>{const g=new THREE.Group(),sp=this.sprite(this.idx(kd.id));sp.scale.setScalar(kd.r===3?5.2:4.6);g.add(sp);
+   if(kd.per==='nebosuke'){const z=this.label('💤',1.8);z.position.set(2,2.6,0);g.add(z);g.userData.z=z}
+   const ex=this.label('！',2.2,'#ffd36e');ex.position.set(0,3.8,0);ex.visible=false;g.add(ex);
+   if(kd.r>1){const gl=glowS(kd.r===3?'rgba(255,220,120,1)':'rgba(170,220,255,1)',8);gl.material.opacity=.6;g.add(gl);g.userData.gl=gl}
    g.position.copy(p);sc.add(g);this.list.push({g,sp,ex,kd,v:new V(),st:kd.per==='nebosuke'?'sleep':'float',joy:0,ph:Math.random()*9})};
-  picks.forEach((kd,i)=>{const a=(i/picks.length)*PI*2+Math.random()*.4,r=110+Math.random()*320,up=(Math.random()-.5)*90;const side=new V(Math.cos(a),0,Math.sin(a));
-   const p=fs.p.clone().addScaledVector(fw,r*.5+60).addScaledVector(side,r*.8).add(new V(0,up,0));this.pushOut(p,30);spawn(kd,p)});
+  picks.forEach((kd,i)=>{const a=(i/picks.length)*PI*2+Math.random()*.4,r=45+Math.random()*230,up=(Math.random()-.5)*70;const side=new V(Math.cos(a),0,Math.sin(a));
+   const p=fs.p.clone().addScaledVector(fw,r*.45+40).addScaledVector(side,r*.8).add(new V(0,up,0));this.pushOut(p,30);spawn(kd,p)});
   for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const pl=FARS.rocket.planets.find(q=>q.n===kd.pl);spawn(kd,pl.pos.clone().add(new V(Math.random()-.5,(Math.random()-.5)*.4,Math.random()-.5).setLength(pl.r*1.8+34)))}
   this.help();try{this.meow(1)}catch(e){}},
- help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、うしろについてくる</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
+ help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、ロケットについてくる</p><p class="sm">時間制限なし。のんびり遊んでね</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
  label(t,s,col='#fff'){const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.font='900 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(t,96,52);x.fillText(t,96,52);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(s*2,s,1);sp.renderOrder=6;return sp},
  pushOut(p,m){for(const pl of FARS.rocket.planets){const d=p.distanceTo(pl.pos);if(d<pl.r+m)p.add(p.clone().sub(pl.pos).setLength(pl.r+m-d))}},
+ mew(p){const t=['にゃ','みゃ〜','にゃん','ふにゃ'][(Math.random()*4)|0];const s=this.label(t,1.6,'#ffc2d4');s.position.copy(p).add(new V(1.5,3,0));s.userData={v:new V(0,2.2,0),life:1.6};this.sc().add(s);this.fx.push(s)},
  meow(k=1){tone(720*k,.16,'triangle',.06,0,1150*k);tone(1150*k,.22,'triangle',.05,.15,620*k)},
  chime(n){[1318.5,1568,2093,2637].slice(0,Math.min(4,n+1)).forEach((f,i)=>tone(f,.25,'sine',.045,i*.07))},
  heart(p,gold,n=6){if(!this.HT){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,4,14,20,10);x.bezierCurveTo(28,8,32,14,32,20);x.bezierCurveTo(32,14,36,8,44,10);x.bezierCurveTo(60,14,58,36,32,54);x.fill();return new THREE.CanvasTexture(c)};this.HT=[mk('#ff7aa2'),mk('#ffd36e')]}
@@ -2172,31 +2204,31 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
  step(dt){this.ui();const bar=$('#catBar');const show=FAR==='rocket'&&!this.on&&!(typeof ASC!=='undefined'&&ASC.on)&&$('#catRes').hidden&&$('#catBook').hidden;if(bar.hidden===show)bar.hidden=!show;
   for(let i=this.fx.length-1;i>=0;i--){const s=this.fx[i],u=s.userData;u.life-=dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,u.life);if(u.life<=0){s.parent&&s.parent.remove(s);this.fx.splice(i,1)}}
   if(!this.on)return;if(FAR!=='rocket'){this.stop(true);return}
-  this.t-=dt;$('#catT').textContent=Math.max(0,Math.ceil(this.t));const tip=this.stepRod(dt),P=fs.p;
+  this.t-=dt;const tip=this.stepRod(dt),P=fs.p;
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
   for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
-   if(k.st==='friend'){const i=this.friends.indexOf(k),n=this.friends.length,an=this.R.t*.8+i*PI*2/n,rr=7+n*.55,fw=new V(-Math.sin(fs.h),0,-Math.cos(fs.h)),sd=new V(fw.z,0,-fw.x),tgt=P.clone().addScaledVector(sd,Math.cos(an)*rr).add(new V(0,Math.sin(an)*rr*.6+5,0)).addScaledVector(fw,8+Math.sin(an*2)*2);g.position.lerp(tgt,Math.min(1,dt*2.5));const s=k.kd.r===3?6:5.5;sp.scale.set(s*Math.sign(sp.scale.x||1),s,1);sp.rotation.z=Math.sin(k.ph*6)*.12;sp.position.y=Math.abs(Math.sin(k.ph*5))*1.2;continue}
+   if(k.st==='friend'){const i=this.friends.indexOf(k),n=this.friends.length,an=this.R.t*.6+i*PI*2/n,rr=6+n*.35,fw=new V(-Math.sin(fs.h),0,-Math.cos(fs.h)),sd=new V(fw.z,0,-fw.x),tgt=P.clone().addScaledVector(sd,Math.cos(an)*rr).add(new V(0,Math.sin(an)*rr*.6+5,0)).addScaledVector(fw,8+Math.sin(an*2)*2);g.position.lerp(tgt,Math.min(1,dt*2.5));const s=k.kd.r===3?3.8:3.4;sp.scale.set(s*Math.sign(sp.scale.x||1),s,1);sp.rotation.z=Math.sin(k.ph*6)*.12;sp.position.y=Math.sin(k.ph*2.2)*.5;if(this.fast&&Math.random()<dt*.6)this.heart(g.position,false,1);continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
    if(k.st==='sleep'){if(this.toy==='suzu'&&dr<180){k.st='float';this.heart(g.position,false,3)}else{sp.rotation.z=Math.sin(k.ph*.8)*.06;if(dr<nd){nd=dr;near=k}continue}}
    if(k.st==='float'&&dr<(this.toy==='suzu'?170:130)&&lk>.25){k.st='curious';k.ex.visible=true;k.exT=1.2;try{tone(1568,.12,'sine',.04)}catch(e){}}
    if(k.exT>0){k.exT-=dt;k.ex.position.y=7+Math.sin(k.ph*12)*.4;if(k.exT<=0)k.ex.visible=false}
    if(k.st==='curious'||k.st==='play'){const s0=k.kd.per==='hazukashi'?11:(k.kd.per==='itazura'?32:22);
     if(lk>.25){const to=tip.clone().sub(g.position);const L=to.length();to.setLength(Math.min(L*2,s0*(.5+lk*.5)));k.v.lerp(to,Math.min(1,dt*2.5))}else{k.v.multiplyScalar(1-dt);if(dr>220)k.st='float'}
-    k.st=d<17?'play':'curious';
-    if(k.st==='play'){playing++;k.joy+=dt*.34*lk*(this.fest?2:1);sp.rotation.z=Math.sin(k.ph*14)*.25;sp.position.y=Math.abs(Math.sin(k.ph*9))*2;if(Math.random()<dt*2.4*lk)this.heart(g.position.clone().add(new V(0,4,0)),false,1);
+    k.st=d<9?'play':'curious';
+    if(k.st==='play'){playing++;k.joy+=dt*.34*lk*(this.fest?2:1);sp.rotation.z=Math.sin(k.ph*14)*.3;sp.position.y=Math.abs(Math.sin(k.ph*9))*1;if(Math.random()<dt*2.4*lk)this.heart(g.position.clone().add(new V(0,2,0)),false,1);
      if(k.joy>=1){this.befriend(k);continue}}else{sp.rotation.z=Math.sin(k.ph*3)*.08;sp.position.y=0}}
-   else{k.v.multiplyScalar(1-dt*.5);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*3));sp.rotation.z=Math.sin(k.ph*1.2)*.1;sp.position.y=Math.sin(k.ph*1.4)*.6}
+   else{k.v.multiplyScalar(1-dt*.5);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*2.2));k.roll=(k.roll||0)>0?k.roll-dt:(Math.random()<dt*.08?1.4:0);const rl=k.roll>0?(1-k.roll/1.4)*PI*2:0;sp.rotation.z=Math.sin(k.ph*.9)*.32+rl*(k.ph%2>1?1:-1);sp.position.y=Math.sin(k.ph*1.3)*.7;if(Math.random()<dt*.07)this.mew(g.position)}
    g.position.addScaledVector(k.v,dt);this.pushOut(g.position,14);
    const sv=k.v.clone().applyQuaternion(iq);if(Math.abs(sv.x)>2)sp.scale.x=Math.abs(sp.scale.x)*(sv.x>0?-1:1);
-   if(k.joy>0){const n=Math.min(3,Math.floor(k.joy*3+.0001));if(k.barN!==n||!k.bar){k.barN=n;if(k.bar)g.remove(k.bar);k.bar=this.label('♥'.repeat(n)+'♡'.repeat(3-n),3.2,'#ff8fb0');k.bar.position.set(0,-6.4,0);g.add(k.bar)}}
+   if(k.joy>0){const n=Math.min(3,Math.floor(k.joy*3+.0001));if(k.barN!==n||!k.bar){k.barN=n;if(k.bar)g.remove(k.bar);k.bar=this.label('♥'.repeat(n)+'♡'.repeat(3-n),1.7,'#ff8fb0');k.bar.position.set(0,-3.3,0);g.add(k.bar)}}
    if(dr<nd){nd=dr;near=k}}
   if(playing>=3&&!this.fest){this.fest=3;const cb=$('#catCombo');cb.textContent='🎉 ねこまつり！ なかよし2倍';cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on');try{this.chime(4)}catch(e){}}
   if(this.fest>0){this.fest-=dt;if(this.fest<0)this.fest=0}
   const ar=$('#catArr');if(near){const v=near.g.position.clone().project(camera),beh=v.z>1,on=!beh&&Math.abs(v.x)<.85&&Math.abs(v.y)<.8;ar.hidden=on;if(!on){let x=v.x,y=v.y;if(beh){x=-x;y=-y}const a=Math.atan2(y,x);ar.style.left=(50+Math.cos(a)*42*Math.min(1,innerHeight/innerWidth*1.4))+'%';ar.style.top=(50-Math.sin(a)*42)+'%';ar.style.setProperty('--a',(-a)+'rad');ar.className=near.kd.r>1?'rare':''}}else ar.hidden=true;
   if(this.t<=0||this.list.every(k=>k.st==='friend'))this.stop()},
- clear(){for(const k of this.list)k.g.parent&&k.g.parent.remove(k.g);this.list=[];const R=this.R;if(R){R.mesh&&R.mesh.parent&&R.mesh.parent.remove(R.mesh);R.tip.parent&&R.tip.parent.remove(R.tip);this.R=null}},
+ clear(){for(const k of this.list)k.g.parent&&k.g.parent.remove(k.g);this.list=[];try{this.noseSet(false)}catch(e){}const R=this.R;if(R){R.mesh&&R.mesh.parent&&R.mesh.parent.remove(R.mesh);R.tip.parent&&R.tip.parent.remove(R.tip);this.R=null}},
  /* ---- 記念写真 ---- */
  photo(){const W=960,H=600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createRadialGradient(W*.5,H*.35,40,W*.5,H*.5,W*.7);g.addColorStop(0,'#2b2350');g.addColorStop(1,'#07060f');x.fillStyle=g;x.fillRect(0,0,W,H);
   for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.8})`;x.fillRect(Math.random()*W,Math.random()*H,Math.random()<.1?2:1,Math.random()<.1?2:1)}
