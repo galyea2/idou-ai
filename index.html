@@ -807,8 +807,12 @@ body.ascOn #hud{visibility:hidden}
 #catBook .cl.r2{box-shadow:0 0 0 2px #8fd0ff}#catBook .cl.r3{box-shadow:0 0 0 2.5px #ffd36e,0 6px 20px rgba(255,190,80,.35)}
 #catBook .cl.no .kph{background-color:transparent;filter:brightness(0) opacity(.35)}#catBook .cl.no b{color:#a89a82}
 #catBook .cl b{display:block;font-size:16px}#catBook .cl small{display:block;font-size:11px;color:#7a6a52;line-height:1.4}#catBook .cl small.hn{color:#b07a3a}#catBook .cl .st{margin:4px 0 0;font-size:12px}#catBook .lv{margin:2px 0 0;color:#ff7aa2;font-size:13px}
+#catCabin{position:fixed;z-index:39;left:14px;bottom:calc(env(safe-area-inset-bottom) + 128px);width:min(360px,46vw);border-radius:18px;overflow:hidden;background:#1a1426;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 3px rgba(255,211,110,.75);cursor:pointer;transition:all .35s cubic-bezier(.2,1,.3,1)}
+#catCabin[hidden]{display:none}#catCabin canvas{display:block;width:100%;aspect-ratio:16/9}
+#catCabin p{position:absolute;left:0;right:0;top:0;margin:0;padding:5px 10px;display:flex;align-items:center;gap:6px;background:linear-gradient(rgba(20,14,30,.7),rgba(20,14,30,0));color:#fff;font:800 12px/1.2 "Zen Maru Gothic",sans-serif}#catCabin p b{color:#ffd36e}#catCabin p i{margin-left:auto;font-style:normal;font-size:10px;opacity:.7}
+#catCabin.big{left:50%;bottom:50%;transform:translate(-50%,50%);width:min(900px,92vw);z-index:45}#catCabin.big p i:after{content:'（もう一度タップで小さく）'}
 body.ascOn #catBar{display:none}body.catOn #bubs{visibility:hidden}@media (max-width:900px){body.catOn #modes,body.catOn #ideaLad{visibility:hidden}}
-@media (max-width:600px){#catBar,#catHud{top:calc(env(safe-area-inset-top) + 104px)}#catBtn{font-size:13px;padding:9px 14px 9px 8px}#catBookBtn{font-size:12px;padding:9px 11px}#catCard{top:auto;bottom:calc(env(safe-area-inset-bottom) + 260px);right:50%;transform:translateX(50%)}#catCard.in{animation:none}#catBook .gr{grid-template-columns:repeat(2,1fr)}#catFuri{width:96px;height:96px}#catToy{bottom:calc(env(safe-area-inset-bottom) + 96px);right:10px}}
+@media (max-width:600px){#catCabin{bottom:auto;top:calc(env(safe-area-inset-top) + 150px);left:10px;width:52vw}#catBar,#catHud{top:calc(env(safe-area-inset-top) + 104px)}#catBtn{font-size:13px;padding:9px 14px 9px 8px}#catBookBtn{font-size:12px;padding:9px 11px}#catCard{top:auto;bottom:calc(env(safe-area-inset-bottom) + 260px);right:50%;transform:translateX(50%)}#catCard.in{animation:none}#catBook .gr{grid-template-columns:repeat(2,1fr)}#catFuri{width:96px;height:96px}#catToy{bottom:calc(env(safe-area-inset-bottom) + 96px);right:10px}}
 </style>
 </head>
 <body>
@@ -2054,6 +2058,67 @@ const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
   if(u>=1){fd.style.opacity=Math.min(1,(t-this.TA-this.TB)/.35).toFixed(3);if(t>this.TA+this.TB+.35)this.end()}
   renderer.render(this.sc,camera);return true}};
 
+/* ===== ロケットの中：船長ねこ「ハナ」と子猫たち =====
+   なかよしになった子猫は、ロケットの先から中へ入る。画面のすみの窓で、中の様子が見える。
+   ハナは子猫を出むかえて、毛づくろいをしたり、いっしょにお昼寝したりして面倒をみる。
+   絵：ChatGPTで生成（部屋・ハナ・くつろぐ子猫） */
+const CABIN={W:640,H:360,kits:[],t:0,big:false,
+ MAMA:['おかえり、よく来たね','まずはミルクをどうぞ','ちゃんと毛づくろいしようね','ほら、窓から地球が見えるよ','ケンカしないで、なかよくね','みんな、いい子ね','そろそろお昼寝の時間よ'],
+ img(){if(this.I)return this.I;const L=s=>{const i=new Image();i.src=s;return i};return this.I={bg:L('kit_cabin.webp'),mama:L('kit_mama.webp'),kit:L('kit_relax.webp')}},
+ ui(){if($('#catCabin'))return;const d=document.createElement('div');d.id='catCabin';d.hidden=true;d.innerHTML='<canvas width="640" height="360"></canvas><p><b>ロケットの中</b><span id="cabN"></span><i>タップで大きく</i></p>';document.body.appendChild(d);
+  this.cv=d.querySelector('canvas');this.cx=this.cv.getContext('2d');d.onclick=()=>{this.big=!this.big;d.classList.toggle('big',this.big)};this.img()},
+ reset(){this.kits=[];this.say=null;this.mama={x:470,y:292,st:'sit',tx:470,f:-1,tm:0,tgt:null,ph:0};this.t=0;this.upd()},
+ show(on){this.ui();$('#catCabin').hidden=!on;if(!on){this.big=false;$('#catCabin').classList.remove('big')}},
+ upd(){const e=$('#cabN');if(e)e.textContent=this.kits.length?`　子猫 ${this.kits.length}匹`:''},
+ talk(s,d=2.6){this.say={s,t:d}},
+ /* 子猫が入ってくる（天井のハッチから、ぽふっ） */
+ add(id){this.ui();if(!this.mama)this.reset();const i=CAT.idx(id),x=90+Math.random()*420;this.kits.push({id,i,x,y:40,vy:0,fy:240+Math.random()*92,st:'drop',f:Math.random()<.5?-1:1,tm:0,tx:x,ph:Math.random()*9});
+  this.upd();if(this.kits.length===1)this.talk('おかえり、よく来たね');else if(Math.random()<.55)this.talk(this.MAMA[(Math.random()*this.MAMA.length)|0])},
+ step(dt){if(!this.cv||$('#catCabin').hidden)return;this.t+=dt;const M=this.mama,K=this.kits;
+  for(const k of K){k.ph+=dt;k.tm-=dt;
+   if(k.st==='drop'){k.vy+=900*dt;k.y+=k.vy*dt;if(k.y>=k.fy){k.y=k.fy;if(k.vy>140){k.vy=-k.vy*.32}else{k.vy=0;k.st='idle';k.tm=1+Math.random()*2}}continue}
+   if(k.st==='groomed'){if(k.tm<=0){k.st='idle';k.tm=2}continue}
+   if(k.tm<=0){const r=Math.random(),late=this.t>40;
+    if(r<(late?.45:.15)){k.st='sleep';k.tm=6+Math.random()*6}
+    else if(r<.6){k.st='walk';k.tx=60+Math.random()*520;k.tm=6}
+    else if(r<.8){k.st='play';k.tm=2.5+Math.random()*2}
+    else{k.st='idle';k.tm=2+Math.random()*2}}
+   if(k.st==='walk'){const d=k.tx-k.x;k.f=d>0?1:-1;k.x+=Math.sign(d)*Math.min(Math.abs(d),55*dt);if(Math.abs(d)<2){k.st='idle';k.tm=1.5+Math.random()*2}}}
+  /* ハナ：ときどき子猫のそばへ行って毛づくろい */
+  M.tm-=dt;M.ph+=dt;
+  if(M.st==='sit'&&M.tm<=0&&K.length){const c=K.filter(k=>k.st!=='drop');if(c.length){M.tgt=c[(Math.random()*c.length)|0];M.st='walk'}else M.tm=1}
+  if(M.st==='sit'&&M.tm<=0&&!K.length)M.tm=2;
+  if(M.st==='walk'){const tx=M.tgt.x+(M.tgt.x>320?-58:58);const d=tx-M.x;M.f=d>0?1:-1;M.x+=Math.sign(d)*Math.min(Math.abs(d),70*dt);if(Math.abs(d)<2){M.st='groom';M.tm=3;M.f=M.tgt.x>M.x?1:-1;M.tgt.st='groomed';M.tgt.tm=3;if(Math.random()<.5)this.talk(this.MAMA[2+((Math.random()*3)|0)])}}
+  if(M.st==='groom'&&M.tm<=0){M.st=K.length>3&&K.filter(k=>k.st==='sleep').length>K.length/2?'sleep':'sit';M.tm=M.st==='sleep'?8:4+Math.random()*4;if(M.st==='sleep')this.talk('そろそろお昼寝の時間よ')}
+  if(M.st==='sleep'&&M.tm<=0){M.st='sit';M.tm=3}
+  if(this.say){this.say.t-=dt;if(this.say.t<=0)this.say=null}
+  this.draw(this.cx,1)},
+ /* 描く（写真にも使う） */
+ draw(x,s,photo){const I=this.img(),W=this.W*s,H=this.H*s;x.clearRect(0,0,W,H);
+  if(I.bg.complete&&I.bg.naturalWidth)x.drawImage(I.bg,0,0,W,H);else{x.fillStyle='#3a3050';x.fillRect(0,0,W,H)}
+  const items=[];const M=this.mama;
+  for(const k of this.kits)items.push({y:k.y,f:()=>this.kit(x,k,s)});
+  if(M)items.push({y:M.y,f:()=>this.mam(x,M,s)});items.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  if(this.say&&!photo){const t=this.say.s;x.font=`800 ${15*s}px "Zen Maru Gothic",sans-serif`;const w=x.measureText(t).width+20*s,bx=Math.min(W-w-6*s,Math.max(6*s,M.x*s-w/2)),by=(M.y-150)*s;
+   x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.roundRect?x.roundRect(bx,by,w,28*s,14*s):x.rect(bx,by,w,28*s);x.fill();x.beginPath();x.moveTo(M.x*s-6*s,by+28*s);x.lineTo(M.x*s,by+38*s);x.lineTo(M.x*s+6*s,by+28*s);x.fill();x.fillStyle='#3a2a30';x.textBaseline='middle';x.fillText(t,bx+10*s,by+14*s)}},
+ kit(x,k,s){const I=this.img().kit;if(!I.complete||!I.naturalWidth)return;const c=I.naturalWidth/4,sz=(62+(k.y-240)*.36)*s;let dy=0,rot=0,sy=1;
+  if(k.st==='walk')dy=-Math.abs(Math.sin(k.ph*10))*5;if(k.st==='play'){dy=-Math.abs(Math.sin(k.ph*6))*22;rot=Math.sin(k.ph*6)*.25}if(k.st==='sleep'){sy=.88;rot=k.f*.08}if(k.st==='idle')sy=1+Math.sin(k.ph*2)*.02;if(k.st==='groomed')rot=Math.sin(k.ph*8)*.06;
+  x.save();x.translate(k.x*s,(k.y+dy)*s);x.rotate(rot);x.scale(k.f,sy);x.drawImage(I,(k.i%4)*c,((k.i/4)|0)*c,c,c,-sz/2,-sz,sz,sz);x.restore();
+  if(k.st==='sleep'){x.fillStyle='rgba(200,220,255,.9)';x.font=`900 ${12*s}px sans-serif`;x.fillText('z'.repeat(1+((k.ph*1.5)|0)%3),(k.x+12)*s,(k.y-sz/s-4)*s)}
+  if(k.st==='groomed'&&((k.ph*4)|0)%2){x.fillStyle='#ff7aa2';x.font=`${14*s}px sans-serif`;x.fillText('♥',(k.x-6)*s,(k.y-sz/s-8)*s)}
+  if(k.st==='play'&&k.tm>0){x.fillStyle='#e85a7a';x.beginPath();x.arc((k.x+k.f*26)*s,(k.y-6)*s,7*s,0,PI*2);x.fill()}},
+ mam(x,M,s){const I=this.img().mama;if(!I.complete||!I.naturalWidth)return;const pose={sit:0,walk:1,groom:2,sleep:3}[M.st],c=I.naturalWidth/4,h=I.naturalHeight,sz=150*s;let dy=M.st==='walk'?-Math.abs(Math.sin(M.ph*8))*4:0;
+  x.save();x.translate(M.x*s,(M.y+dy)*s);x.scale(M.f,1+(M.st==='sit'?Math.sin(M.ph*1.6)*.012:0));x.drawImage(I,pose*c,0,c,h,-sz*c/h/2,-sz,sz*c/h,sz);x.restore();
+  if(M.st==='sleep'){x.fillStyle='rgba(200,220,255,.9)';x.font=`900 ${16*s}px sans-serif`;x.fillText('z'.repeat(1+((M.ph*1.2)|0)%3),(M.x+30)*s,(M.y-110)*s)}},
+ /* 記念写真：ハナのまわりにみんな集合 */
+ photo(){const W=960,H=540,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),s=W/this.W;
+  const save={k:this.kits.map(k=>({...k})),m:{...this.mama}};const n=this.kits.length;
+  this.mama.x=320;this.mama.y=300;this.mama.st='sit';this.mama.f=-1;
+  this.kits.forEach((k,j)=>{const side=j%2?1:-1,rank=(j/2|0);k.x=320+side*(70+rank*46)*(rank>4?.8:1);k.y=Math.min(345,300+(rank%3)*14-6);if(Math.abs(k.x-320)>300){k.x=320+side*(40+(rank-5)*40);k.y=338}k.st='idle';k.ph=0;k.f=side>0?-1:1});
+  this.draw(x,s,true);this.kits=save.k;Object.assign(this.mama,save.m);
+  x.fillStyle='rgba(20,14,30,.55)';x.fillRect(0,0,W,58);x.fillStyle='#fff';x.font='900 30px "Zen Maru Gothic",sans-serif';x.textAlign='center';x.fillText('うちゅうねこ隊　船長ハナと子猫たち',W/2,40);
+  const d=new Date();x.fillStyle='rgba(20,14,30,.55)';x.fillRect(0,H-40,W,40);x.fillStyle='#ffd36e';x.font='700 18px "Zen Maru Gothic",sans-serif';x.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}　子猫${n}匹がロケットにのった`,W/2,H-14);return c.toDataURL('image/jpeg',.9)}};
+
 /* ===== 宇宙ミニゲーム：うちゅうねこじゃらし =====
    ロケットから巨大なねこじゃらしを出して、ふりふり。子猫がじゃれて、なかよしになると後ろについてくる。
    面白くする工夫（ねこあつめ・ピクミン・カタマリなどを参考に）：
@@ -2152,7 +2217,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  bell(){try{[2093,2637,3136].forEach((f,i)=>tone(f,.5,'sine',.04,i*.05))}catch(e){}},
  stepRod(dt){const R=this.R;R.t+=dt;const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),up=new V(0,1,0),sd=new V().crossVectors(fw,up).normalize();
   const w=this.fast?7.5:2.2;this.wv=(this.wv||2.2)+(w-(this.wv||2.2))*Math.min(1,dt*3);R.ph=(R.ph||0)+dt*this.wv;
-  const nb=this.noseStep(dt);const base=nb||fs.p.clone().addScaledVector(fw,5);
+  const nb=this.noseStep(dt);const base=nb||fs.p.clone().addScaledVector(fw,5);this.noseB=base.clone();
   if(!this.NZ||this.NZ.open>=.65)R.ext=Math.min(1,R.ext+dt*1.1);const ex=R.ext<1?1-Math.pow(1-R.ext,3):1;
   const seg=R.seg*Math.max(.02,ex),L=seg*(R.N-1),A=(this.fast?12:7)*ex;
   const goal=base.clone().addScaledVector(fw,L*.82).addScaledVector(sd,Math.sin(R.ph)*A).addScaledVector(up,(Math.cos(R.ph*.73)*A*.55+5)*ex);
@@ -2167,7 +2232,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  /* ---- はじめる ---- */
  start(){const sc=this.sc();if(!sc||FAR!=='rocket')return;this.tex();this.clear();this.on=true;document.body.classList.add('catOn');this.t=this.T;this.n=0;this.got=[];this.friends=[];this.trail=[];this.fest=0;this.fast=0;
   this.toy=this.toy&&this.toyOK(this.TOYS.find(t=>t.id===this.toy))?this.toy:'jarashi';
-  $('#catBar').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catToy').hidden=false;$('#catN').textContent='0';this.rod();this.toyUI();
+  $('#catBar').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catToy').hidden=false;$('#catN').textContent='0';this.rod();this.toyUI();CABIN.reset();CABIN.show(true);
   const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),B=this.book();
   const commons=this.KINDS.filter(k=>k.r===1),picks=[],unseen=commons.filter(k=>!B[k.id]);
   while(picks.length<this.N){const pool=(unseen.length&&Math.random()<.6)?unseen:commons;picks.push(pool[(Math.random()*pool.length)|0])}if(window.__catPicks){picks.length=0;window.__catPicks.forEach(id=>picks.push(this.kind(id)))}
@@ -2180,7 +2245,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
    const p=fs.p.clone().addScaledVector(fw,r*.45+40).addScaledVector(side,r*.8).add(new V(0,up,0));this.pushOut(p,30);spawn(kd,p)});
   for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const pl=FARS.rocket.planets.find(q=>q.n===kd.pl);spawn(kd,pl.pos.clone().add(new V(Math.random()-.5,(Math.random()-.5)*.4,Math.random()-.5).setLength(pl.r*1.8+34)))}
   this.help();try{this.meow(1)}catch(e){}},
- help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、ロケットについてくる</p><p class="sm">時間制限なし。のんびり遊んでね</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
+ help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、ロケットの中へ</p><p class="sm">時間制限なし。のんびり遊んでね</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
  label(t,s,col='#fff'){const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.font='900 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(t,96,52);x.fillText(t,96,52);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(s*2,s,1);sp.renderOrder=6;return sp},
  pushOut(p,m){for(const pl of FARS.rocket.planets){const d=p.distanceTo(pl.pos);if(d<pl.r+m)p.add(p.clone().sub(pl.pos).setLength(pl.r+m-d))}},
@@ -2203,13 +2268,14 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  /* ---- 毎フレーム ---- */
  step(dt){this.ui();const bar=$('#catBar');const show=FAR==='rocket'&&!this.on&&!(typeof ASC!=='undefined'&&ASC.on)&&$('#catRes').hidden&&$('#catBook').hidden;if(bar.hidden===show)bar.hidden=!show;
   for(let i=this.fx.length-1;i>=0;i--){const s=this.fx[i],u=s.userData;u.life-=dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,u.life);if(u.life<=0){s.parent&&s.parent.remove(s);this.fx.splice(i,1)}}
+  try{if(FAR!=='rocket'&&CABIN.cv&&!$('#catCabin').hidden)CABIN.show(false);CABIN.step(dt)}catch(e){}
   if(!this.on)return;if(FAR!=='rocket'){this.stop(true);return}
   this.t-=dt;const tip=this.stepRod(dt),P=fs.p;
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
   for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
-   if(k.st==='friend'){const i=this.friends.indexOf(k),n=this.friends.length,an=this.R.t*.6+i*PI*2/n,rr=6+n*.35,fw=new V(-Math.sin(fs.h),0,-Math.cos(fs.h)),sd=new V(fw.z,0,-fw.x),tgt=P.clone().addScaledVector(sd,Math.cos(an)*rr).add(new V(0,Math.sin(an)*rr*.6+5,0)).addScaledVector(fw,8+Math.sin(an*2)*2);g.position.lerp(tgt,Math.min(1,dt*2.5));const s=k.kd.r===3?3.8:3.4;sp.scale.set(s*Math.sign(sp.scale.x||1),s,1);sp.rotation.z=Math.sin(k.ph*6)*.12;sp.position.y=Math.sin(k.ph*2.2)*.5;if(this.fast&&Math.random()<dt*.6)this.heart(g.position,false,1);continue}
+   if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*4.6*sc,4.6*sc,1);sp.rotation.z+=dt*6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
    if(k.st==='sleep'){if(this.toy==='suzu'&&dr<180){k.st='float';this.heart(g.position,false,3)}else{sp.rotation.z=Math.sin(k.ph*.8)*.06;if(dr<nd){nd=dr;near=k}continue}}
    if(k.st==='float'&&dr<(this.toy==='suzu'?170:130)&&lk>.25){k.st='curious';k.ex.visible=true;k.exT=1.2;try{tone(1568,.12,'sine',.04)}catch(e){}}
@@ -2227,7 +2293,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   if(playing>=3&&!this.fest){this.fest=3;const cb=$('#catCombo');cb.textContent='🎉 ねこまつり！ なかよし2倍';cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on');try{this.chime(4)}catch(e){}}
   if(this.fest>0){this.fest-=dt;if(this.fest<0)this.fest=0}
   const ar=$('#catArr');if(near){const v=near.g.position.clone().project(camera),beh=v.z>1,on=!beh&&Math.abs(v.x)<.85&&Math.abs(v.y)<.8;ar.hidden=on;if(!on){let x=v.x,y=v.y;if(beh){x=-x;y=-y}const a=Math.atan2(y,x);ar.style.left=(50+Math.cos(a)*42*Math.min(1,innerHeight/innerWidth*1.4))+'%';ar.style.top=(50-Math.sin(a)*42)+'%';ar.style.setProperty('--a',(-a)+'rad');ar.className=near.kd.r>1?'rare':''}}else ar.hidden=true;
-  if(this.t<=0||this.list.every(k=>k.st==='friend'))this.stop()},
+  if(this.t<=0||this.list.every(k=>k.gone))this.stop()},
  clear(){for(const k of this.list)k.g.parent&&k.g.parent.remove(k.g);this.list=[];try{this.noseSet(false)}catch(e){}const R=this.R;if(R){R.mesh&&R.mesh.parent&&R.mesh.parent.remove(R.mesh);R.tip.parent&&R.tip.parent.remove(R.tip);this.R=null}},
  /* ---- 記念写真 ---- */
  photo(){const W=960,H=600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createRadialGradient(W*.5,H*.35,40,W*.5,H*.5,W*.7);g.addColorStop(0,'#2b2350');g.addColorStop(1,'#07060f');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -2238,7 +2304,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   const d=new Date();x.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}　${n}匹といっしょに`,W/2,H-26);return c.toDataURL('image/jpeg',.9)},
  /* ---- おわり ---- */
  stop(quiet){if(!this.on)return;this.on=false;this.fast=0;document.body.classList.remove('catOn');for(const id of['catHud','catArr','catCard','catToy','catHelp'])$('#'+id).hidden=true;
-  let pic='';if(!quiet&&this.friends.length)try{pic=this.photo()}catch(e){console.error(e)}
+  let pic='';if(!quiet&&this.friends.length)try{pic=CABIN.photo()}catch(e){console.error(e)}
   this.clear();if(quiet)return;
   let best=0;try{best=+localStorage.getItem('idou-cat-best')||0;if(this.n>best)localStorage.setItem('idou-cat-best',this.n)}catch(e){}
   const B=this.book(),have=Object.keys(B).length,all=this.KINDS.length,nw=this.got.filter(g=>g.isNew).length;
