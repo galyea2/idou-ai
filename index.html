@@ -755,6 +755,27 @@ body.ascOn #hud{visibility:hidden}
 #ascSkip{z-index:3;pointer-events:auto;position:absolute;right:16px;bottom:16px;font:700 14px/1 sans-serif;padding:11px 18px;border-radius:999px;border:0;background:rgba(255,255,255,.88);color:#111;cursor:pointer}
 #ascFade{position:absolute;inset:0;background:#f4f8ff;opacity:0}#ascHaze{position:absolute;inset:0;opacity:0}
 </style>
+<style>
+/* ===== 宇宙ミニゲーム：子猫 ===== */
+#catBtn{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:11px 20px 11px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd36e,#ff9fb8);color:#3a2230;font:900 15px/1 "Zen Maru Gothic",sans-serif;box-shadow:0 6px 20px rgba(255,160,190,.45),inset 0 -3px 0 rgba(0,0,0,.08);cursor:pointer;animation:catPop 2.4s ease-in-out infinite}
+#catBtn i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;font-size:16px}
+#catBtn[hidden],#catHud[hidden],#catArr[hidden],#catRes[hidden]{display:none}
+@keyframes catPop{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+#catHud{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:8px 18px;border-radius:999px;background:rgba(20,16,30,.78);color:#fff;font-family:"Zen Maru Gothic",sans-serif;box-shadow:0 0 0 2px rgba(255,190,210,.6)}
+#catHud b{font:900 26px/1 "Orbitron",sans-serif;color:#ffd36e}#catHud small{font-size:13px;opacity:.8}
+#catHud span{margin-left:10px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25);font:700 20px/1 "Orbitron",sans-serif}#catHud span:after{content:'秒';font:700 12px "Zen Maru Gothic";margin-left:3px;opacity:.8}
+#catArr{position:fixed;z-index:39;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
+#catArr:before{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(255,211,110,.9);box-shadow:0 0 16px rgba(255,211,110,.8)}
+#catArr:after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border:9px solid transparent;border-left:14px solid #ffd36e;transform:rotate(var(--a)) translate(26px,-50%);transform-origin:0 0}
+#catArr i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:22px}
+#catRes{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);padding:22px 20px 18px;border-radius:22px;background:linear-gradient(160deg,#241b34,#16121f);color:#fff;text-align:center;font-family:"Zen Maru Gothic",sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(255,190,210,.5)}
+#catRes .ey{margin:0;font:700 11px/1 "Orbitron",sans-serif;letter-spacing:.3em;color:#ff9fb8}
+#catRes b{display:block;margin:10px 0 4px;font:900 56px/1 "Orbitron",sans-serif;color:#ffd36e}#catRes b small{font:900 18px "Zen Maru Gothic"}
+#catRes p{margin:6px 0;font-size:14px;line-height:1.6}#catRes .bs{font-size:12px;opacity:.75}
+#catRes div{display:flex;gap:8px;justify-content:center;margin-top:12px}
+#catRes button{font:inherit;font-weight:900;font-size:14px;padding:10px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd36e,#ff9fb8);color:#3a2230;cursor:pointer}#catRes button.sub{background:rgba(255,255,255,.12);color:#fff}
+body.ascOn #catBtn{display:none}body.catOn #bubs{visibility:hidden}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -1998,6 +2019,72 @@ const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
   $('#ascAlt').textContent='高度 '+(h<10?h.toFixed(1):Math.round(h).toLocaleString())+' km';
   if(u>=1){fd.style.opacity=Math.min(1,(t-this.TA-this.TB)/.35).toFixed(3);if(t>this.TA+this.TB+.35)this.end()}
   renderer.render(this.sc,camera);return true}};
+
+/* ===== 宇宙ミニゲーム：子猫をつかまえよう =====
+   ロケットで宇宙をただよう子猫（宇宙ヘルメットつき）を60秒でつかまえる。
+   近づくと子猫はちょっとだけ逃げる。いちばん近い子猫の方向は矢印で出る。 */
+const CAT={on:false,list:[],T:60,N:12,
+ COLS:[['#f3a65a','#f7c58e','ちゃとら'],['#f6f1ea','#ffffff','しろ'],['#2f2f36','#4a4a54','くろ'],['#a7adb6','#c9ced6','さばしろ'],['#f6f1ea','#f3a65a','みけ'],['#d9b48a','#efd6b3','クリーム']],
+ LINES:['つかまえた！','あったかい……','宇宙でも、ひとりはさみしいよね','いっしょに帰ろう','ふわふわだ','この子にも、帰る場所がある','ゴロゴロいってる','ヘルメット、似合ってるよ'],
+ face(dark){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),ink=dark?'#ffffff':'#2a2420';
+  for(const s of[-1,1]){x.fillStyle=ink;x.beginPath();x.ellipse(128+s*48,112,22,28,0,0,PI*2);x.fill();x.fillStyle=dark?'#2a2420':'#fff';x.beginPath();x.arc(128+s*48+7,100,8,0,PI*2);x.fill();x.beginPath();x.arc(128+s*48-6,122,4,0,PI*2);x.fill()}
+  x.fillStyle='#ff8fa6';x.beginPath();x.moveTo(116,150);x.lineTo(140,150);x.lineTo(128,164);x.closePath();x.fill();
+  x.strokeStyle=ink;x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(116,166,12,.1*PI,.9*PI);x.stroke();x.beginPath();x.arc(140,166,12,.1*PI,.9*PI);x.stroke();
+  x.lineWidth=3;for(const s of[-1,1])for(const k of[-1,0,1]){x.beginPath();x.moveTo(128+s*38,158+k*8);x.lineTo(128+s*96,150+k*16);x.stroke()}
+  x.fillStyle='rgba(255,140,160,.45)';for(const s of[-1,1]){x.beginPath();x.ellipse(128+s*74,150,18,10,0,0,PI*2);x.fill()}
+  const t=new THREE.CanvasTexture(c);return t},
+ kitten(ci){const[c1,c2,nm]=this.COLS[ci],g=new THREE.Group(),L=(c)=>new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.38)});
+  const m1=L(c1),m2=L(c2),body=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m1);body.scale.set(1.05,.9,1.35);g.add(body);
+  const head=new THREE.Group();head.position.set(0,.85,1.05);g.add(head);const hd=new THREE.Mesh(new THREE.SphereGeometry(.85,18,14),nm==='みけ'?m2:m1);head.add(hd);
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.ConeGeometry(.3,.55,4),nm==='みけ'&&s>0?L('#2f2f36'):(nm==='みけ'?m2:m1));e.position.set(s*.45,.75,0);e.rotation.z=-s*.35;head.add(e)}
+  const fc=new THREE.Mesh(new THREE.CircleGeometry(.62,24),new THREE.MeshBasicMaterial({map:this.face(nm==='くろ'),transparent:true}));fc.position.set(0,-.02,.84);head.add(fc);
+  const helm=new THREE.Mesh(new THREE.SphereGeometry(1.28,24,18),new THREE.MeshPhongMaterial({color:'#cfe8ff',transparent:true,opacity:.2,shininess:120,specular:new THREE.Color('#ffffff'),depthWrite:false}));head.add(helm);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.95,.12,8,24),new THREE.MeshLambertMaterial({color:'#e8edf3',emissive:'#555a60'}));rim.rotation.x=PI/2;rim.position.y=-.8;head.add(rim);
+  const paws=[];for(const[px,pz]of[[-.5,.7],[.5,.7],[-.5,-.6],[.5,-.6]]){const p=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),m2);p.position.set(px,-.75,pz);g.add(p);paws.push(p)}
+  const tl=new THREE.Group();tl.position.set(0,.2,-1.25);g.add(tl);const curve=new THREE.CatmullRomCurve3([new V(0,0,0),new V(0,.4,-.5),new V(.3,1,-.7),new V(.5,1.5,-.4)]);
+  tl.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.15,8),m1));
+  const gl=glowS('rgba(255,236,170,1)',6);gl.material.opacity=.45;gl.material.depthWrite=false;g.add(gl);
+  g.userData={paws,tl,head,ph:Math.random()*10,nm};return g},
+ ui(){if($('#catBtn'))return;const b=document.createElement('button');b.id='catBtn';b.type='button';b.innerHTML='<i>🐾</i>子猫をつかまえる';b.hidden=true;b.onclick=()=>this.start();document.body.appendChild(b);
+  const h=document.createElement('div');h.id='catHud';h.hidden=true;h.innerHTML='<b id="catN">0</b><small>/ 12 匹</small><span id="catT">60</span>';document.body.appendChild(h);
+  const a=document.createElement('div');a.id='catArr';a.hidden=true;a.innerHTML='<i>🐱</i>';document.body.appendChild(a);
+  const r=document.createElement('div');r.id='catRes';r.hidden=true;document.body.appendChild(r)},
+ sc(){return FARS.rocket&&FARS.rocket.sc},
+ start(){const sc=this.sc();if(!sc||FAR!=='rocket')return;this.clear();this.on=true;document.body.classList.add('catOn');this.t=this.T;this.n=0;$('#catBtn').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catN').textContent='0';
+  const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch));
+  for(let i=0;i<this.N;i++){const k=this.kitten(i%this.COLS.length);const a=(i/this.N)*PI*2+Math.random()*.4,r=90+Math.random()*320,up=(Math.random()-.5)*90;
+   const side=new V(Math.cos(a),0,Math.sin(a));const p=fs.p.clone().addScaledVector(fw,r*.55+40).addScaledVector(side,r*.8).add(new V(0,up,0));
+   for(const pl of FARS.rocket.planets){const d=p.distanceTo(pl.pos);if(d<pl.r+30)p.add(p.clone().sub(pl.pos).setLength(pl.r+40-d))}
+   k.position.copy(p);k.scale.setScalar(5);k.rotation.y=Math.random()*PI*2;sc.add(k);this.list.push({g:k,v:new V((Math.random()-.5)*6,(Math.random()-.5)*4,(Math.random()-.5)*6),got:0})}
+  toast('宇宙に子猫がまよいこんだ！ 60秒でつかまえよう');try{this.meow(1)}catch(e){}},
+ meow(k=1){tone(720*k,.16,'triangle',.06,0,1150*k);tone(1150*k,.22,'triangle',.05,.15,620*k)},
+ heart(p){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#ff7aa2';x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,4,14,20,10);x.bezierCurveTo(28,8,32,14,32,20);x.bezierCurveTo(32,14,36,8,44,10);x.bezierCurveTo(60,14,58,36,32,54);x.fill();
+  const t=new THREE.CanvasTexture(c);for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.setScalar(2+Math.random()*1.5);s.userData={v:new V((Math.random()-.5)*14,8+Math.random()*10,(Math.random()-.5)*14),life:1};this.sc().add(s);this.fx.push(s)}},
+ fx:[],
+ step(dt){this.ui();const btn=$('#catBtn');const show=FAR==='rocket'&&!this.on&&!(typeof ASC!=='undefined'&&ASC.on)&&$('#catRes').hidden;if(btn.hidden===show)btn.hidden=!show;
+  for(let i=this.fx.length-1;i>=0;i--){const s=this.fx[i],u=s.userData;u.life-=dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,u.life);if(u.life<=0){s.parent&&s.parent.remove(s);this.fx.splice(i,1)}}
+  if(!this.on)return;if(FAR!=='rocket'){this.stop(true);return}
+  this.t-=dt;$('#catT').textContent=Math.max(0,Math.ceil(this.t));const P=fs.p;let near=null,nd=1e9;
+  for(const k of this.list){const g=k.g,u=g.userData;u.ph+=dt;
+   if(k.got){k.got+=dt;g.position.lerp(P,Math.min(1,dt*6));g.scale.multiplyScalar(1-dt*2.2);if(k.got>.6){g.parent&&g.parent.remove(g);k.dead=1}continue}
+   u.paws.forEach((p,i)=>p.position.y=-.75+Math.sin(u.ph*9+i*1.7)*.12);u.tl.rotation.z=Math.sin(u.ph*3)*.5;u.head.rotation.z=Math.sin(u.ph*1.3)*.15;
+   g.rotation.y+=dt*.4;g.rotation.x=Math.sin(u.ph*.7)*.25;
+   const d=g.position.distanceTo(P);if(d<22){k.got=.001;this.n++;$('#catN').textContent=this.n;this.heart(g.position);try{this.meow(.9+Math.random()*.3)}catch(e){}toast('🐱 '+this.LINES[(this.n-1)%this.LINES.length]);continue}
+   if(d<80){const away=g.position.clone().sub(P).normalize();k.v.lerp(away.multiplyScalar(26),Math.min(1,dt*2))}else k.v.multiplyScalar(1-dt*.5);
+   g.position.addScaledVector(k.v,dt);g.position.y+=Math.sin(u.ph*1.1)*dt*1.5;
+   for(const pl of FARS.rocket.planets){const dd=g.position.distanceTo(pl.pos);if(dd<pl.r+12)g.position.add(g.position.clone().sub(pl.pos).setLength(pl.r+12-dd))}
+   if(d<nd){nd=d;near=g}}
+  this.list=this.list.filter(k=>!k.dead);
+  /* いちばん近い子猫の方向 */
+  const ar=$('#catArr');if(near){const v=near.position.clone().project(camera),beh=v.z>1,on=!beh&&Math.abs(v.x)<.85&&Math.abs(v.y)<.8;ar.hidden=on;if(!on){let x=v.x,y=v.y;if(beh){x=-x;y=-y}const a=Math.atan2(y,x),R=.42;ar.style.left=(50+Math.cos(a)*R*100*Math.min(1,innerHeight/innerWidth*1.4))+'%';ar.style.top=(50-Math.sin(a)*R*100)+'%';ar.style.setProperty('--a',(-a)+'rad')}}else ar.hidden=true;
+  if(this.t<=0||this.list.every(k=>k.got))this.stop()},
+ clear(){const sc=this.sc();for(const k of this.list)k.g.parent&&k.g.parent.remove(k.g);this.list=[]},
+ stop(quiet){if(!this.on)return;this.on=false;document.body.classList.remove('catOn');$('#catHud').hidden=true;$('#catArr').hidden=true;this.clear();if(quiet)return;
+  let best=0;try{best=+localStorage.getItem('idou-cat-best')||0;if(this.n>best)localStorage.setItem('idou-cat-best',this.n)}catch(e){}
+  const all=this.n>=this.N,msg=all?'ぜんぶの子猫を、地球につれて帰れる。':this.n>=8?'たくさんの子猫といっしょに帰れる。':this.n>=1?'つかまえた子猫は、地球につれて帰ろう。':'子猫は、宇宙のどこかで元気にしているはず。';
+  const r=$('#catRes');r.innerHTML=`<p class="ey">MISSION COMPLETE</p><b>${this.n}<small> 匹</small></b><p>${msg}</p><p class="bs">${this.n>best?'自己ベスト更新！':'自己ベスト '+Math.max(best,this.n)+' 匹'}</p><div><button type="button" id="catAg">もう一回</button><button type="button" id="catOk" class="sub">宇宙をさんぽする</button></div>`;
+  r.hidden=false;$('#catAg').onclick=()=>{r.hidden=true;this.start()};$('#catOk').onclick=()=>{r.hidden=true};
+  try{if(MIND&&MIND.q){MIND.q.unshift({text:all?'宇宙で子猫を全員見つけた。小さな命を、ひとつも置いていかなかった。':'宇宙にも、守りたい小さな命があった。',kind:'poi',mode:st.mode});MIND.last=0}}catch(e){}}};
 /* ===== 新幹線：実際の東海道・山陽新幹線の沿線を、実スケールの景色で流す ===== */
 /* 線路の上の1mは実物の1m。進み具合だけを縮めて（約73倍）、東京から博多までの沿線の顔を順番に見せる */
 const SH={LV:16000,KM:1175,T:400};
@@ -2710,7 +2797,7 @@ function update(dt){const rdt=dt;if(CUT.on)dt*=.12;T+=dt;if(typeof IDEA!=='undef
  const kmh=Math.round(Math.abs(st.v)*3.6);$('#spd').textContent=`${kmh} km/h`;if(st.mode==='car')$('#spdt').textContent=kmh;
  if((T*4|0)%4===0)$('#where').textContent=placeName();
  const vv=Math.abs(st.v);$('#vig').style.opacity=st.mode==='car'&&carInside?0:Math.min(.85,Math.max(0,(vv-3)*.07)).toFixed(2);$('#lines').style.opacity=st.mode==='car'&&carInside?Math.min(.5,Math.max(0,(vv-8)*.06)).toFixed(2):st.mode==='bike'?Math.min(.5,Math.max(0,(vv-5)*.12)).toFixed(2):0}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}if(ASC.on&&ASC.frame(dt))return;update(dt);if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}if(ASC.on&&ASC.frame(dt))return;update(dt);try{CAT.step(dt)}catch(e){console.error(e)}if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
 requestAnimationFrame(loop);
 
 /* ===== ローディング：ゲームの素材でつくったパラパラ漫画 ===== */
