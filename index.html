@@ -2139,7 +2139,7 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
   $('#catBar').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catToy').hidden=false;$('#catN').textContent='0';this.rod();this.toyUI();
   const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),B=this.book();
   const commons=this.KINDS.filter(k=>k.r===1),picks=[],unseen=commons.filter(k=>!B[k.id]);
-  while(picks.length<this.N){const pool=(unseen.length&&Math.random()<.6)?unseen:commons;picks.push(pool[(Math.random()*pool.length)|0])}
+  while(picks.length<this.N){const pool=(unseen.length&&Math.random()<.6)?unseen:commons;picks.push(pool[(Math.random()*pool.length)|0])}if(window.__catPicks){picks.length=0;window.__catPicks.forEach(id=>picks.push(this.kind(id)))}
   const spawn=(kd,p)=>{const g=new THREE.Group(),sp=this.sprite(this.idx(kd.id));sp.scale.setScalar(kd.r===3?11:10);g.add(sp);
    if(kd.per==='nebosuke'){const z=this.label('💤',3.4);z.position.set(4,5,0);g.add(z);g.userData.z=z}
    const ex=this.label('！',4,'#ffd36e');ex.position.set(0,7,0);ex.visible=false;g.add(ex);
@@ -2177,7 +2177,7 @@ const CAT={on:false,list:[],T:75,N:14,fx:[],
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
   for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
-   if(k.st==='friend'){const i=this.friends.indexOf(k),n=this.friends.length,an=this.R.t*.7+i*PI*2/n,rr=13+n*.9,fw=new V(-Math.sin(fs.h),0,-Math.cos(fs.h)),sd=new V(fw.z,0,-fw.x),tgt=P.clone().addScaledVector(sd,Math.cos(an)*rr).add(new V(0,Math.sin(an)*rr*.55+3,0)).addScaledVector(fw,-4+Math.sin(an*2)*3);g.position.lerp(tgt,Math.min(1,dt*2.5));const s=k.kd.r===3?7.5:7;sp.scale.set(s*Math.sign(sp.scale.x||1),s,1);sp.rotation.z=Math.sin(k.ph*6)*.12;sp.position.y=Math.abs(Math.sin(k.ph*5))*1.2;continue}
+   if(k.st==='friend'){const i=this.friends.indexOf(k),n=this.friends.length,an=this.R.t*.8+i*PI*2/n,rr=7+n*.55,fw=new V(-Math.sin(fs.h),0,-Math.cos(fs.h)),sd=new V(fw.z,0,-fw.x),tgt=P.clone().addScaledVector(sd,Math.cos(an)*rr).add(new V(0,Math.sin(an)*rr*.6+5,0)).addScaledVector(fw,8+Math.sin(an*2)*2);g.position.lerp(tgt,Math.min(1,dt*2.5));const s=k.kd.r===3?6:5.5;sp.scale.set(s*Math.sign(sp.scale.x||1),s,1);sp.rotation.z=Math.sin(k.ph*6)*.12;sp.position.y=Math.abs(Math.sin(k.ph*5))*1.2;continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
    if(k.st==='sleep'){if(this.toy==='suzu'&&dr<180){k.st='float';this.heart(g.position,false,3)}else{sp.rotation.z=Math.sin(k.ph*.8)*.06;if(dr<nd){nd=dr;near=k}continue}}
    if(k.st==='float'&&dr<(this.toy==='suzu'?170:130)&&lk>.25){k.st='curious';k.ex.visible=true;k.exT=1.2;try{tone(1568,.12,'sine',.04)}catch(e){}}
