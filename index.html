@@ -810,9 +810,19 @@ body.ascOn #hud{visibility:hidden}
 #catCabin{position:fixed;z-index:39;left:14px;bottom:calc(env(safe-area-inset-bottom) + 128px);width:min(360px,46vw);border-radius:18px;overflow:hidden;background:#1a1426;box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 3px rgba(255,211,110,.75);cursor:pointer;transition:all .35s cubic-bezier(.2,1,.3,1)}
 #catCabin[hidden]{display:none}#catCabin canvas{display:block;width:100%;aspect-ratio:16/9}
 #catCabin p{position:absolute;left:0;right:0;top:0;margin:0;padding:5px 10px;display:flex;align-items:center;gap:6px;background:linear-gradient(rgba(20,14,30,.7),rgba(20,14,30,0));color:#fff;font:800 12px/1.2 "Zen Maru Gothic",sans-serif}#catCabin p b{color:#ffd36e}#catCabin p i{margin-left:auto;font-style:normal;font-size:10px;opacity:.7}
-#catCabin.big{left:50%;bottom:50%;transform:translate(-50%,50%);width:min(900px,92vw);z-index:45}#catCabin.big p i:after{content:'（もう一度タップで小さく）'}
+#catCabin.big{left:50%;bottom:50%;transform:translate(-50%,50%);width:min(900px,92vw);z-index:45}
 body.ascOn #catBar{display:none}body.catOn #bubs{visibility:hidden}@media (max-width:900px){body.catOn #modes,body.catOn #ideaLad{visibility:hidden}}
 @media (max-width:600px){#catCabin{bottom:auto;top:calc(env(safe-area-inset-top) + 150px);left:10px;width:52vw}#catBar,#catHud{top:calc(env(safe-area-inset-top) + 104px)}#catBtn{font-size:13px;padding:9px 14px 9px 8px}#catBookBtn{font-size:12px;padding:9px 11px}#catCard{top:auto;bottom:calc(env(safe-area-inset-bottom) + 260px);right:50%;transform:translateX(50%)}#catCard.in{animation:none}#catBook .gr{grid-template-columns:repeat(2,1fr)}#catFuri{width:96px;height:96px}#catToy{bottom:calc(env(safe-area-inset-bottom) + 96px);right:10px}}
+
+/* HPから直接：うちゅうねこじゃらし */
+.catGo{display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border:0;border-radius:18px;cursor:pointer;text-align:left;background:linear-gradient(120deg,#1c1638,#3a2a6a 60%,#5a3b8a);color:#fff;box-shadow:0 14px 30px rgba(40,20,80,.28),inset 0 0 0 1px rgba(255,211,110,.45);transition:transform .3s;font-family:"Zen Maru Gothic",sans-serif}
+.catGo:hover{transform:translateY(-3px)}
+.catGo .cgI{width:58px;height:58px;flex:none;border-radius:14px;background:#2e2648 url(kit_sheet.webp) no-repeat;background-size:400% 400%;background-position:0 33.33%;animation:cgB 2.6s ease-in-out infinite}
+@keyframes cgB{50%{transform:translateY(-4px) rotate(-4deg)}}
+.catGo span{display:flex;flex-direction:column;gap:2px}.catGo b{font:900 16px "Zen Maru Gothic",sans-serif;color:#ffd36e}.catGo small{font:700 11.5px "Zen Kaku Gothic New",sans-serif;opacity:.85}
+.catGo em{font:800 11.5px "Zen Maru Gothic",sans-serif;font-style:normal;color:#ffc2d4}.catGo em[hidden]{display:none}.catGo .cgA{font-style:normal;color:#ffd36e;margin-left:4px}
+#catCabin.big p i{font-size:0}#catCabin.big p i:after{font-size:10.5px;content:'子猫をタップでなでる／ハナとおしゃべり／すみで小さく'}
+@media (max-width:600px){body.catOn #chat{visibility:hidden}#catCabin.big{top:50%;bottom:auto;transform:translate(-50%,-50%)}#catCabin.big p i:after{content:'子猫・ハナをタップ'}}
 </style>
 </head>
 <body>
@@ -862,7 +872,7 @@ body.ascOn #catBar{display:none}body.catOn #bubs{visibility:hidden}@media (max-w
  <div class="xhC"><h1 class="xhLogo"><img src="logo.png" alt="アイディア散歩ゲーム「移動はAI」"></h1>
  <p class="xhLead">本物の早稲田のまちを散歩すると、考えがふきだしになって浮かんでくる。<br><b>移動が変わると、考えが変わる。</b>歩く、走る、自転車、車、そして宇宙へ。</p>
  <div class="xhRow"><figure class="xMov" id="xMov"><video id="xMovV" autoplay muted loop playsinline poster="film.jpg" src="film_prev.mp4"></video><figcaption><span class="xMovT"><b>MOVIE</b>2分17秒</span><button class="xMovB" id="xMovB" type="button"><i>▶</i>音ありで見る</button></figcaption></figure>
- <div class="xhGo"><button class="walkBtn" type="button" id="tIdea"><svg class="walkBtn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="3.5" r="2"/><path d="m7 21 4-7"/><path d="m16 21-3-6-3-3 2-5"/><path d="m6 12 3-4 3-1 3 4 4 1"/></svg><span>アイディア散歩をはじめる</span><svg class="walkBtn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="m14 6 6 6-6 6"/></svg></button><button class="xGhost" id="tResume" hidden>⛪ 教会から再開</button><p class="xhNote">ブラウザだけで遊べます。スマホでも、PCでも。</p></div></div>
+ <div class="xhGo"><button class="walkBtn" type="button" id="tIdea"><svg class="walkBtn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="3.5" r="2"/><path d="m7 21 4-7"/><path d="m16 21-3-6-3-3 2-5"/><path d="m6 12 3-4 3-1 3 4 4 1"/></svg><span>アイディア散歩をはじめる</span><svg class="walkBtn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="m14 6 6 6-6 6"/></svg></button><button class="catGo" type="button" id="tCat"><i class="cgI"></i><span><b>うちゅうねこじゃらし</b><small>すぐ遊べるミニゲーム。ロケットから子猫とあそぶ</small><em id="tCatN" hidden></em></span><i class="cgA">→</i></button><button class="xGhost" id="tResume" hidden>⛪ 教会から再開</button><p class="xhNote">ブラウザだけで遊べます。スマホでも、PCでも。</p></div></div>
  <div class="xBn"><button class="xBnC teal" data-pg="pgOpen"><img src="bn_open.jpg" alt=""><span><small>RECRUIT</small>バーチャル早稲田を活用してくれる人、募集中<i>→</i></span></button><button class="xBnC gold" data-pg="pgChurch"><img src="bn_church.jpg" alt=""><span><small>COLUMN</small>AI時代に教会最強説<i>→</i></span></button></div></div></section>
 <section class="xStory" id="s-story"><div class="xw"><div class="xsGrid"><div class="xsTx"><p class="xEy">STORY</p><h2 class="xH2">考えがまとまらない日は、<br><em>外へ出よう。</em></h2><p class="xsP">早稲田大学2年、春日湊。頭がいっぱいの日は、まちを歩く。<b>移動が変わると、考えが変わる。</b></p></div>
  <figure class="xsV"><video autoplay muted loop playsinline poster="story.jpg" src="story.mp4"></video><span class="xRec"><i></i>GAMEPLAY</span></figure></div></div>
@@ -1648,7 +1658,7 @@ function stepPeople(t,dt){const px=st.x,pz=st.z,F=MD[st.mode].fog[1]*.6;let pedA
   if(st.mode==='car'){const ex=p.x-px,ez=p.z-pz,ef=ex*Math.sin(st.h)+ez*Math.cos(st.h),es=ex*Math.cos(st.h)-ez*Math.sin(st.h);if(ef>-1&&ef<18&&Math.abs(es)<2.6){const sgn=es>=0?1:-1,qx=p.x+Math.cos(st.h)*sgn*1.6*dt,qz=p.z-Math.sin(st.h)*sgn*1.6*dt;if(!inB(qx,qz,.35)&&!solAt(qx,qz,.3)){p.x=qx;p.z=qz;p.ta=st.h+sgn*PI/2}}}
   if(st.mode==='car'){const dx=p.x-px,dz=p.z-pz,fw=dx*Math.sin(st.h)+dz*Math.cos(st.h),sd2=Math.abs(dx*Math.cos(st.h)-dz*Math.sin(st.h));if(fw>0&&fw<14&&sd2<1.6)pedAhead=pedAhead?Math.min(pedAhead,fw):fw}}
  MIND.pedAhead=pedAhead}
-function onTap(x,y){if(typeof LETTER!=='undefined'&&LETTER.tap(x,y))return;if(typeof MEET!=='undefined'&&MEET.tap(x,y))return;if(typeof IDEA!=='undefined'&&IDEA.on&&IDEA.tapWord(x,y))return;const v=new V();let best=null,bd=60;for(const p of people){if(!p.live||!p.mark.visible)continue;v.set(p.x,p.g.position.y+1.4,p.z).project(camera);const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight,d=Math.hypot(sx-x,sy-y);if(v.z<1&&d<bd){bd=d;best=p}}
+function onTap(x,y){if(typeof CAT!=='undefined'&&CAT.tap(x,y))return;if(typeof LETTER!=='undefined'&&LETTER.tap(x,y))return;if(typeof MEET!=='undefined'&&MEET.tap(x,y))return;if(typeof IDEA!=='undefined'&&IDEA.on&&IDEA.tapWord(x,y))return;const v=new V();let best=null,bd=60;for(const p of people){if(!p.live||!p.mark.visible)continue;v.set(p.x,p.g.position.y+1.4,p.z).project(camera);const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight,d=Math.hypot(sx-x,sy-y);if(v.z<1&&d<bd){bd=d;best=p}}
  if(best){best.peeked=true;MIND.peek(best)}else if(Math.abs(st.v)>2.6||st.mode==='car')toast('速すぎて、人の表情までは見えない')}
 
 /* ===== ほかの車 ===== */
@@ -2066,18 +2076,38 @@ const CABIN={W:640,H:360,kits:[],t:0,big:false,
  MAMA:['おかえり、よく来たね','まずはミルクをどうぞ','ちゃんと毛づくろいしようね','ほら、窓から地球が見えるよ','ケンカしないで、なかよくね','みんな、いい子ね','そろそろお昼寝の時間よ'],
  img(){if(this.I)return this.I;const L=s=>{const i=new Image();i.src=s;return i};return this.I={bg:L('kit_cabin.webp'),mama:L('kit_mama.webp'),kit:L('kit_relax.webp')}},
  ui(){if($('#catCabin'))return;const d=document.createElement('div');d.id='catCabin';d.hidden=true;d.innerHTML='<canvas width="640" height="360"></canvas><p><b>ロケットの中</b><span id="cabN"></span><i>タップで大きく</i></p>';document.body.appendChild(d);
-  this.cv=d.querySelector('canvas');this.cx=this.cv.getContext('2d');d.onclick=()=>{this.big=!this.big;d.classList.toggle('big',this.big)};this.img()},
- reset(){this.kits=[];this.say=null;this.mama={x:470,y:292,st:'sit',tx:470,f:-1,tm:0,tgt:null,ph:0};this.t=0;this.upd()},
+  this.cv=d.querySelector('canvas');this.cx=this.cv.getContext('2d');d.onclick=e=>this.tap(e);this.img()},
+ /* タップ：小さいときは大きく。大きいときは、子猫をなでる／ハナと話す */
+ tap(e){const d=$('#catCabin');try{auInit()}catch(err){}
+  if(this.big){const r=this.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*this.W,y=(e.clientY-r.top)/r.height*this.H;
+   let hit=null;for(const k of this.kits){if(k.st==='drop')continue;const sz=62+(k.y-240)*.36;if(Math.abs(x-k.x)<sz*.5&&y>k.y-sz&&y<k.y+6&&(!hit||k.y>hit.y))hit=k}
+   if(hit){this.pet(hit);return}
+   const M=this.mama;if(M&&Math.abs(x-M.x)<62&&y>M.y-150&&y<M.y+8){this.hana();return}}
+  this.big=!this.big;d.classList.toggle('big',this.big)},
+ pet(k){k.st='petted';k.tm=2;k.pc=(k.pc||0)+1;try{CAT.purr()}catch(e){}
+  const kd=CAT.KINDS[k.i];if(Math.random()<.4)this.talk(k.pc>2?`${kd.nm}、なでられるの大好きね`:'なでてもらえて、よかったね')},
+ hana(){const M=this.mama;M.st='sit';M.tm=3;const K=this.kits;if(!K.length){this.talk('子猫たち、早く来ないかしら');return}
+  const k=K[(Math.random()*K.length)|0],kd=CAT.KINDS[k.i],per=CAT.PER[kd.per];this.talk(`${kd.nm}は${per[0]}。${per[2].replace(/。$/,'')}よ`,3.4);try{CAT.meow(.7)}catch(e){}},
+ /* ロケットの中は保存される：次に開いたときも、子猫たちが待っている */
+ MAX:24,KEY:'idou-cabin',
+ load(){let ids=[];try{ids=JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch(e){}return Array.isArray(ids)?ids.filter(id=>CAT.idx(id)>=0).slice(-this.MAX):[]},
+ store(){try{localStorage.setItem(this.KEY,JSON.stringify(this.kits.map(k=>k.id)))}catch(e){}},
+ reset(){if(this.mama)return;this.say=null;this.mama={x:470,y:292,st:'sit',tx:470,f:-1,tm:0,tgt:null,ph:0};this.t=0;
+  this.kits=this.load().map(id=>{const x=60+Math.random()*520,fy=240+Math.random()*92;return{id,i:CAT.idx(id),x,y:fy,vy:0,fy,st:Math.random()<.4?'sleep':'idle',f:Math.random()<.5?-1:1,tm:1+Math.random()*5,tx:x,ph:Math.random()*9}});
+  this.upd();if(this.kits.length)this.talk(`おかえり。${this.kits.length}匹で待ってたよ`,3.4)},
+ count(){return this.mama?this.kits.length:this.load().length},
  show(on){this.ui();$('#catCabin').hidden=!on;if(!on){this.big=false;$('#catCabin').classList.remove('big')}},
  upd(){const e=$('#cabN');if(e)e.textContent=this.kits.length?`　子猫 ${this.kits.length}匹`:''},
  talk(s,d=2.6){this.say={s,t:d}},
  /* 子猫が入ってくる（天井のハッチから、ぽふっ） */
  add(id){this.ui();if(!this.mama)this.reset();const i=CAT.idx(id),x=90+Math.random()*420;this.kits.push({id,i,x,y:40,vy:0,fy:240+Math.random()*92,st:'drop',f:Math.random()<.5?-1:1,tm:0,tx:x,ph:Math.random()*9});
+  let out=0;while(this.kits.length>this.MAX){const j=this.kits.findIndex(k=>k.st!=='drop');this.kits.splice(j<0?0:j,1);out++}this.store();
+  if(out&&Math.random()<.5){this.upd();this.talk('お兄さん猫は、ほかの星へ冒険に出かけたよ',3);return}
   this.upd();if(this.kits.length===1)this.talk('おかえり、よく来たね');else if(Math.random()<.55)this.talk(this.MAMA[(Math.random()*this.MAMA.length)|0])},
  step(dt){if(!this.cv||$('#catCabin').hidden)return;this.t+=dt;const M=this.mama,K=this.kits;
   for(const k of K){k.ph+=dt;k.tm-=dt;
    if(k.st==='drop'){k.vy+=900*dt;k.y+=k.vy*dt;if(k.y>=k.fy){k.y=k.fy;if(k.vy>140){k.vy=-k.vy*.32}else{k.vy=0;k.st='idle';k.tm=1+Math.random()*2}}continue}
-   if(k.st==='groomed'){if(k.tm<=0){k.st='idle';k.tm=2}continue}
+   if(k.st==='groomed'||k.st==='petted'){if(k.tm<=0){k.st='idle';k.tm=2}continue}
    if(k.tm<=0){const r=Math.random(),late=this.t>40;
     if(r<(late?.45:.15)){k.st='sleep';k.tm=6+Math.random()*6}
     else if(r<.6){k.st='walk';k.tx=60+Math.random()*520;k.tm=6}
@@ -2089,7 +2119,7 @@ const CABIN={W:640,H:360,kits:[],t:0,big:false,
   if(M.st==='sit'&&M.tm<=0&&K.length){const c=K.filter(k=>k.st!=='drop');if(c.length){M.tgt=c[(Math.random()*c.length)|0];M.st='walk'}else M.tm=1}
   if(M.st==='sit'&&M.tm<=0&&!K.length)M.tm=2;
   if(M.st==='walk'){const tx=M.tgt.x+(M.tgt.x>320?-58:58);const d=tx-M.x;M.f=d>0?1:-1;M.x+=Math.sign(d)*Math.min(Math.abs(d),70*dt);if(Math.abs(d)<2){M.st='groom';M.tm=3;M.f=M.tgt.x>M.x?1:-1;M.tgt.st='groomed';M.tgt.tm=3;if(Math.random()<.5)this.talk(this.MAMA[2+((Math.random()*3)|0)])}}
-  if(M.st==='groom'&&M.tm<=0){M.st=K.length>3&&K.filter(k=>k.st==='sleep').length>K.length/2?'sleep':'sit';M.tm=M.st==='sleep'?8:4+Math.random()*4;if(M.st==='sleep')this.talk('そろそろお昼寝の時間よ')}
+  if(M.st==='groom'&&M.tm<=0){M.st=K.length>3&&K.filter(k=>k.st==='sleep').length>K.length/2?'sleep':'sit';M.tm=M.st==='sleep'?8:4+Math.random()*4;if(M.st==='sleep'&&!this.say)this.talk('そろそろお昼寝の時間よ')}
   if(M.st==='sleep'&&M.tm<=0){M.st='sit';M.tm=3}
   if(this.say){this.say.t-=dt;if(this.say.t<=0)this.say=null}
   this.draw(this.cx,1)},
@@ -2102,10 +2132,12 @@ const CABIN={W:640,H:360,kits:[],t:0,big:false,
   if(this.say&&!photo){const t=this.say.s;x.font=`800 ${15*s}px "Zen Maru Gothic",sans-serif`;const w=x.measureText(t).width+20*s,bx=Math.min(W-w-6*s,Math.max(6*s,M.x*s-w/2)),by=(M.y-150)*s;
    x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.roundRect?x.roundRect(bx,by,w,28*s,14*s):x.rect(bx,by,w,28*s);x.fill();x.beginPath();x.moveTo(M.x*s-6*s,by+28*s);x.lineTo(M.x*s,by+38*s);x.lineTo(M.x*s+6*s,by+28*s);x.fill();x.fillStyle='#3a2a30';x.textBaseline='middle';x.fillText(t,bx+10*s,by+14*s)}},
  kit(x,k,s){const I=this.img().kit;if(!I.complete||!I.naturalWidth)return;const c=I.naturalWidth/4,sz=(62+(k.y-240)*.36)*s;let dy=0,rot=0,sy=1;
-  if(k.st==='walk')dy=-Math.abs(Math.sin(k.ph*10))*5;if(k.st==='play'){dy=-Math.abs(Math.sin(k.ph*6))*22;rot=Math.sin(k.ph*6)*.25}if(k.st==='sleep'){sy=.88;rot=k.f*.08}if(k.st==='idle')sy=1+Math.sin(k.ph*2)*.02;if(k.st==='groomed')rot=Math.sin(k.ph*8)*.06;
+  if(k.st==='walk')dy=-Math.abs(Math.sin(k.ph*10))*5;if(k.st==='play'){dy=-Math.abs(Math.sin(k.ph*6))*22;rot=Math.sin(k.ph*6)*.25}if(k.st==='sleep'){sy=.88;rot=k.f*.08}if(k.st==='idle')sy=1+Math.sin(k.ph*2)*.02;if(k.st==='groomed')rot=Math.sin(k.ph*8)*.06;if(k.st==='petted'){sy=1-Math.abs(Math.sin(k.ph*7))*.08;rot=Math.sin(k.ph*5)*.1}
   x.save();x.translate(k.x*s,(k.y+dy)*s);x.rotate(rot);x.scale(k.f,sy);x.drawImage(I,(k.i%4)*c,((k.i/4)|0)*c,c,c,-sz/2,-sz,sz,sz);x.restore();
   if(k.st==='sleep'){x.fillStyle='rgba(200,220,255,.9)';x.font=`900 ${12*s}px sans-serif`;x.fillText('z'.repeat(1+((k.ph*1.5)|0)%3),(k.x+12)*s,(k.y-sz/s-4)*s)}
   if(k.st==='groomed'&&((k.ph*4)|0)%2){x.fillStyle='#ff7aa2';x.font=`${14*s}px sans-serif`;x.fillText('♥',(k.x-6)*s,(k.y-sz/s-8)*s)}
+  if(k.st==='petted'){const top=k.y-sz/s;x.font=`${20*s}px sans-serif`;for(let j=0;j<3;j++){const a=((k.ph*.9+j/3)%1);x.fillStyle=`rgba(255,96,145,${.95-a*.7})`;x.fillText('♥',(k.x-20+j*14)*s,(top+2-a*40)*s)}
+   x.font=`900 ${14*s}px "Zen Maru Gothic",sans-serif`;x.lineWidth=4*s;x.strokeStyle='rgba(60,30,40,.75)';x.lineJoin='round';const gx=(k.x+sz/s*.3)*s,gy=(top+16+Math.sin(k.ph*9)*2)*s;x.strokeText('ゴロゴロ',gx,gy);x.fillStyle='#fff3c8';x.fillText('ゴロゴロ',gx,gy)}
   if(k.st==='play'&&k.tm>0){x.fillStyle='#e85a7a';x.beginPath();x.arc((k.x+k.f*26)*s,(k.y-6)*s,7*s,0,PI*2);x.fill()}},
  mam(x,M,s){const I=this.img().mama;if(!I.complete||!I.naturalWidth)return;const pose={sit:0,walk:1,groom:2,sleep:3}[M.st],c=I.naturalWidth/4,h=I.naturalHeight,sz=150*s;let dy=M.st==='walk'?-Math.abs(Math.sin(M.ph*8))*4:0;
   x.save();x.translate(M.x*s,(M.y+dy)*s);x.scale(M.f,1+(M.st==='sit'?Math.sin(M.ph*1.6)*.012:0));x.drawImage(I,pose*c,0,c,h,-sz*c/h/2,-sz,sz*c/h,sz);x.restore();
@@ -2250,6 +2282,15 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(s*2,s,1);sp.renderOrder=6;return sp},
  pushOut(p,m){for(const pl of FARS.rocket.planets){const d=p.distanceTo(pl.pos);if(d<pl.r+m)p.add(p.clone().sub(pl.pos).setLength(pl.r+m-d))}},
  mew(p){const t=['にゃ','みゃ〜','にゃん','ふにゃ'][(Math.random()*4)|0];const s=this.label(t,1.6,'#ffc2d4');s.position.copy(p).add(new V(1.5,3,0));s.userData={v:new V(0,2.2,0),life:1.6};this.sc().add(s);this.fx.push(s)},
+ purr(){for(let i=0;i<9;i++)tone(70+Math.random()*14,.08,'triangle',.07,i*.085)},
+ /* ---- なでる：浮かんでいる子猫をタップ ---- */
+ tap(x,y){if(!this.on)return false;const v=new V(),fh=innerHeight/2/Math.tan(camera.fov*PI/360);let best=null,bd=1e9;
+  for(const k of this.list){if(k.st==='friend')continue;v.copy(k.g.position).project(camera);if(v.z>1)continue;const sx=(v.x+1)/2*innerWidth,sy=(1-v.y)/2*innerHeight,dist=k.g.position.distanceTo(camera.position),rad=Math.max(34,2.6/dist*fh),d=Math.hypot(sx-x,sy-y);
+   if(d<rad&&d/rad<bd){bd=d/rad;best=k}}
+  if(!best)return false;this.pet(best);return true},
+ pet(k){const g=k.g;k.pet=.9;k.pc=(k.pc||0)+1;if(k.st==='sleep'||k.st==='float'){k.st='curious';k.ex.visible=false}
+  k.joy+=.28*(this.fest?2:1);this.heart(g.position.clone().add(new V(0,1.5,0)),false,4);const l=this.label(k.pc>2?'ゴロゴロ♪':'ゴロゴロ',1.7,'#ffe9b8');l.position.copy(g.position).add(new V(0,3.4,0));l.userData={v:new V(0,1.6,0),life:1.4};this.sc().add(l);this.fx.push(l);
+  try{this.purr()}catch(e){}if(k.joy>=1)this.befriend(k)},
  meow(k=1){tone(720*k,.16,'triangle',.06,0,1150*k);tone(1150*k,.22,'triangle',.05,.15,620*k)},
  chime(n){[1318.5,1568,2093,2637].slice(0,Math.min(4,n+1)).forEach((f,i)=>tone(f,.25,'sine',.045,i*.07))},
  heart(p,gold,n=6){if(!this.HT){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,4,14,20,10);x.bezierCurveTo(28,8,32,14,32,20);x.bezierCurveTo(32,14,36,8,44,10);x.bezierCurveTo(60,14,58,36,32,54);x.fill();return new THREE.CanvasTexture(c)};this.HT=[mk('#ff7aa2'),mk('#ffd36e')]}
@@ -2268,12 +2309,14 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  /* ---- 毎フレーム ---- */
  step(dt){this.ui();const bar=$('#catBar');const show=FAR==='rocket'&&!this.on&&!(typeof ASC!=='undefined'&&ASC.on)&&$('#catRes').hidden&&$('#catBook').hidden;if(bar.hidden===show)bar.hidden=!show;
   for(let i=this.fx.length-1;i>=0;i--){const s=this.fx[i],u=s.userData;u.life-=dt;s.position.addScaledVector(u.v,dt);s.material.opacity=Math.max(0,u.life);if(u.life<=0){s.parent&&s.parent.remove(s);this.fx.splice(i,1)}}
-  try{if(FAR!=='rocket'&&CABIN.cv&&!$('#catCabin').hidden)CABIN.show(false);CABIN.step(dt)}catch(e){}
+  try{const asc=typeof ASC!=='undefined'&&ASC.on;if((FAR!=='rocket'||asc)&&CABIN.cv&&!$('#catCabin').hidden)CABIN.show(false);
+   else if(FAR==='rocket'&&!asc&&(!CABIN.cv||$('#catCabin').hidden)&&(this.on||CABIN.count())){CABIN.reset();CABIN.show(true)}CABIN.step(dt)}catch(e){}
   if(!this.on)return;if(FAR!=='rocket'){this.stop(true);return}
   this.t-=dt;const tip=this.stepRod(dt),P=fs.p;
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
   for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);
+   if(k.pet>0&&k.st!=='friend'){k.pet-=dt;const b=k.kd.r===3?5.2:4.6,q=k.pet>0?Math.sin(k.pet*20)*.12*k.pet:0;sp.scale.set(Math.sign(sp.scale.x||1)*b*(1+q),b*(1-q),1)}
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
    if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*4.6*sc,4.6*sc,1);sp.rotation.z+=dt*6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
@@ -2321,6 +2364,15 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
    return c?`<div class="cl r${k.r}">${this.ph(k.id)}<p class="st">${this.stars(k.r)}</p><b>${k.nm}</b><small>${k.kd}・${this.PER[k.per][0]}</small><small class="hn">${this.PER[k.per][2]}</small><p class="lv">${'♥'.repeat(lv)}<i>${'♥'.repeat(3-lv)}</i></p></div>`
    :`<div class="cl no r${k.r}">${this.ph(k.id)}<p class="st">${this.stars(k.r)}</p><b>？？？</b><small>${k.pl?`${k.pl}のちかく・${toy}が好きらしい`:'宇宙のどこかにいる'}</small></div>`}).join('')}</div></div>`;
   el.hidden=false;$('#catBkX').onclick=()=>el.hidden=true;el.onclick=e=>{if(e.target===el)el.hidden=true}}};
+
+/* ===== HPから直接：うちゅうねこじゃらし（ロケットまで進まなくても遊べる） ===== */
+async function catDirect(){auInit();await start(false,false);if(!running)return;
+ try{if(typeof IDEA!=='undefined'&&IDEA.on)IDEA.stop()}catch(e){}
+ const go=()=>{if(FAR!=='rocket')switchMode('rocket',true);let n=0;const w=()=>{if(FAR==='rocket'&&CAT.sc()){CAT.start();return}if(++n<60)setTimeout(w,100)};setTimeout(w,400)};
+ if(typeof DRONE!=='undefined'&&DRONE.on){DRONE.cb=go;DRONE.end()}else go()}
+(()=>{const b=$('#tCat');if(!b)return;b.onclick=()=>{try{LD.preload();warm()}catch(e){}catDirect()};
+ try{const n=CABIN.load().length;if(n){const e=$('#tCatN');e.textContent=`🚀 ロケットの中で ${n}匹が待っています`;e.hidden=false}}catch(e){}
+ if(/[?&]cat\b/.test(location.search)||location.hash==='#cat')setTimeout(catDirect,300)})();
 /* ===== 新幹線：実際の東海道・山陽新幹線の沿線を、実スケールの景色で流す ===== */
 /* 線路の上の1mは実物の1m。進み具合だけを縮めて（約73倍）、東京から博多までの沿線の顔を順番に見せる */
 const SH={LV:16000,KM:1175,T:400};
