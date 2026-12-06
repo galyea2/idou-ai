@@ -1521,18 +1521,40 @@ function streamTiles(force){const p=player.position,Rv=(typeof DRONE!=='undefine
  return need.length}
 
 /* ===== 名所 ===== */
-let POIS=[];const LMK={okuma:-1};
+let POIS=[];const LMK={okuma:-1,stat:{x:196,z:-40},gate:{x:232,z:-31}};
+/* 大隈重信像：台座の上に、角帽・ガウン・杖の銅像（高さ約3m） */
+function okumaStatue(x,z,face,s=1){const g=new THREE.Group(),st=new THREE.MeshLambertMaterial({color:'#b3ada2'}),st2=new THREE.MeshLambertMaterial({color:'#9d978c'}),br=new THREE.MeshPhongMaterial({color:'#4f4130',shininess:45,specular:new THREE.Color('#8f7a55')});
+ const B=(w,h,d,y,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.y=y;g.add(o);return o};
+ B(4.2,.35,4.2,.18,st2);B(3.4,.35,3.4,.52,st);B(2.4,2.5,2.4,1.95,st);B(2.8,.3,2.8,3.35,st2);
+ const C=(r1,r2,h,x,y,z,m,seg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);g.add(o);return o};
+ C(.5,.95,2.1,0,4.55,0,br);/* ガウンのすそ */C(.62,.55,.9,0,5.95,0,br);/* 胸 */
+ const sh=new THREE.Mesh(new THREE.SphereGeometry(.62,16,10),br);sh.scale.set(1.25,.5,.85);sh.position.y=6.4;g.add(sh);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),br);hd.scale.set(1,1.12,1);hd.position.y=6.92;g.add(hd);
+ const cap=new THREE.Mesh(new THREE.BoxGeometry(.78,.07,.78),br);cap.position.y=7.22;cap.rotation.y=PI/4;g.add(cap);C(.22,.24,.16,0,7.12,0,br,8);
+ const arm=C(.13,.15,1.1,.62,5.75,.15,br,8);arm.rotation.z=.18;const cane=C(.035,.035,2.6,.78,4.6,.38,br,6);cane.rotation.x=.08;
+ const la=C(.12,.14,1,-.55,5.8,.25,br,8);la.rotation.x=-.5;la.rotation.z=-.2;
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.55),new THREE.MeshBasicMaterial({map:cnv(256,96,(c,w,h)=>{c.fillStyle='#3b3328';c.fillRect(0,0,w,h);c.fillStyle='#e6d6a2';c.font='900 44px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('大隈重信',w/2,h/2+2)})}));pl.position.set(0,2.2,1.21);g.add(pl);
+ g.position.set(x,hAt(x,z),z);g.rotation.y=face;g.scale.setScalar(s);g.traverse(c=>{if(c.isMesh)c.castShadow=true});scene.add(g);return g}
 function buildPOIs(){POIS=CITY.pois.map(([n,x,z,k,r,info])=>({n,x,z,k,r,info}));
+ /* 早稲田キャンパスの中心：大隈重信像（OpenStreetMap のキャンパス広場の位置から） */
+ POIS.push({n:'大隈重信像',x:LMK.stat.x,z:LMK.stat.z,k:'landmark',r:22,info:'1932年、創立50周年に建てられたガウン姿の銅像（朝倉文夫 作）。角帽をかぶり、杖をついて、大隈講堂のほうを向いている。'});
  const ok=POIS.find(p=>p.n==='大隈講堂');if(ok){let bd=1e9;for(const k of cands(ok.x,ok.z,40)){const P=CG.P[k],d=Math.hypot(P.cx-ok.x,P.cz-ok.z);if(d<bd&&P.h>8){bd=d;LMK.okuma=k}}}
  for(const p of POIS){const lb=label(p.n,p.k==='station'?2.4:2.8,false);lb.position.set(p.x,hAt(p.x,p.z)+(p.k==='station'?14:24),p.z);scene.add(lb);p.lb=lb;lb.material.opacity=0}
  /* 大隈講堂の時計塔 */
  if(ok){let tx=ok.x,tz=ok.z;for(let r=0;r<40&&inB(tx,tz,0);r+=2){tx=ok.x+r*.6;tz=ok.z+r}const y=hAt(tx,tz),g=new THREE.Group();g.position.set(tx,y,tz);box(g,'#9a5a44',0,0,0,6,30,6);box(g,'#b56b52',0,30,0,6.6,1,6.6);box(g,'#9a5a44',0,31,0,4.6,6,4.6);
   for(const[a,dx,dz]of[[0,0,2.31],[PI,0,-2.31],[PI/2,2.31,0],[-PI/2,-2.31,0]]){const c=mk('cyl','#f4f1ea',g,dx,34,dz,1.5,.12,1.5);c.rotation.order='YXZ';c.rotation.set(PI/2,a,0)}
   mk('roof','#5e6b63',g,0,40.2,0,3.6,6.4,3.6);g.traverse(c=>{if(c.isMesh)c.castShadow=true});scene.add(g)}
+ try{campusMarks()}catch(e){console.error(e)}
  /* 穴八幡宮の鳥居 */
  const an=POIS.find(p=>p.n==='穴八幡宮');if(an){const[rx,rz]=nearRoad(an.x,an.z,60),ry=Math.atan2(rx-an.x,rz-an.z),g=new THREE.Group();g.position.set(an.x,hAt(an.x,an.z),an.z);g.rotation.y=ry;const s=2.2;
   for(const xx of[-1.6,1.6])mk('cyl','#d8342c',g,xx*s,1.8*s,3*s,.22*s,3.6*s,.22*s);box(g,'#d8342c',0,3.5*s,3*s,4.4*s,.35*s,.4*s);box(g,'#2b2b33',0,3.85*s,3*s,4.9*s,.25*s,.5*s);box(g,'#c8402f',0,0,-4,8,5,4);mk('roof','#3c3c44',g,0,6.5,-4,6.2,3,3.6);g.traverse(c=>{if(c.isMesh)c.castShadow=true});scene.add(g)}
 }
+function campusMarks(){const S=LMK.stat,ok=POIS.find(p=>p.n==='大隈講堂')||{x:276,z:-47};const face=Math.atan2(ok.x-S.x,ok.z-S.z);LMK.stat.face=face;okumaStatue(S.x,S.z,face);
+ /* 高田早苗像：大隈像から講堂に向かって左手、木かげに */
+ const lx=S.x+Math.sin(face-PI/2)*16+Math.sin(face)*6,lz=S.z+Math.cos(face-PI/2)*16+Math.cos(face)*6;okumaStatue(lx,lz,face,.72);
+ /* 正門：扉のない「門のない門」。石の門柱と灯り */
+ const G=LMK.gate,gy=hAt(G.x,G.z),dir=Math.atan2(S.x-G.x,S.z-G.z);for(const sd of[-1,1]){const g=new THREE.Group();g.position.set(G.x+Math.cos(dir)*7*sd,gy,G.z-Math.sin(dir)*7*sd);g.rotation.y=dir;
+  box(g,'#a9a397',0,0,0,1.3,3.2,1.3);box(g,'#8f897e',0,3.2,0,1.6,.3,1.6);mk('sph','#fff3d0',g,0,3.75,0,.32);g.traverse(c=>{if(c.isMesh)c.castShadow=true});scene.add(g)}}
 function poiStep(){const p=player.position,slow=st.v<3;for(const q of POIS){const d=Math.hypot(q.x-p.x,q.z-p.z);q.lb.visible=d<900;q.lb.material.opacity=Math.max(0,Math.min(.95,(d-30)/50))*Math.max(0,Math.min(1,(900-d)/200))}
  for(const t of TL.values())for(const l of t.labels){const d=Math.hypot(l.x-p.x,l.z-p.z),tgt=(d<(slow?150:70))?Math.max(0,Math.min(.9,(d-10)/20)):0;l.lb.material.opacity+=(tgt-l.lb.material.opacity)*.1;l.lb.visible=l.lb.material.opacity>.02}}
 /* ===== 4つの移動 ===== */
@@ -2603,11 +2625,11 @@ const NEKO={on:false,story:false,ph:'',t:0,
  place(){const ok=POIS.find(p=>p.n==='大隈講堂')||{x:276,z:-47.4};
   /* 講堂の建物（いちばん近くの高い建物）の中心 */
   let A={x:ok.x,z:ok.z},bd=1e9;for(const k of cands(ok.x,ok.z,40)){const P=CG.P[k],d=Math.hypot(P.cx-ok.x,P.cz-ok.z);if(d<bd&&P.h>15){bd=d;A={x:P.cx,z:P.cz}}}
-  /* 大隈重信像：正門から北へ入った、キャンパスの小さな広場（講堂の中心から西へ約43m・北へ約52m） */
-  const Sp=this.open(A.x-43,A.z-52,0,12,8)||this.open(A.x-43,A.z-52,0,30,6)||{x:A.x-43,z:A.z-52};
-  /* ロケット：大隈講堂の前の広場（早大通りのつきあたり） */
-  const Op=this.open(A.x-51,A.z+20,0,18,14)||this.open(A.x-51,A.z+20,0,40,10)||{x:A.x-51,z:A.z+20};
-  const O=new V(Op.x,hAt(Op.x,Op.z),Op.z),f=new V(A.x-Op.x,0,A.z-Op.z).normalize(),S=new V(Sp.x,hAt(Sp.x,Sp.z),Sp.z),g=new V(Op.x-Sp.x,0,Op.z-Sp.z).normalize();
+  /* 大隈重信像：キャンパス中央の広場（街に建っている銅像の前） */
+  const Sp=LMK.stat,fc=LMK.stat.face!=null?LMK.stat.face:Math.atan2(A.x-Sp.x,A.z-Sp.z);
+  /* ロケット：大隈講堂の前（早大通りのつきあたりの広場） */
+  const Op=this.open(A.x-24,A.z+32,0,14,9)||{x:A.x-24,z:A.z+32};
+  const O=new V(Op.x,hAt(Op.x,Op.z),Op.z),f=new V(A.x-Op.x,0,A.z-Op.z).normalize(),S=new V(Sp.x,hAt(Sp.x,Sp.z),Sp.z),g=new V(Math.sin(fc),0,Math.cos(fc));
   return{O,f,s:new V(-f.z,0,f.x),A:new V(A.x,hAt(A.x,A.z),A.z),S,g,gs:new V(-g.z,0,g.x)}},
  atS(d,sd){const P=this.P;return[P.S.x+P.g.x*d+P.gs.x*sd,P.S.z+P.g.z*d+P.gs.z*sd]},
  /* 大隈重信像（ガウン姿の銅像と石の台座） */
@@ -2655,7 +2677,7 @@ const NEKO={on:false,story:false,ph:'',t:0,
   document.body.classList.add('nkOn');$('#nkUi').hidden=false;this.on=true;this.t=0},
  actor(s,x,z,o={}){const a=Object.assign({s,x,z,y:0,vy:0,tx:x,tz:z,spd:2.2,ph:Math.random()*9,face:1,hop:0},o);this.g.add(s);this.act.push(a);return a},
  at(d,sd){const P=this.P;return[P.O.x+P.f.x*d+P.s.x*sd,P.O.z+P.f.z*d+P.s.z*sd]},
- prologue(){this.setup();this.ph='pro';this.cp=null;this.statue();this.students();
+ prologue(){this.setup();this.ph='pro';this.cp=null;this.students();
   this.kits=this.KITS.map((id,i)=>{const a=i/12*PI*2,r=1.3+(i%3)*.9,[x,z]=this.atS(4.6+Math.cos(a)*r,Math.sin(a)*r*1.3);return this.actor(this.kitSpr(id),x,z,{kind:'kit',id})});
   this.lift=null;this.bm=null;this.say('','');this.hush();this.cue=[
    [0,()=>{$('#nkTtl').classList.add('on');try{CAT.chime(3)}catch(e){}}],
