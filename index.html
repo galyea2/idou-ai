@@ -2466,14 +2466,14 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   N.rk.updateMatrixWorld(true);const base=new V(0,N.cut,0).applyMatrix4(N.rk.matrixWorld),up=new V(0,1,0).applyQuaternion(N.rk.getWorldQuaternion(new THREE.Quaternion()));
   N.plane.setFromNormalAndCoplanarPoint(up.clone().negate(),base);return base},
  /* ---- ねこじゃらし（しなる棒） ---- */
- rod(){const sc=this.sc(),N=14;this.R={N,p:[],o:[],seg:1.25,t:0,ext:0};for(let i=0;i<N;i++){this.R.p.push(fs.p.clone());this.R.o.push(fs.p.clone())}
+ rod(){const sc=this.sc(),N=14;this.R={N,p:[],o:[],seg:.42,t:0,ext:0};for(let i=0;i<N;i++){this.R.p.push(fs.p.clone());this.R.o.push(fs.p.clone())}
   this.R.mat=new THREE.MeshPhongMaterial({color:'#8fb556',shininess:24,specular:new THREE.Color('#3a4a20'),emissive:new THREE.Color('#1c2a0c')});this.R.mesh=null;
   const tip=new THREE.Group();this.R.tip=tip;sc.add(tip);
   const gl=glowS('rgba(255,236,190,1)',14);gl.material.opacity=.35;tip.add(gl);this.R.gl=gl;this.setTip();this.noseSet(true);this.astInit();this.mwLoad()},
  setTip(){const R=this.R;if(!R)return;if(R.tm)R.tip.remove(R.tm);let m;
-  if(this.toy==='jarashi'){/* エノコログサの穂（写真）。茎の根もとが原点 */const g=new THREE.PlaneGeometry(.7175,1);g.translate((.5-.163)*.7175,.5,0);m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TJ,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.scale.setScalar(6.5)}
+  if(this.toy==='jarashi'){/* エノコログサの穂（写真）。茎の根もとが原点 */const g=new THREE.PlaneGeometry(.7175,1);g.translate((.5-.163)*.7175,.5,0);m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TJ,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.scale.setScalar(4.6)}
   else{m=this.toyMesh(this.toy==='suzu'?1:2);m.scale.setScalar(9);m.position.set(0,4.2,0)}
-  m.renderOrder=5;const w=new THREE.Group();w.add(m);R.tip.add(w);R.tm=w;R.gl.position.set(0,this.toy==='jarashi'?4.2:2.4,0);R.tm.scale.setScalar(this.toy==='jarashi'?1:.5)},
+  m.renderOrder=5;const w=new THREE.Group();w.add(m);R.tip.add(w);R.tm=w;R.gl.position.set(0,this.toy==='jarashi'?3:2.4,0);R.tm.scale.setScalar(this.toy==='jarashi'?1:.5)},
  bell(){try{[2093,2637,3136].forEach((f,i)=>tone(f,.5,'sine',.04,i*.05))}catch(e){}},
  stepRod(dt){const R=this.R;R.t+=dt;const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),up=new V(0,1,0),sd=new V().crossVectors(fw,up).normalize();
   const w=this.fast?7.5:2.2;this.wv=(this.wv||2.2)+(w-(this.wv||2.2))*Math.min(1,dt*3);R.ph=(R.ph||0)+dt*this.wv;
@@ -2481,16 +2481,16 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   if(!this.AS||this.AS.out>=.85)R.ext=Math.min(1,R.ext+dt*1.1);const ex=R.ext<1?1-Math.pow(1-R.ext,3):1;
   const seg=R.seg*Math.max(.02,ex),L=seg*(R.N-1),A=(this.fast?6.5:3.6)*ex;
   /* 画面の中で、宇宙飛行士のまわりを大きくふる */const cq=camera.quaternion,cri=new V(1,0,0).applyQuaternion(cq),cup=new V(0,1,0).applyQuaternion(cq),cfw=new V(0,0,-1).applyQuaternion(cq),sw=this.fast?1.3:.85;
-  const dv=cri.clone().multiplyScalar(Math.sin(R.ph*.8)*sw).addScaledVector(cup,.5+.4*Math.cos(R.ph*.6)).addScaledVector(cfw,.15*Math.sin(R.ph*.5)).normalize(),goal=base.clone().addScaledVector(dv,L*.85*ex+.01);
+  /* 手もとで こしょこしょ：小さくすばやく ふるわせて、ときどき ちょんと動かす */const T=R.t,amp=this.fast?1.7:1,dv=cri.clone().multiplyScalar(.55+.35*Math.sin(T*.7)).addScaledVector(cup,.75+.2*Math.cos(T*.53)).normalize(),wig=cri.clone().multiplyScalar((Math.sin(T*11)*.55+Math.sin(T*17.3)*.25)*amp).addScaledVector(cup,(Math.sin(T*13.7)*.35+Math.sin(T*2.1)*.5)*amp).addScaledVector(cfw,Math.sin(T*9.1)*.4*amp),goal=base.clone().addScaledVector(dv,L*1.05*ex+.01).addScaledVector(wig,ex);
   for(let i=1;i<R.N;i++){const p=R.p[i],o=R.o[i],v=p.clone().sub(o).multiplyScalar(.86);o.copy(p);p.add(v);const k=i/(R.N-1);p.lerp(base.clone().lerp(goal,k),Math.min(1,dt*(2+k*k*10)))}
   R.p[0].copy(base);for(let it=0;it<3;it++)for(let i=1;i<R.N;i++){const a=R.p[i-1],b=R.p[i],d=b.clone().sub(a),l=d.length();if(l>0)b.copy(a).addScaledVector(d,seg/l)}
-  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}{const cv=new THREE.CatmullRomCurve3(R.p),NS=40,NR=6,tg=new THREE.TubeGeometry(cv,NS,1,NR),pa=tg.attributes.position.array;for(let i=0;i<=NS;i++){const c=cv.getPointAt(i/NS),r=this.toy==='jarashi'?.2-.11*(i/NS):.16;for(let j=0;j<=NR;j++){const q=(i*(NR+1)+j)*3;pa[q]=c.x+(pa[q]-c.x)*r;pa[q+1]=c.y+(pa[q+1]-c.y)*r;pa[q+2]=c.z+(pa[q+2]-c.z)*r}}tg.computeVertexNormals();R.mesh=new THREE.Mesh(tg,R.mat)}this.sc().add(R.mesh);
+  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}{const cv=new THREE.CatmullRomCurve3(R.p),NS=40,NR=6,tg=new THREE.TubeGeometry(cv,NS,1,NR),pa=tg.attributes.position.array;for(let i=0;i<=NS;i++){const c=cv.getPointAt(i/NS),r=this.toy==='jarashi'?.13-.07*(i/NS):.12;for(let j=0;j<=NR;j++){const q=(i*(NR+1)+j)*3;pa[q]=c.x+(pa[q]-c.x)*r;pa[q+1]=c.y+(pa[q+1]-c.y)*r;pa[q+2]=c.z+(pa[q+2]-c.z)*r}}tg.computeVertexNormals();R.mesh=new THREE.Mesh(tg,R.mat)}this.sc().add(R.mesh);
   /* 先っぽは棒の向きに合わせて、画面のほうを向ける */
   const tp=R.p[R.N-1],tg=tp.clone().sub(R.p[R.N-3]).applyQuaternion(camera.quaternion.clone().invert());const ang=Math.atan2(tg.y,tg.x)-PI/2;
   /* 穂は重さでおくれてゆれる */const ri=new V(1,0,0).applyQuaternion(camera.quaternion);if(R.lt&&dt>0){const vx=tp.clone().sub(R.lt).dot(ri)/dt;R.swv=(R.swv||0)+((Math.max(-.9,Math.min(.9,vx*.022))-(R.sw||0))*26-(R.swv||0)*5.5)*dt;R.sw=(R.sw||0)+R.swv*dt}R.lt=tp.clone();
   R.tip.position.copy(tp);R.tip.quaternion.copy(camera.quaternion);R.tm.rotation.z=ang+(this.toy==='jarashi'?(R.sw||0)+Math.sin(R.t*1.7)*.04:0);R.tm.scale.setScalar(Math.max(.05,ex)*(this.toy==='jarashi'?1:.5));R.gl.material.opacity=(.25+.15*Math.sin(R.t*5))*ex;
   if(Math.abs(fs.v)<4&&!this.fast)this.still=(this.still||0)+dt;else this.still=0;
-  const tw=tp.clone().sub(R.p[R.N-3]).normalize();return ex>.6?tp.clone().addScaledVector(tw,this.toy==='jarashi'?3.4:2):tp.clone().addScaledVector(fw,1e4)},
+  const tw=tp.clone().sub(R.p[R.N-3]).normalize();return ex>.6?tp.clone().addScaledVector(tw,this.toy==='jarashi'?2.4:1.6):tp.clone().addScaledVector(fw,1e4)},
  /* ---- はじめる ---- */
  start(){const sc=this.sc();if(!sc||FAR!=='rocket')return;this.tex();this.clear();this.on=true;document.body.classList.add('catOn');this.t=this.T;this.n=0;this.got=[];this.friends=[];this.trail=[];this.fest=0;this.fast=0;
   this.toy=this.toy&&this.toyOK(this.TOYS.find(t=>t.id===this.toy))?this.toy:'jarashi';
@@ -2504,7 +2504,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
    const ex=this.label('！',2.2,'#ffd36e');ex.position.set(0,4.8,0);ex.visible=false;g.add(ex);
    if(kd.r>1){const gl=glowS(kd.r===3?'rgba(255,220,120,1)':'rgba(170,220,255,1)',8);gl.material.opacity=.6;g.add(gl);g.userData.gl=gl}
    g.position.copy(p);sc.add(g);this.list.push({g,sp,ex,kd,v:new V(),st:kd.per==='nebosuke'?'sleep':'float',joy:0,ph:Math.random()*9})};
-  this.spawnK=spawn;this.et=3;picks.forEach((kd,i)=>{/* 画面のまわり四方八方から（はじめから画面に何匹か） */const p=this.edgeP(i%2===0,i/picks.length);this.pushOut(p,20);spawn(kd,p)});
+  this.spawnK=spawn;this.et=3;picks.forEach((kd,i)=>{/* 画面のまわり四方八方から（はじめから画面に何匹か） */const p=this.edgeP(i%2===0,i/picks.length,true);this.pushOut(p,20);spawn(kd,p)});
   if(!this.story)for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const dir=new V(Math.random()-.5,(Math.random()-.5)*.3,Math.random()-.5).normalize();if(dir.dot(fw)>.3)dir.addScaledVector(fw,-1).normalize();spawn(kd,fs.p.clone().addScaledVector(dir,150+Math.random()*80))}
   try{this.bhAssign()}catch(e){console.error(e)}
   this.help();try{CATX.onStart()}catch(e){console.error(e)}try{this.meow(1)}catch(e){}},
@@ -2558,10 +2558,10 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
    if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*6*sc,6*sc,1);sp.rotation.z+=dt*1.6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
    if(k.st==='sleep'){if(this.toy==='suzu'&&dr<180){k.st='float';this.heart(g.position,false,3);CATX.ev('wake')}else{sp.rotation.z=Math.sin(k.ph*.5)*.05;k.def={br:.035*Math.sin(k.ph*1.2),sq:.03};if(dr<nd){nd=dr;near=k}continue}}
-   if(k.st==='float'&&!this.noLure&&d<(this.toy==='suzu'?34:20)&&lk>.25&&Math.random()<dt*.9){k.st='curious';k.ex.visible=true;k.exT=1.2;k.mt=.25+Math.random()*.5;k.vp=k.vp||(1.05+Math.random()*.35)}
+   if(k.st==='float'&&!this.noLure&&d<(this.toy==='suzu'?34:20)&&lk>.25&&Math.random()<dt*.3){k.st='curious';k.ex.visible=true;k.exT=1.2;k.mt=.25+Math.random()*.5;k.vp=k.vp||(1.05+Math.random()*.35)}
    if(k.exT>0){k.exT-=dt;k.ex.position.y=7.6+Math.sin(k.ph*12)*.4;if(k.exT<=0)k.ex.visible=false}
    if(k.st==='curious'||k.st==='play'){const s0=k.kd.per==='hazukashi'?11:(k.kd.per==='itazura'?32:22);
-    if(lk>.25){const to=tip.clone().sub(g.position);const L=to.length(),cur=k.st==='curious';/* 近づくときは ゆっくり、ふわふわ */to.setLength(Math.min(L*(cur?.9:2),s0*(.5+lk*.5)*(cur?.42:1)));k.v.lerp(to,Math.min(1,dt*(cur?1.1:2.5)));
+    if(lk>.25){const to=tip.clone().sub(g.position);const L=to.length(),cur=k.st==='curious';/* 近づくときは ゆっくり、ふわふわ */to.setLength(Math.min(L*(cur?.9:2),s0*(.5+lk*.5)*(cur?.28:1)));k.v.lerp(to,Math.min(1,dt*(cur?1.1:2.5)));
      if(cur){sp.position.y+=(Math.sin(k.ph*2.3)*.45-sp.position.y)*Math.min(1,dt*3);k.mt=(k.mt==null?1:k.mt)-dt;if(k.mt<=0){k.mt=1.6+Math.random()*1.8;this.kmeow(k,['にゃ？','みゃ〜','にゃーん','にゃっ','みゃう'][(Math.random()*5)|0])}}}else{k.v.multiplyScalar(1-dt);if(dr>220)k.st='float'}
     {const was=k.st;k.st=d<9?'play':'curious';if(was==='curious'&&k.st==='play')this.kmeow(k,'にゃ♪',1.15)}
     if(k.st==='play'){playing++;k.joy+=dt*.15*lk*(this.fest?2:1);k.pu=(k.pu||0)+dt*(.8+lk*.25);const Pu=DEF.pounce(Math.min(1,(k.pu%1.55)/1.3));k.def=Pu;sp.position.y=sp.position.y+((Pu.y||0)*1.4-sp.position.y)*Math.min(1,dt*12);sp.rotation.z*=1-Math.min(1,dt*4);if(Math.random()<dt*2.4*lk)this.heart(g.position.clone().add(new V(0,2,0)),false,1);
@@ -2738,8 +2738,8 @@ Object.assign(CAT,{
  /* ---- 子猫が来る場所：画面の外の まわり（in=true なら画面の中） ---- */
  frame(){const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),sd=new V().crossVectors(fw,YV).normalize(),up=new V().crossVectors(sd,fw).normalize();return{fw,sd,up}},
  center(){if(this.AS&&this.AS.p&&this.AS.out>.9)return this.AS.p.clone();const{fw,sd,up}=this.frame(),so=Math.min(30,.6*42*camera.aspect*.6);return fs.p.clone().addScaledVector(fw,25).addScaledVector(up,11).addScaledVector(sd,-so)},
- edgeP(inside,u){const{fw,sd,up}=this.frame(),C=this.center(),hh=Math.tan(26*PI/180)*62,hw=hh*camera.aspect,a=(u!=null?u*PI*2:Math.random()*PI*2)+Math.random()*.5;let x,y;
-  if(inside){const f=.5+Math.random()*.38;x=Math.cos(a)*hw*f;y=Math.sin(a)*hh*f}else{const t=Math.max(Math.abs(Math.cos(a))/hw,Math.abs(Math.sin(a))/hh),m=1.05+Math.random()*.4;x=Math.cos(a)/t*m;y=Math.sin(a)/t*m}
+ edgeP(inside,u,rim){const{fw,sd,up}=this.frame(),C=this.center(),hh=Math.tan(26*PI/180)*62,hw=hh*camera.aspect,a=(u!=null?u*PI*2:Math.random()*PI*2)+Math.random()*.5;let x,y;
+  if(inside){const f=rim?.8+Math.random()*.15:.5+Math.random()*.38;x=Math.cos(a)*hw*f;y=Math.sin(a)*hh*f}else{const t=Math.max(Math.abs(Math.cos(a))/hw,Math.abs(Math.sin(a))/hh),m=1.02+Math.random()*.25;x=Math.cos(a)/t*m;y=Math.sin(a)/t*m}
   const z=(Math.random()-.5)*30,k=(62+z)/62;return C.addScaledVector(sd,x*k).addScaledVector(up,y*k).addScaledVector(fw,z)},
  /* ときどき 新しい子猫が画面のすみから やってくる */
  edgeTick(dt){if(this.story)return;this.et=(this.et||3)-dt;if(this.et>0)return;this.et=2.4+Math.random()*2;const act=this.list.filter(k=>!k.gone&&k.st!=='friend').length;if(act>=14||!this.spawnK)return;
@@ -2753,12 +2753,13 @@ Object.assign(CAT,{
   if(fl.length>=4&&(g=take(2)))pair(g[0],g[1],'nuzzle');
   const kinds=['spin','tumble','paddle','chase','somer','spin','tumble'];fl.forEach((k,i)=>{k.bh=kinds[i%kinds.length];k.sd=Math.random()<.5?1:-1;k.bt=Math.random()*4})},
  /* 宇宙飛行士のまわりの「おうち」へ、ゆっくりよってくる */
- homeT(k){const A=this.AS,C=A&&A.p?A.p:this.center();if(!k.home){const a=Math.random()*PI*2,r=9+Math.random()*18;k.home=[Math.cos(a)*r*1.4,Math.sin(a)*r*.8,(Math.random()-.5)*14]}
-  const q=camera.quaternion;return C.clone().addScaledVector(new V(1,0,0).applyQuaternion(q),k.home[0]).addScaledVector(new V(0,1,0).applyQuaternion(q),k.home[1]).addScaledVector(new V(0,0,-1).applyQuaternion(q),k.home[2])},
+ homeT(k){const A=this.AS,C=A&&A.p?A.p:this.center(),q=camera.quaternion;
+  /* いまいる場所から、少しずつ まん中へ（1秒に0.6ずつ） */if(!k.home){const o=k.g.position.clone().sub(C),x=o.dot(new V(1,0,0).applyQuaternion(q)),y=o.dot(new V(0,1,0).applyQuaternion(q)),L=Math.hypot(x,y)||1;k.hd=[x/L,y/L];k.hl=L;k.hm=8+Math.random()*16;k.home=[x,y,(Math.random()-.5)*14]}
+  if(k.hl>k.hm){k.hl=Math.max(k.hm,k.hl-dt0*.8);k.home[0]=k.hd[0]*k.hl;k.home[1]=k.hd[1]*k.hl}return C.clone().addScaledVector(new V(1,0,0).applyQuaternion(q),k.home[0]).addScaledVector(new V(0,1,0).applyQuaternion(q),k.home[1]).addScaledVector(new V(0,0,-1).applyQuaternion(q),k.home[2])},
  drift(k,pos,acc,mx){const d=this.homeT(k).sub(pos),L=d.length();if(L>3)k.v.addScaledVector(d,acc*dt0/L);const sp=k.v.length();if(sp>mx)k.v.multiplyScalar(mx/sp)},
  floatB(k,sp,g,dt){dt0=dt;const b=k.bh||'paddle',R=sp.rotation;const wrap=()=>{R.z=((R.z+PI)%(PI*2)+PI*2)%(PI*2)-PI};k.bt=(k.bt||0)+dt;const q=camera.quaternion,ri=new V(1,0,0).applyQuaternion(q),uv=new V(0,1,0).applyQuaternion(q),fv=new V(0,0,-1).applyQuaternion(q);
   if(b==='pair'||b==='nuzzle'){const c=k.pr;if(!c||c.br||!k.pa||k.pa.st!=='float'){if(c)c.br=1;k.bh=b==='nuzzle'?'spin':'paddle';k.pr=null;return this.floatB(k,sp,g,dt)}
-   if(c.lead==null||c.lead===k){c.lead=k;c.t+=dt;const d=this.homeT(k).sub(c.p),L=d.length();if(L>3)c.p.addScaledVector(d,Math.min(L,3.6)*dt/L)}
+   if(c.lead==null||c.lead===k){c.lead=k;c.t+=dt;const d=this.homeT(k).sub(c.p),L=d.length();if(L>3)c.p.addScaledVector(d,Math.min(L,1.3)*dt/L)}
    k.v.set(0,0,0);
    if(b==='pair'){/* 2匹で くるくる じゃれあい */c.a+=(c.lead===k?dt*c.w:0);const a=c.a+k.po,r=2.2+Math.sin(k.ph*1.3)*.5;g.position.copy(c.p).addScaledVector(ri,Math.cos(a)*r).addScaledVector(uv,Math.sin(a*2)*.7).addScaledVector(fv,Math.sin(a)*r*.5);
     sp.scale.x=Math.abs(sp.scale.x)*(Math.cos(a)<0?-1:1);const P=DEF.pounce(((k.bt*.75+(k.po?.55:0))%1.4)/1.3);k.def=P;sp.position.y=(P.y||0)*.9;R.z=Math.sin(k.ph*2.2+k.po)*.22;k.fs=7.5;
@@ -2768,12 +2769,12 @@ Object.assign(CAT,{
     if(close<=1.2&&!k.kiss){k.kiss=1;if(k.po)this.heart(c.p.clone().addScaledVector(uv,2),false,2);this.kmeow(k,'にゃ〜ん',1,.6)}
     if(c.t>8.5){c.br=1;k.v.addScaledVector(ri,side*2.2);k.rk=side*1.6}}
    return}
-  sp.position.y=Math.sin(k.ph*.8)*.5;k.def={br:.015*Math.sin(k.ph*1.9)};k.v.multiplyScalar(1-dt*.35);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*1.2));
+  sp.position.y=Math.sin(k.ph*.8)*.5;k.def={br:.015*Math.sin(k.ph*1.9)};k.v.multiplyScalar(1-dt*.35);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*.6));
   if(b==='follow'||b==='train'){/* 前の子を おいかける */const L0=k.ld;if(!L0||L0.st!=='float'||L0.gone){k.bh='paddle';k.ld=null}else{const lv=L0.v.clone(),beh=L0.g.position.clone().addScaledVector(lv.lengthSq()>.01?lv.normalize():ri,b==='train'?-3:-2.2),d=beh.sub(g.position),Ld=d.length();
     if(k.cool>0){k.cool-=dt;k.fs=2;k.v.multiplyScalar(1-dt*2)}else{k.v.lerp(d.multiplyScalar(b==='train'?1.4:2),Math.min(1,dt*2.2));k.fs=b==='train'?7:11;
      if(b==='follow'&&g.position.distanceTo(L0.g.position)<1.9){k.cool=1.4;L0.rk=(L0.rk||0)+2.4*(Math.random()<.5?1:-1);k.rk=-2;L0.v.addScaledVector(fv,.0).add(new V(0,1.5,0));this.kmeow(k,'つかまえた！',1.1,.6)}}
     R.z=Math.sin(k.ph*3)*.12+(k.rkz||0)}}
-  else{const lead=b==='lead';this.drift(k,g.position,lead?2.6:2,lead?6:4.6);
+  else{const lead=b==='lead';this.drift(k,g.position,lead?1.2:.9,lead?2.2:1.5);
    if(b==='spin'){R.z+=dt*k.sd*(.55+.25*Math.sin(k.ph*.3));k.fs=3.5}
    else if(b==='tumble'){/* 走ろうとして、くるん */const t=k.bt%5.2;if(t<2.3){k.fs=13;k.rv=(k.rv||0)+dt*1.9*k.sd;k.v.addScaledVector(ri,-dt*2.2*Math.sign(sp.scale.x||1));if(t<dt*1.5&&Math.random()<.5)this.kmeow(k,'にゃっ！？',1.1,.5)}else{k.fs=2.5;k.rv=(k.rv||0)*(1-Math.min(1,dt*1.6));k.def={sq:.05*Math.sin(t*3),br:.02}}R.z+=(k.rv||0)*dt}
    else if(b==='chase'){/* しっぽを追いかけて ぐるぐる */const t=k.bt%5;if(t<1.9){k.fs=10;R.z+=dt*k.sd*3.3}else{k.fs=3;R.z*=1-Math.min(1,dt*1.5)}}
