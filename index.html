@@ -2198,15 +2198,15 @@ const DEF={SX:6,SY:10,
  /* 宇宙でただよう：ゆっくり足で水をかくように */
  swim(o,t){const ph=o.ph||0;return{la:.05*Math.sin(t*2.6+ph),lb:.05*Math.sin(t*2.6+ph+PI),br:.02*Math.sin(t*1.9+ph),ht:.1*Math.sin(t*.6+ph)}}};
 /* ===== 歩く絵（ChatGPTで作った、真横に歩く8コマ） =====
-   子猫12匹・親猫6匹・ハナ。歩いた距離に合わせて1コマずつめくる（パラパラ漫画）。絵は左向き */
-const WALK={KITS:['mugi','komugi','gin','yoru','yuki','pon','kinako','mike','suzu','milk','cocoa','maru'],
+   子猫16匹・親猫6匹・ハナ。歩いた距離に合わせて1コマずつめくる（パラパラ漫画）。絵は左向き */
+const WALK={KITS:['mugi','komugi','gin','yoru','yuki','pon','kinako','mike','suzu','milk','cocoa','maru','ruru','sora','stella','aurora'],
  img(){if(!this.I){const L=s=>{const i=new Image();i.src=s;return i};this.I={kit:L('walk_kit.webp'),ad:L('walk_adult.webp')}}return this.I},
  ok(k){const i=this.img()[k];return i.complete&&i.naturalWidth>0},
  row(id){return this.KITS.indexOf(id)},
  /* 歩いた距離 dist、1周（8コマ）で進む距離 cyc */
  step(o,dist,cyc){o.wp=((o.wp||0)+dist/cyc)%1;return (o.wp*8)|0},
  /* 2D：足もとのまん中が原点。f=1 で右向き */
- draw(x,k,row,fr,h,f){const I=this.img()[k],nr=k==='kit'?12:7,cw=I.naturalWidth/8,ch=I.naturalHeight/nr,w=h*cw/ch;
+ draw(x,k,row,fr,h,f){const I=this.img()[k],nr=k==='kit'?16:7,cw=I.naturalWidth/8,ch=I.naturalHeight/nr,w=h*cw/ch;
   x.save();x.scale(-f,1);x.drawImage(I,fr*cw,row*ch,cw,ch,-w/2,-h,w,h);x.restore()}};
 
 /* ===== ロケットの中：船長ねこ「ハナ」と子猫たち =====
@@ -2694,7 +2694,7 @@ const NEKO={on:false,story:false,ph:'',t:0,
    this.IM={kit:k,mama:m,adult:a};this.MAT={kit:M(k),mama:M(m),adult:M(a)};const WI=WALK.img(),wm=im=>{const t=new THREE.Texture(im);const u=()=>{t.needsUpdate=true};im.complete&&im.naturalWidth?u():im.addEventListener('load',u);return new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide})};this.MAT.wkit=wm(WI.kit);this.MAT.wad=wm(WI.ad);this.mamaAR=m?(m.naturalWidth/4)/m.naturalHeight:.8})},
  uv(g,c,r,nc,nr){const uv=g.attributes.uv;for(let k=0;k<uv.count;k++){const x=k%2,y=k<2?1:0;uv.setXY(k,(c+x)/nc,1-(r+1-y)/nr)}uv.needsUpdate=true},
  mk(mat,c,r,nc,nr,h,ar=1){const g=DEF.geo(0);DEF.cell(g,c,r,nc,nr);const m=new THREE.Mesh(g,mat);m.rotation.order='YXZ';m.scale.set(h*ar,h,1);m.userData={h,ar,nc,nr};m.renderOrder=3;return m},
- kitSpr(id){const i=CAT.idx(id),m=this.mk(this.MAT.kit,i%4,(i/4)|0,4,4,1.25);m.userData.sit=[this.MAT.kit,i%4,(i/4)|0,4,4,1.25,1];if(WALK.row(id)>=0)m.userData.wk=[this.MAT.wkit,WALK.row(id),12,1.12,1.25,1.0];return m},
+ kitSpr(id){const i=CAT.idx(id),m=this.mk(this.MAT.kit,i%4,(i/4)|0,4,4,1.25);m.userData.sit=[this.MAT.kit,i%4,(i/4)|0,4,4,1.25,1];if(WALK.row(id)>=0)m.userData.wk=[this.MAT.wkit,WALK.row(id),16,1.12,1.25,1.0];return m},
  adultSpr(i){const m=this.mk(this.MAT.adult,i%3,(i/3)|0,3,2,2.1);m.userData.sit=[this.MAT.adult,i%3,(i/3)|0,3,2,2.1,1];m.userData.wk=[this.MAT.wad,i,7,1.95,1.2,1.9];return m},
  mamaSpr(){const own=OWN.img();if(own){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');OWN.draw(x,{x:128,y:252,st:'sit',ph:0,f:1},1.75);const t=new THREE.CanvasTexture(c);const m=this.mk(new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide}),0,0,1,1,2.4);m.userData.own=1;return m}
   const m=this.mk(this.MAT.mama,0,0,4,1,2.3,this.mamaAR);m.userData.sit=[this.MAT.mama,0,0,4,1,2.3,this.mamaAR];m.userData.wk=[this.MAT.wad,6,7,2.15,1.2,2.1];return m},
