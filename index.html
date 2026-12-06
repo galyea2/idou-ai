@@ -2196,7 +2196,7 @@ const DEF={SX:6,SY:10,
   if(u<.74){const k=(u-.42)/.32,e=Math.sin(k*PI);return{sq:-.14*e+.13*(1-k)*(1-k),lean:.16*e,ht:.05,y:e,la:.06*e,lb:-.06*e}}
   if(u<.9){const k=(u-.74)/.16;return{sq:.09*Math.sin(k*PI),lean:.03*(1-k),y:0}}return{y:0}},
  /* 宇宙でただよう：ゆっくり足で水をかくように */
- swim(o,t){const ph=o.ph||0;return{la:.05*Math.sin(t*2.6+ph),lb:.05*Math.sin(t*2.6+ph+PI),br:.02*Math.sin(t*1.9+ph),ht:.1*Math.sin(t*.6+ph)}}};
+ swim(o,t){const ph=o.ph||0;return{la:.012*Math.sin(t*2.6+ph),lb:.012*Math.sin(t*2.6+ph+PI),br:.02*Math.sin(t*1.9+ph),ht:.1*Math.sin(t*.6+ph)}}};
 
 /* ===== ロケットの中：船長ねこ「ハナ」と子猫たち =====
    なかよしになった子猫は、ロケットの先から中へ入る。画面のすみの窓で、中の様子が見える。
@@ -2204,7 +2204,7 @@ const DEF={SX:6,SY:10,
    絵：ChatGPTで生成（部屋・ハナ・くつろぐ子猫） */
 const CABIN={W:640,H:360,kits:[],t:0,big:false,
  MAMA:['おかえり、よく来たね','まずはミルクをどうぞ','ちゃんと毛づくろいしようね','ほら、窓から地球が見えるよ','ケンカしないで、なかよくね','みんな、いい子ね','そろそろお昼寝の時間よ'],
- img(){if(this.I)return this.I;const L=s=>{const i=new Image();i.src=s;return i};return this.I={bg:L('kit_cabin.webp'),mama:L('kit_mama.webp'),kit:L('kit_relax.webp')}},
+ img(){if(this.I)return this.I;const L=s=>{const i=new Image();i.src=s;return i};return this.I={bg:L('kit_cabin.webp'),mama:L('kit_mama.webp'),kit:L('kit_relax.webp'),mw:L(MOBILE?'kit_mama_walk_s.webp':'kit_mama_walk.webp')}},
  ui(){if($('#catCabin'))return;const d=document.createElement('div');d.id='catCabin';d.hidden=true;d.innerHTML='<canvas width="640" height="360"></canvas><p><b>ロケットの中</b><span id="cabN"></span><button type="button" id="cabOwn">🏠 うちの猫</button><i>タップで大きく</i></p>';document.body.appendChild(d);
   d.querySelector('#cabOwn').onclick=e=>{e.stopPropagation();OWN.open()};
   this.cv=d.querySelector('canvas');this.cx=this.cv.getContext('2d');d.onclick=e=>this.tap(e);this.img()},
@@ -2278,8 +2278,9 @@ const CABIN={W:640,H:360,kits:[],t:0,big:false,
   if(k.st==='petted'){const top=k.y-sz/s;x.font=`${20*s}px sans-serif`;for(let j=0;j<3;j++){const a=((k.ph*.9+j/3)%1);x.fillStyle=`rgba(255,96,145,${.95-a*.7})`;x.fillText('♥',(k.x-20+j*14)*s,(top+2-a*40)*s)}
    x.font=`900 ${14*s}px "Zen Maru Gothic",sans-serif`;x.lineWidth=4*s;x.strokeStyle='rgba(60,30,40,.75)';x.lineJoin='round';const gx=(k.x+sz/s*.3)*s,gy=(top+16+Math.sin(k.ph*9)*2)*s;x.strokeText('ゴロゴロ',gx,gy);x.fillStyle='#fff3c8';x.fillText('ゴロゴロ',gx,gy)}
   if(k.st==='play'&&k.tm>0){x.fillStyle='#e85a7a';x.beginPath();x.arc((k.x+k.f*26)*s,(k.y-6)*s,7*s,0,PI*2);x.fill()}},
- mam(x,M,s){if(OWN.draw(x,M,s))return;const I=this.img().mama;if(!I.complete||!I.naturalWidth)return;const pose={sit:0,walk:1,groom:2,sleep:3}[M.st],c=I.naturalWidth/4,h=I.naturalHeight,sz=150*s;const D=M.st==='walk'?M.def:M.st==='groom'?{ht:.1*Math.sin(M.ph*3),br:.02}:M.st==='sleep'?{br:.04*Math.sin(M.ph*1.1),sq:.04}:DEF.idle(M,this.t);
-  x.save();x.translate(M.x*s,M.y*s);x.scale(M.f,1);DEF.draw(x,I,pose*c,0,c,h,sz*c/h,sz,D,1);x.restore();
+ mam(x,M,s){if(OWN.draw(x,M,s))return;const I=this.img().mama;if(!I.complete||!I.naturalWidth)return;const pose={sit:0,walk:1,groom:2,sleep:3}[M.st],c=I.naturalWidth/4,h=I.naturalHeight,sz=150*s;const MW=this.img().mw;if(M.st==='walk'&&MW.complete&&MW.naturalWidth){const f=(((M.gp||0)/(PI*2)*16)|0)%16,cw=MW.naturalWidth/4,chh=MW.naturalHeight/4;x.save();x.translate(M.x*s,M.y*s);x.scale(M.f,1);DEF.draw(x,MW,(f%4)*cw,((f/4)|0)*chh,cw,chh,sz*cw/chh,sz,{br:.01},1);x.restore()}else{
+  const D=M.st==='walk'?M.def:M.st==='groom'?{ht:.1*Math.sin(M.ph*3),br:.02}:M.st==='sleep'?{br:.04*Math.sin(M.ph*1.1),sq:.04}:DEF.idle(M,this.t);
+  x.save();x.translate(M.x*s,M.y*s);x.scale(M.f,1);DEF.draw(x,I,pose*c,0,c,h,sz*c/h,sz,D,1);x.restore()}
   if(M.st==='sleep'){x.fillStyle='rgba(200,220,255,.9)';x.font=`900 ${16*s}px sans-serif`;x.fillText('z'.repeat(1+((M.ph*1.2)|0)%3),(M.x+30)*s,(M.y-110)*s)}},
  /* 記念写真：ハナのまわりにみんな集合 */
  photo(){const W=960,H=540,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),s=W/this.W;
@@ -2390,9 +2391,9 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  ph(id){const i=this.idx(id);return `<span class="kph" style="background-position:${(i%4)*100/3}% ${((i/4)|0)*100/3}%"></span>`},
  toyOK(t){return Object.keys(this.book()).length>=t.need},
  /* ---- 絵 ---- */
- tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('kit_teaser.webp')}return this.TX},
- sprite(i){const g=DEF.geo(.5);DEF.cell(g,i%4,(i/4)|0,4,4);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.tex(),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=4;return m},
+ tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TS=tx(MOBILE?'kit_swim_s.webp':'kit_swim.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('kit_teaser.webp')}return this.TX},
+ sprite(i){const g=DEF.geo(.5);DEF.cell(g,0,i,16,16);g.userData.ki=i;
+  this.tex();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TS,transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=4;return m},
  toyMesh(i){this.tex();const g=new THREE.PlaneGeometry(1,1),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,(i+uv.getX(k))/3,uv.getY(k));
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TT,transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=5;return m},
  /* ---- 画面の部品 ---- */
@@ -2494,6 +2495,8 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  chime(n){[1318.5,1568,2093,2637].slice(0,Math.min(4,n+1)).forEach((f,i)=>tone(f,.25,'sine',.045,i*.07))},
  heart(p,gold,n=6){if(!this.HT){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,4,14,20,10);x.bezierCurveTo(28,8,32,14,32,20);x.bezierCurveTo(32,14,36,8,44,10);x.bezierCurveTo(60,14,58,36,32,54);x.fill();return new THREE.CanvasTexture(c)};this.HT=[mk('#ff7aa2'),mk('#ffd36e')]}
   for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:this.HT[gold?1:0],transparent:true,depthWrite:false}));s.position.copy(p);s.scale.setScalar(2.2+Math.random()*1.6);s.userData={v:new V((Math.random()-.5)*14,7+Math.random()*9,(Math.random()-.5)*14),life:1};this.sc().add(s);this.fx.push(s)}},
+  /* ---- パラパラ漫画：足で泳ぐ16コマ（状態で速さが変わる） ---- */
+ flip(k,dt){const g=k.sp.geometry,rate=k.st==='play'?1.7:k.st==='curious'?1.1:k.st==='sleep'?.12:k.st==='friend'?2:k.shoot?1.6:.55;k.fr=(k.fr==null?Math.random()*16:k.fr)+dt*rate*16;const f=(k.fr|0)%16;if(g.userData.f!==f){g.userData.f=f;DEF.cell(g,f,g.userData.ki,16,16)}},
  /* ---- 好きなふり方か（0〜1.8） ---- */
  likes(k){const p=this.PER[k.kd.per][1];if(k.kd.toy&&this.toy!==k.kd.toy)return 0;
   if(p==='any')return 1.2;if(p==='fast')return this.fast?1.7:.35;if(p==='slow')return !this.fast?1.5:.3;if(p==='still')return this.still>.6?1.8:(this.fast?0:.25);if(p==='bell')return this.toy==='suzu'?1.5:.3;return 1},
@@ -2514,7 +2517,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   this.t-=dt;const tip=this.stepRod(dt),P=fs.p;CATX.pre(dt,tip);
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
-  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
+  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);this.flip(k,dt);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
    if(k.pet>0&&k.st!=='friend'){k.pet-=dt;const e=Math.max(0,k.pet)/.9;k.petDef={ht:.24*Math.sin((1-e)*PI*2)*e,sq:.07*Math.sin((1-e)*PI)*e,br:.03}}
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
    if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*6*sc,6*sc,1);sp.rotation.z+=dt*1.6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
@@ -2678,11 +2681,20 @@ const NEKO={on:false,story:false,ph:'',t:0,
  /* ---- 絵（スプライト） ---- */
  /* 3枚の絵（子猫・ハナ・親猫）を1枚ずつ共有して、UVで切り出す。立ち絵は、いつもカメラのほうを向く板 */
  load(){if(this.LD)return this.LD;const L=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
-  return this.LD=Promise.all([L('kit_relax.webp'),L('kit_mama.webp'),L('kit_adult.webp')]).then(([k,m,a])=>{const M=im=>{const t=new THREE.Texture(im);t.needsUpdate=true;return new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide})};
-   this.IM={kit:k,mama:m,adult:a};this.MAT={kit:M(k),mama:M(m),adult:M(a)};this.mamaAR=m?(m.naturalWidth/4)/m.naturalHeight:.8})},
+  return this.LD=Promise.all([L('kit_relax.webp'),L('kit_mama.webp'),L('kit_adult.webp'),L(MOBILE?'kit_swim_s.webp':'kit_swim.webp'),L(MOBILE?'kit_mama_walk_s.webp':'kit_mama_walk.webp')]).then(([k,m,a,sw,mw])=>{const M=im=>{const t=new THREE.Texture(im);t.needsUpdate=true;return new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide})};
+   this.IM={kit:k,mama:m,adult:a};this.MAT={kit:M(k),mama:M(m),adult:M(a),swim:sw&&M(sw),mwalk:mw&&M(mw)};this.mwAR=mw?(mw.naturalWidth/4)/(mw.naturalHeight/4):.88;this.mamaAR=m?(m.naturalWidth/4)/m.naturalHeight:.8})},
  uv(g,c,r,nc,nr){const uv=g.attributes.uv;for(let k=0;k<uv.count;k++){const x=k%2,y=k<2?1:0;uv.setXY(k,(c+x)/nc,1-(r+1-y)/nr)}uv.needsUpdate=true},
  mk(mat,c,r,nc,nr,h,ar=1){const g=DEF.geo(0);DEF.cell(g,c,r,nc,nr);const m=new THREE.Mesh(g,mat);m.rotation.order='YXZ';m.scale.set(h*ar,h,1);m.userData={h,ar,nc,nr};m.renderOrder=3;return m},
  kitSpr(id){const i=CAT.idx(id);return this.mk(this.MAT.kit,i%4,(i/4)|0,4,4,1.25)},
+ /* 宇宙から帰ってきた子猫：ヘルメットのまま、足を動かして歩く（16コマ） */
+ kitSwim(id){const i=CAT.idx(id);if(!this.MAT.swim)return this.kitSpr(id);const m=this.mk(this.MAT.swim,0,i,16,16,1.6);m.userData.sw=i;return m},
+ flipSwim(a,dt,moving){const g=a.s.geometry;a.fr=(a.fr||0)+(moving?dt*16*1.4:dt*16*.35);const f=(a.fr|0)%16;if(g.userData.f!==f){g.userData.f=f;DEF.cell(g,f,a.s.userData.sw,16,16)}},
+ /* ヘルメットをはずして、すわった姿に */
+ unhelm(a){const s=a.s,i=CAT.idx(a.id);s.material=this.MAT.kit;s.userData.sw=null;s.userData.h=1.25;s.userData.ar=1;DEF.cell(s.geometry,i%4,(i/4)|0,4,4);for(let k=0;k<10;k++)this.dust(s.position.clone().add(new V(0,1.2,0)),new V((Math.random()-.5)*3,1.5+Math.random()*2,(Math.random()-.5)*3),k%2?'#c8f0ff':'#ffffff',.5+Math.random()*.4,1);try{tone(1568,.18,'sine',.04)}catch(e){}},
+ /* ハナの歩き：16コマの歩く絵に切りかえ */
+ hanaWalk(a,moving){const s=a.s;if(s.userData.own||!this.MAT.mwalk)return this.pose(s,moving?1:0);
+  if(moving){if(s.material!==this.MAT.mwalk){s.material=this.MAT.mwalk;s.userData.ar=this.mwAR;s.userData.pose=-1}const f=(((a.gp||0)/(PI*2)*16)|0)%16;if(s.userData.wf!==f){s.userData.wf=f;DEF.cell(s.geometry,f%4,(f/4)|0,4,4)}}
+  else if(s.material!==this.MAT.mama){s.material=this.MAT.mama;s.userData.ar=this.mamaAR||.8;s.userData.wf=-1;s.userData.pose=-1;this.pose(s,0)}},
  adultSpr(i){return this.mk(this.MAT.adult,i%3,(i/3)|0,3,2,2.1)},
  mamaSpr(){const own=OWN.img();if(own){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');OWN.draw(x,{x:128,y:252,st:'sit',ph:0,f:1},1.75);const t=new THREE.CanvasTexture(c);const m=this.mk(new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide}),0,0,1,1,2.4);m.userData.own=1;return m}
   return this.mk(this.MAT.mama,0,0,4,1,2.3,this.mamaAR)},
@@ -2820,16 +2832,16 @@ const NEKO={on:false,story:false,ph:'',t:0,
     if(a.pou!=null){a.pou+=dt;const u=a.pou/1.3,P=DEF.pounce(Math.min(1,u));a.def=P;a.y=(P.y||0)*.32;if(u>.42&&u<.74){a.x+=a.pdx*dt*1.6;a.z+=a.pdz*dt*1.6}if(u>=1.15){a.pou=null;a.y=0;a.tx=a.x;a.tz=a.z}}
     else{const d=this.walk(a,dt,.75);if(d<=.05&&Math.random()<dt*.07){const[x,z]=this.atS(4.6+(Math.random()-.5)*4,(Math.random()-.5)*6);a.tx=x;a.tz=z}
      else if(d<=.05&&Math.random()<dt*.05){const o=this.kits[(Math.random()*this.kits.length)|0];const dx=o.x-a.x,dz=o.z-a.z,L=Math.hypot(dx,dz)||1;if(L<2.6&&o!==a){a.pou=0;a.pdx=dx/L;a.pdz=dz/L;const cv=new V(dx,0,dz).applyQuaternion(camera.quaternion.clone().invert());a.face=cv.x>0?1:-1}}}}
-   else if(a.kind==='kit'&&this.ph==='end'){if(a.fly){a.fly.t+=dt;const u=Math.min(1,a.fly.t/1.1);a.x=a.fly.x0+(a.fly.x1-a.fly.x0)*u;a.z=a.fly.z0+(a.fly.z1-a.fly.z0)*u;a.y=a.fly.y0*(1-u)+Math.sin(u*PI)*4;a.spin=0;a.def={sq:-.12*Math.sin(u*PI),lean:.12*Math.sin(u*PI),la:.07*Math.sin(u*PI),lb:-.07*Math.sin(u*PI)};if(u>=1){a.fly=null;a.land=.35;a.tx=a.x;a.tz=a.z;this.heart(s.position)}}else{this.walk(a,dt,1.1);if(a.land>0){a.land-=dt;a.def.sq=(a.def.sq||0)+.12*Math.sin(Math.max(0,a.land)/.35*PI)}}}
+   else if(a.kind==='kit'&&this.ph==='end'){if(a.fly){a.fly.t+=dt;const u=Math.min(1,a.fly.t/1.1);a.x=a.fly.x0+(a.fly.x1-a.fly.x0)*u;a.z=a.fly.z0+(a.fly.z1-a.fly.z0)*u;a.y=a.fly.y0*(1-u)+Math.sin(u*PI)*4;a.spin=0;a.def={sq:-.12*Math.sin(u*PI),lean:.12*Math.sin(u*PI),la:.07*Math.sin(u*PI),lb:-.07*Math.sin(u*PI)};if(u>=1){a.fly=null;a.land=.35;a.tx=a.gx;a.tz=a.gz;this.heart(s.position)}if(a.helm)this.flipSwim(a,dt,true)}else{const dd=this.walk(a,dt,1.1);if(a.helm){this.flipSwim(a,dt,dd>.05);if(dd<=.05&&!(a.land>0)){a.helm=0;this.unhelm(a)}}if(a.land>0){a.land-=dt;a.def.sq=(a.def.sq||0)+.12*Math.sin(Math.max(0,a.land)/.35*PI)}}}
    else if(a.kind==='ad'){this.walk(a,dt,a.spd,a.spd>4);if(a.ex)a.ex.visible=this.ph==='pro'&&t<27.5&&((a.ph*3)|0)%2===0}
-   else if(a.kind==='hana'){const d=this.walk(a,dt,a.spd);if(this.ph==='pro'){this.pose(s,d>.3?1:0);if(d<=.3&&t>35){a.inT=(a.inT||0)+dt;const k=Math.max(0,1-a.inT/.8);s.scale.set(s.userData.h*s.userData.ar*k*a.face,s.userData.h*k,1);a.y=(1-k)*3;if(k<=0)a.gone=1}}else this.pose(s,d>.3?1:0)}
+   else if(a.kind==='hana'){const d=this.walk(a,dt,a.spd);if(this.ph==='pro'){this.hanaWalk(a,d>.3);if(d<=.3&&t>35){a.inT=(a.inT||0)+dt;const k=Math.max(0,1-a.inT/.8);s.scale.set(s.userData.h*s.userData.ar*k*a.face,s.userData.h*k,1);a.y=(1-k)*3;if(k<=0)a.gone=1}}else this.hanaWalk(a,d>.3)}
    if(a.ex&&!a.ex.parent)this.g.add(a.ex);
    const gy=hAt(a.x,a.z);s.position.set(a.x,gy+a.y,a.z);if(a.def)DEF.apply(s.geometry,Object.assign({face:1},a.def));s.rotation.set(0,Math.atan2(camera.position.x-a.x,camera.position.z-a.z),a.spin||0);if(a.ex)a.ex.position.set(a.x,gy+a.y+2.7+Math.sin(a.ph*8)*.1,a.z)}
   /* ロケットが降りてくる */
   if(this.rk&&this.ph==='pro'){const R=this.rk;R.t+=dt;const u=Math.min(1,R.t/1.4);player.position.y=R.y0+40*(1-u)*(1-u);if(u>=1&&!R.puff){R.puff=1;for(let i=0;i<30;i++)this.dust(player.position.clone().add(new V(0,.5,0)),new V(Math.random()-.5,Math.random()*.3,Math.random()-.5).multiplyScalar(16),'#ffffff',2+Math.random()*2,1.2);try{tone(110,.4,'triangle',.08)}catch(e){}}}
   /* 帰ってきた：子猫がつぎつぎ飛びだす */
-  if(this.ph==='end'&&this.pop!=null&&this.kits.length<this.KITS.length){this.pop-=dt;if(this.pop<=0){this.pop=.42;const i=this.kits.length,id=this.KITS[i],A=this.ads[i%6],[x0,z0]=this.at(5,-4.5),ang=i*2.4,x1=A.x+Math.cos(ang)*1.4,z1=A.z+Math.sin(ang)*1.4;
-    const a=this.actor(this.kitSpr(id),x0,z0,{kind:'kit',id,i,y:3});a.fly={t:0,x0,z0,x1,z1,y0:3};this.kits.push(a);try{CAT.meow(1+Math.random()*.3)}catch(e){}}}
+  if(this.ph==='end'&&this.pop!=null&&this.kits.length<this.KITS.length){this.pop-=dt;if(this.pop<=0){this.pop=.42;const i=this.kits.length,id=this.KITS[i],A=this.ads[i%6],[x0,z0]=this.at(5,-4.5),ang=i*2.4,x2=A.x+Math.cos(ang)*1.4,z2=A.z+Math.sin(ang)*1.4,x1=x0+(x2-x0)*.45,z1=z0+(z2-z0)*.45;
+    const a=this.actor(this.kitSwim(id),x0,z0,{kind:'kit',id,i,y:3,helm:1,gx:x2,gz:z2});a.fly={t:0,x0,z0,x1,z1,y0:3};this.kits.push(a);try{CAT.meow(1+Math.random()*.3)}catch(e){}}}
   this.fx(dt);this.cam(dt);
   if(!FAR&&typeof streamTiles==='function'&&((t*2)|0)!==this.lastS){this.lastS=(t*2)|0}
   renderer.render(scene,camera);return true},
@@ -2837,7 +2849,7 @@ const NEKO={on:false,story:false,ph:'',t:0,
  walk(a,dt,spd,run){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);a.vs=a.vs||0;
   if(d>.05){a.vs=Math.min(spd,a.vs+spd*dt*2.2,Math.sqrt(d*spd*2.5)+.15);const k=Math.min(d,a.vs*dt);a.x+=dx/d*k;a.z+=dz/d*k;a.def=DEF.walk(a,k,dt,run);
    const cv=new V(dx,0,dz).applyQuaternion(camera.quaternion.clone().invert());if(Math.abs(cv.x)>.02)a.face=cv.x>0?1:-1}else{a.vs=0;a.def=DEF.idle(a,this.t)}
-  const s=a.s;if(!a.inT)s.scale.set(Math.abs(s.userData.h*s.userData.ar)*a.face,s.userData.h,1);return d},
+  const s=a.s;if(!a.inT)s.scale.set(Math.abs(s.userData.h*s.userData.ar)*a.face*(s.userData.sw!=null?-1:1),s.userData.h,1);return d},
  cam(dt){const P=this.P,t=this.t,O=P.O,f=P.f,sd=P.s;let pos,look;
   if(this.ph==='pro'){const S=P.S,g=P.g,gs=P.gs,K=S.clone().addScaledVector(g,4.6);
    if(t<3.4){const u=t/3.4,e=u*u*(3-2*u);pos=K.clone().addScaledVector(g,8+(1-e)*70).addScaledVector(gs,2.5+(1-e)*30).add(new V(0,1.9+(1-e)*45,0));look=K.clone().addScaledVector(g,-1.5).add(new V(0,1.6,0))}
