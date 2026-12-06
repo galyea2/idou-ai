@@ -2558,10 +2558,10 @@ const CAT={on:false,list:[],T:1e9,N:28,fx:[],
   const spawn=(kd,p)=>{const g=new THREE.Group(),sp=this.sprite(this.idx(kd.id));sp.scale.setScalar(kd.r===3?4.8:4.2);g.add(sp);
    if(kd.per==='nebosuke'){const z=this.label('💤',1.8);z.position.set(2,2.6,0);g.add(z);g.userData.z=z}
    const ex=this.label('！',2.2,'#ffd36e');ex.position.set(0,4.8,0);ex.visible=false;g.add(ex);
-   if(kd.r>1){const gl=glowS(kd.r===3?'rgba(255,220,120,1)':'rgba(170,220,255,1)',8);gl.material.opacity=.6;g.add(gl);g.userData.gl=gl}
+   if(kd.r>1){const gl=glowS(kd.r===3?'rgba(255,214,110,1)':'rgba(160,215,255,1)',kd.r===3?11:9);gl.material.opacity=.7;g.add(gl);g.userData.gl=gl;const g2=glowS('rgba(255,255,255,1)',3.2);g2.material.opacity=.5;g.add(g2);g.userData.g2=g2}
    g.position.copy(p);sc.add(g);this.list.push({g,sp,ex,kd,v:new V(),st:kd.per==='nebosuke'?'sleep':'float',joy:0,ph:Math.random()*9})};
-  this.spawnK=spawn;this.et=3;picks.forEach((kd,i)=>{/* 画面のまわり四方八方から（はじめから画面に何匹か） */const p=this.edgeP(i%2===0,i/picks.length,true);this.pushOut(p,20);spawn(kd,p)});
-  if(!this.story)for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const dir=new V(Math.random()-.5,(Math.random()-.5)*.3,Math.random()-.5).normalize();if(dir.dot(fw)>.3)dir.addScaledVector(fw,-1).normalize();spawn(kd,fs.p.clone().addScaledVector(dir,150+Math.random()*80))}
+  this.spawnK=spawn;this.et=3;picks.forEach((kd,i)=>{/* 画面のまわり四方八方から（はじめから画面に何匹か） */const p=this.edgeP(false,i/picks.length);this.pushOut(p,20);spawn(kd,p)});
+  /* レアな子猫も、画面のまわりから（光っていて見つけやすい） */this.KINDS.filter(k=>k.r>1).forEach((kd,i,a)=>{const p=this.edgeP(false,(i+.5)/a.length);this.pushOut(p,20);spawn(kd,p)});
   try{this.bhAssign()}catch(e){console.error(e)}
   this.help();try{CATX.onStart()}catch(e){console.error(e)}try{this.meow(1)}catch(e){}},
  help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、ロケットの中へ</p><p class="sm">時間制限なし。のんびり遊んでね</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
@@ -2592,7 +2592,7 @@ const CAT={on:false,list:[],T:1e9,N:28,fx:[],
  likes(k){const p=this.PER[k.kd.per][1];if(k.kd.toy&&this.toy!==k.kd.toy)return 0;
   if(p==='any')return 1.2;if(p==='fast')return this.fast?1.7:.35;if(p==='slow')return !this.fast?1.5:.3;if(p==='still')return this.still>.6?1.8:(this.fast?0:.25);if(p==='bell')return this.toy==='suzu'?1.5:.3;return 1},
  /* ---- なかよし ---- */
- befriend(k){k.st='friend';k.ex.visible=false;if(k.bar){k.g.remove(k.bar);k.bar=null}this.n++;if(!this.story)$('#catN').textContent=this.n;const kd=k.kd,B=this.book(),isNew=!B[kd.id];B[kd.id]=Math.min(9,(B[kd.id]||0)+1);this.save();this.updN();this.friends.push(k);CATX.ev('n');CATX.ev('per:'+kd.per);if(this.story&&!k.shoot){this.sn++;NEKO.rescued(this.sn)}
+ befriend(k){k.st='friend';k.ex.visible=false;if(k.bar){k.g.remove(k.bar);k.bar=null}this.n++;if(!this.story)$('#catN').textContent=this.n;const kd=k.kd,B=this.book(),isNew=!B[kd.id];B[kd.id]=Math.min(9,(B[kd.id]||0)+1);this.save();this.updN();this.friends.push(k);CATX.ev('n');CATX.ev('per:'+kd.per);if(this.story&&!k.shoot&&k.kd.r===1){this.sn++;NEKO.rescued(this.sn)}
   this.got.push({id:kd.id,isNew});this.heart(k.g.position,kd.r===3,kd.r===3?14:9);try{this.meow(.9+Math.random()*.3);this.chime(this.fest?3:1)}catch(e){}
   if(isNew&&this.TOYS.some(t=>t.need===Object.keys(B).length))setTimeout(()=>{toast('🎁 新しいおもちゃが使えるようになった！');this.toyUI()},900);
   this.card(kd,isNew,B[kd.id])},
@@ -2783,7 +2783,7 @@ Object.assign(CAT,{
    g.gain.setValueAtTime(0,C.currentTime);g.gain.linearRampToValueAtTime(.2,C.currentTime+4);s.connect(g).connect(AU.master);s.start(0,s.loopStart);this.BG={s,g}};
   if(this.BGB)go(this.BGB);else if(!this.bgL){this.bgL=1;fetch('bgm_space.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>C.decodeAudioData(b,ok,ng))).then(buf=>{this.BGB=buf;go(buf)}).catch(()=>{this.bgL=0})}},
  bgmOff(){const B=this.BG;if(!B)return;this.BG=null;try{const C=AU.ctx;B.g.gain.cancelScheduledValues(C.currentTime);B.g.gain.setValueAtTime(B.g.gain.value,C.currentTime);B.g.gain.linearRampToValueAtTime(0,C.currentTime+1.5);B.s.stop(C.currentTime+1.6)}catch(e){}},
- kmeow(k,t,hi=1,vol=1){const now=performance.now();if(now-(this.mcd||0)<420){k.mt=.4;return}this.mcd=now;this.mew(k.g.position,t||undefined);
+ kmeow(k,t,hi=1,vol=1){const now=performance.now();if(now-(this.mcd||0)<420){k.mt=.4;return}this.mcd=now;
   const d=k.g.position.distanceTo(camera.position),at=Math.min(1,70/Math.max(1,d));try{this.kmew((k.vp||(k.vp=1.04+Math.random()*.18))*hi,.12*vol*at)}catch(e){}},
  /* ---- つかまった子猫：命づなの上を歩いて ロケットへ ---- */
  WHEAD:{"mugi": [-0.3, -0.103, 0.172], "komugi": [-0.304, -0.108, 0.173], "gin": [-0.299, -0.107, 0.171], "yoru": [-0.298, -0.097, 0.17], "yuki": [-0.285, -0.082, 0.16], "pon": [-0.301, -0.099, 0.17], "kinako": [-0.295, -0.083, 0.164], "mike": [-0.301, -0.093, 0.168], "suzu": [-0.295, -0.095, 0.164], "milk": [-0.298, -0.087, 0.165], "cocoa": [-0.296, -0.092, 0.169], "maru": [-0.304, -0.093, 0.167], "ruru": [-0.3, -0.055, 0.147], "sora": [-0.298, -0.077, 0.151], "stella": [-0.31, -0.07, 0.154], "aurora": [-0.308, -0.058, 0.144]},
@@ -2820,11 +2820,11 @@ Object.assign(CAT,{
  frame(){const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),sd=new V().crossVectors(fw,YV).normalize(),up=new V().crossVectors(sd,fw).normalize();return{fw,sd,up}},
  center(){if(this.AS&&this.AS.p&&this.AS.out>.9)return this.AS.p.clone();const{fw,sd,up}=this.frame(),so=Math.min(16,8.5*camera.aspect);return fs.p.clone().addScaledVector(fw,39).addScaledVector(up,-6.6).addScaledVector(sd,so)},
  edgeP(inside,u,rim){const{fw,sd,up}=this.frame(),C=this.center(),hh=Math.tan(26*PI/180)*62,hw=hh*camera.aspect,a=(u!=null?u*PI*2:Math.random()*PI*2)+Math.random()*.5;let x,y;
-  if(inside){const f=rim?.8+Math.random()*.15:.5+Math.random()*.38;x=Math.cos(a)*hw*f;y=Math.sin(a)*hh*f}else{const t=Math.max(Math.abs(Math.cos(a))/hw,Math.abs(Math.sin(a))/hh),m=1.02+Math.random()*.25;x=Math.cos(a)/t*m;y=Math.sin(a)/t*m}
+  if(inside){const f=rim?.8+Math.random()*.15:.5+Math.random()*.38;x=Math.cos(a)*hw*f;y=Math.sin(a)*hh*f}else{const t=Math.max(Math.abs(Math.cos(a))/hw,Math.abs(Math.sin(a))/hh),m=1.03+Math.random()*.12;x=Math.cos(a)/t*m;y=Math.sin(a)/t*m}
   const z=(Math.random()-.5)*30,k=(62+z)/62;return C.addScaledVector(sd,x*k).addScaledVector(up,y*k).addScaledVector(fw,z)},
  /* ときどき 新しい子猫が画面のすみから やってくる */
- edgeTick(dt){if(!this.BG&&AU.on&&AU.ctx&&this.AS)this.bgmOn();if(this.story)return;this.et=(this.et||3)-dt;if(this.et>0)return;this.et=1.2+Math.random()*1.4;const act=this.list.filter(k=>!k.gone&&k.st!=='friend').length;if(act>=30||!this.spawnK)return;
-  const c=this.KINDS.filter(k=>k.r===1),kd=c[(Math.random()*c.length)|0];this.spawnK(kd,this.edgeP(false));const k=this.list[this.list.length-1];k.bh=['spin','tumble','paddle','chase','somer','roam','roam'][(Math.random()*7)|0];k.sd=Math.random()<.5?1:-1},
+ edgeTick(dt){this.gt=(this.gt||0)+dt;for(const k of this.list){const u=k.g.userData;if(!u.gl||k.gone)continue;const r3=k.kd.r===3,b=.5+.5*Math.sin(this.gt*(r3?2.2:1.7)+k.ph);u.gl.material.opacity=(.45+.4*b)*(k.st==='friend'?.6:1);u.gl.scale.setScalar((r3?11:9)*(.85+.25*b));if(u.g2){u.g2.material.opacity=.3+.4*b;u.g2.material.rotation=this.gt*.6}}if(!this.BG&&AU.on&&AU.ctx&&this.AS)this.bgmOn();if(this.story)return;this.et=(this.et||3)-dt;if(this.et>0)return;this.et=1.2+Math.random()*1.4;const act=this.list.filter(k=>!k.gone&&k.st!=='friend').length;if(act>=30||!this.spawnK)return;
+  const rare=Math.random()<.12,c=this.KINDS.filter(k=>rare?k.r>1:k.r===1),kd=c[(Math.random()*c.length)|0];this.spawnK(kd,this.edgeP(false));const k=this.list[this.list.length-1];k.bh=['spin','tumble','paddle','chase','somer','roam','roam'][(Math.random()*7)|0];k.sd=Math.random()<.5?1:-1},
  /* ---- 子猫それぞれの動きと、猫どうしの かけあい ---- */
  bhAssign(){const fl=this.list.filter(k=>k.st==='float'&&k.kd.r===1).sort(()=>Math.random()-.5);const take=n=>fl.length>=n?fl.splice(0,n):null;
   const pair=(a,b,kind)=>{const c={p:a.g.position.clone().lerp(b.g.position,.5),a:Math.random()*PI*2,w:.7+Math.random()*.3,t:0};a.bh=b.bh=kind;a.pr=b.pr=c;a.pa=b;b.pa=a;a.po=0;b.po=PI};
@@ -2836,7 +2836,7 @@ Object.assign(CAT,{
  /* 宇宙飛行士のまわりの「おうち」へ、ゆっくりよってくる */
  homeT(k){const A=this.AS,C=A&&A.p?A.p:this.center(),q=camera.quaternion;
   /* いまいる場所から、少しずつ まん中へ（1秒に0.6ずつ） */if(!k.home){const o=k.g.position.clone().sub(C),x=o.dot(new V(1,0,0).applyQuaternion(q)),y=o.dot(new V(0,1,0).applyQuaternion(q)),L=Math.hypot(x,y)||1;k.hd=[x/L,y/L];k.hl=L;k.hm=8+Math.random()*16;k.home=[x,y,(Math.random()-.5)*14]}
-  if(k.hl>k.hm){k.hl=Math.max(k.hm,k.hl-dt0*.8);k.home[0]=k.hd[0]*k.hl;k.home[1]=k.hd[1]*k.hl}return C.clone().addScaledVector(new V(1,0,0).applyQuaternion(q),k.home[0]).addScaledVector(new V(0,1,0).applyQuaternion(q),k.home[1]).addScaledVector(new V(0,0,-1).applyQuaternion(q),k.home[2])},
+  if(k.hl>k.hm){k.hl=Math.max(k.hm,k.hl-dt0*1.5);k.home[0]=k.hd[0]*k.hl;k.home[1]=k.hd[1]*k.hl}return C.clone().addScaledVector(new V(1,0,0).applyQuaternion(q),k.home[0]).addScaledVector(new V(0,1,0).applyQuaternion(q),k.home[1]).addScaledVector(new V(0,0,-1).applyQuaternion(q),k.home[2])},
  roamPt(k,C,ri,uv){return C.clone().addScaledVector(ri,k.rt[0]).addScaledVector(uv,k.rt[1]).addScaledVector(new V(0,0,-1).applyQuaternion(camera.quaternion),k.rt[2])},
  drift(k,pos,acc,mx){const d=this.homeT(k).sub(pos),L=d.length();if(L>3)k.v.addScaledVector(d,acc*dt0/L);const sp=k.v.length();if(sp>mx)k.v.multiplyScalar(mx/sp)},
  floatB(k,sp,g,dt){dt0=dt;const b=k.bh||'paddle',R=sp.rotation;const wrap=()=>{R.z=((R.z+PI)%(PI*2)+PI*2)%(PI*2)-PI};k.bt=(k.bt||0)+dt;const q=camera.quaternion,ri=new V(1,0,0).applyQuaternion(q),uv=new V(0,1,0).applyQuaternion(q),fv=new V(0,0,-1).applyQuaternion(q);
@@ -2860,7 +2860,7 @@ Object.assign(CAT,{
    if(!k.rt||k.rtT<=0||this.roamPt(k,C,ri,uv).distanceTo(g.position)<3){k.rt=[(Math.random()*2-1)*hw*.88,(Math.random()*2-1)*hh*.82,(Math.random()-.5)*16];k.rtT=6+Math.random()*5;if(Math.random()<.12){k.dash=1.6;this.kmeow(k,['みゃ','るる…'][(Math.random()*2)|0],1.05,.35)}}
    const d=this.roamPt(k,C,ri,uv).sub(g.position),L=d.length()||1;k.dash=(k.dash||0)-dt;const mx=k.dash>0?3.6:1.9;k.v.addScaledVector(d,dt*(k.dash>0?2.6:1.2)/L);const sv=k.v.length();if(sv>mx)k.v.multiplyScalar(mx/sv);
    k.fs=k.dash>0?7:4.5;const vy=k.v.dot(uv),vx=k.v.dot(ri);R.z+=(Math.max(-.5,Math.min(.5,vy*.09*(vx>0?-1:1)))-R.z)*Math.min(1,dt*3)}
-  else{const lead=b==='lead';this.drift(k,g.position,lead?1.2:.9,lead?2.2:1.5);
+  else{const lead=b==='lead';this.drift(k,g.position,lead?1.5:1.2,lead?2.8:2.2);
    if(b==='spin'){R.z+=dt*k.sd*(.22+.1*Math.sin(k.ph*.3));k.fs=2.6;k.def={br:.012*Math.sin(k.ph*1.6),ht:.06*Math.sin(k.ph*.5)}}
    else if(b==='tumble'){/* 走ろうとして、くるん */const t=k.bt%5.2;if(t<2.3){k.fs=7;k.rv=Math.min(.9,Math.abs((k.rv||0)+dt*.6*k.sd))*k.sd;k.v.addScaledVector(ri,-dt*2.2*Math.sign(sp.scale.x||1));if(t<dt*1.5&&Math.random()<.5)this.kmeow(k,'にゃ？',1.05,.35)}else{k.fs=2;k.rv=(k.rv||0)*(1-Math.min(1,dt*1.6));k.def={sq:.05*Math.sin(t*3),br:.02}}R.z+=(k.rv||0)*dt}
    else if(b==='chase'){/* しっぽを追いかけて ぐるぐる */const t=k.bt%5;if(t<2.4){k.fs=5;R.z+=dt*k.sd*1.3}else{k.fs=2.2;R.z*=1-Math.min(1,dt*1.5)}}
