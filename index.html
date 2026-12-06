@@ -2208,6 +2208,22 @@ const WALK={KITS:['mugi','komugi','gin','yoru','yuki','pon','kinako','mike','suz
  /* 2D：足もとのまん中が原点。f=1 で右向き */
  draw(x,k,row,fr,h,f){const I=this.img()[k],nr=k==='kit'?16:7,cw=I.naturalWidth/8,ch=I.naturalHeight/nr,w=h*cw/ch;
   x.save();x.scale(-f,1);x.drawImage(I,fr*cw,row*ch,cw,ch,-w/2,-h,w,h);x.restore()}};
+/* ===== 宇宙で泳ぐ絵（ChatGPTで作った8コマ、左向き）＋ガラスのヘルメット ===== */
+const SWIM={HEAD:{"mugi": [-0.261, -0.161, 0.175], "komugi": [-0.259, -0.155, 0.172], "gin": [-0.256, -0.15, 0.166], "yoru": [-0.249, -0.149, 0.165], "yuki": [-0.227, -0.141, 0.148], "pon": [-0.258, -0.149, 0.167], "kinako": [-0.241, -0.138, 0.154], "mike": [-0.232, -0.13, 0.146], "suzu": [-0.232, -0.135, 0.148], "milk": [-0.235, -0.135, 0.15], "cocoa": [-0.232, -0.13, 0.145], "maru": [-0.229, -0.126, 0.142], "ruru": [-0.224, -0.128, 0.142], "sora": [-0.228, -0.136, 0.148], "stella": [-0.232, -0.126, 0.144], "aurora": [-0.237, -0.129, 0.146]},W:1.05,H:.7,
+ hel(){if(this.HT)return this.HT;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),R=96,cx=128,cy=148;
+  /* ガラス */let g=x.createRadialGradient(cx-30,cy-34,8,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,.34)');g.addColorStop(.55,'rgba(200,230,255,.08)');g.addColorStop(.86,'rgba(170,215,255,.16)');g.addColorStop(1,'rgba(235,248,255,.62)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.75)';x.stroke();
+  /* 光の反射 */x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(cx-40,cy-46,22,10,-.75,0,Math.PI*2);x.fill();x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.ellipse(cx+50,cy+38,9,4,-.75,0,Math.PI*2);x.fill();
+  /* 首のリング */x.lineWidth=9;x.strokeStyle='rgba(225,232,245,.95)';x.beginPath();x.arc(cx,cy,R-2,Math.PI*.3,Math.PI*.7);x.stroke();
+  /* アンテナ */x.lineWidth=4;x.strokeStyle='rgba(230,235,245,.95)';x.beginPath();x.moveTo(cx+4,cy-R);x.lineTo(cx+10,cy-R-28);x.stroke();x.fillStyle='#ff8fc4';x.beginPath();x.arc(cx+10,cy-R-30,10,0,Math.PI*2);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(cx+7,cy-R-33,3.5,0,Math.PI*2);x.fill();
+  const t=new THREE.CanvasTexture(c);this.HT=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false});return this.HT},
+ /* 子猫 id の泳ぐ板（中心が原点）。子に ヘルメット */
+ mesh(id,mat){const row=WALK.row(id),hd=this.HEAD[id];if(row<0||!hd)return null;const g=DEF.geo(.5),p=g.attributes.position.array,b=g.userData.base;
+  for(let i=0;i<p.length;i+=3){p[i]*=this.W;p[i+1]*=this.H;b[i]*=this.W;b[i+1]*=this.H}g.userData.off=.5;DEF.cell(g,0,row,8,16);
+  const m=new THREE.Mesh(g,mat);m.renderOrder=4;const R=hd[2]*this.H*1.42,h=new THREE.Mesh(new THREE.PlaneGeometry(R*2*256/192,R*2*256/192),this.hel());
+  h.position.set(hd[0]*this.W,-hd[1]*this.H+R*256/192*(148-128)/128,.01);h.renderOrder=5;m.add(h);m.userData.swim=row;m.userData.helm=h;return m},
+ /* コマをすすめる */
+ step(k,sp,dt,spd){const r=sp.userData.swim;if(r==null)return;k.sf=((k.sf||Math.random()*8)+dt*spd)%8;const f=k.sf|0;if(f!==k.sfi){k.sfi=f;DEF.cell(sp.geometry,f,r,8,16)}}};
 
 /* ===== ロケットの中：船長ねこ「ハナ」と子猫たち =====
    なかよしになった子猫は、ロケットの先から中へ入る。画面のすみの窓で、中の様子が見える。
@@ -2403,7 +2419,8 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  toyOK(t){return Object.keys(this.book()).length>=t.need},
  /* ---- 絵 ---- */
  tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('kit_teaser.webp')}return this.TX},
- sprite(i){const g=DEF.geo(.5);DEF.cell(g,i%4,(i/4)|0,4,4);
+ swimMat(){if(!this.SM)this.SM=new THREE.MeshBasicMaterial({map:tx('swim_kit.webp'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false});return this.SM},
+ sprite(i){const kd=this.KINDS[i],sw=kd&&SWIM.mesh(kd.id,this.swimMat());if(sw)return sw;const g=DEF.geo(.5);DEF.cell(g,i%4,(i/4)|0,4,4);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.tex(),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=4;return m},
  toyMesh(i){this.tex();const g=new THREE.PlaneGeometry(1,1),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,(i+uv.getX(k))/3,uv.getY(k));
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TT,transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=5;return m},
@@ -2526,7 +2543,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   this.t-=dt;const tip=this.stepRod(dt),P=fs.p;CATX.pre(dt,tip);
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
-  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;sp.quaternion.copy(cq);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
+  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;SWIM.step(k,sp,dt,k.st==='sleep'?0:k.st==='play'?9:k.st==='curious'?8:5.5);sp.quaternion.copy(cq);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
    if(k.pet>0&&k.st!=='friend'){k.pet-=dt;const e=Math.max(0,k.pet)/.9;k.petDef={ht:.24*Math.sin((1-e)*PI*2)*e,sq:.07*Math.sin((1-e)*PI)*e,br:.03}}
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
    if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*6*sc,6*sc,1);sp.rotation.z+=dt*1.6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
@@ -2539,7 +2556,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
     k.st=d<9?'play':'curious';
     if(k.st==='play'){playing++;k.joy+=dt*.15*lk*(this.fest?2:1);k.pu=(k.pu||0)+dt*(.8+lk*.25);const Pu=DEF.pounce(Math.min(1,(k.pu%1.55)/1.3));k.def=Pu;sp.position.y=sp.position.y+((Pu.y||0)*1.4-sp.position.y)*Math.min(1,dt*12);sp.rotation.z*=1-Math.min(1,dt*4);if(Math.random()<dt*2.4*lk)this.heart(g.position.clone().add(new V(0,2,0)),false,1);
      if(k.joy>=1){this.befriend(k);continue}}else{const I=DEF.idle(k,k.ph);I.lean=.04;I.ht=(I.ht||0)+.08;k.def=I;sp.rotation.z+=(Math.sin(k.ph*.7)*.05-sp.rotation.z)*Math.min(1,dt*3);sp.position.y*=1-Math.min(1,dt*4)}}
-   else{k.v.multiplyScalar(1-dt*.5);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*2.2));k.roll=(k.roll||0)>0?k.roll-dt:(Math.random()<dt*.05?2.6:0);const rl=k.roll>0?DEF.ease(1-k.roll/2.6)*PI*2:0;sp.rotation.z=Math.sin(k.ph*.45)*.2+rl*(k.ph%2>1?1:-1);sp.position.y=Math.sin(k.ph*.8)*.5;k.def=DEF.swim(k,k.ph);if(Math.random()<dt*.07)this.mew(g.position)}
+   else{k.v.multiplyScalar(1-dt*.5);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*2.2));k.roll=(k.roll||0)>0?k.roll-dt:(Math.random()<dt*.05?2.6:0);const rl=k.roll>0?DEF.ease(1-k.roll/2.6)*PI*2:0;sp.rotation.z=Math.sin(k.ph*.45)*.2+rl*(k.ph%2>1?1:-1);sp.position.y=Math.sin(k.ph*.8)*.5;k.def=sp.userData.swim!=null?{br:.015*Math.sin(k.ph*1.9)}:DEF.swim(k,k.ph);if(Math.random()<dt*.07)this.mew(g.position)}
    g.position.addScaledVector(k.v,dt);this.pushOut(g.position,14);
    const sv=k.v.clone().applyQuaternion(iq);if(Math.abs(sv.x)>2)sp.scale.x=Math.abs(sp.scale.x)*(sv.x>0?-1:1);
    if(k.joy>0){const n=Math.min(3,Math.floor(k.joy*3+.0001));if(k.barN!==n||!k.bar){k.barN=n;if(k.bar)g.remove(k.bar);k.bar=this.label('♥'.repeat(n)+'♡'.repeat(3-n),1.7,'#ff8fb0');k.bar.position.set(0,-4.2,0);g.add(k.bar)}}
@@ -2676,7 +2693,7 @@ const CATX={
   toast('🌠 流れ星ねこ！ ねこじゃらしでタッチして');try{[1568,2093,2637,3136].forEach((f,i)=>tone(f,.4,'sine',.035,i*.09))}catch(e){}},
  shootStep(k,dt){const S=k.shoot,g=k.g;if(k.st==='friend'){k.halo.visible=false;S.gl.visible=false;return false}
   if(S.follow&&this.tip)S.b.copy(this.tip);S.t+=dt;const u=S.t/S.T;if(u>=1){g.parent&&g.parent.remove(g);k.gone=1;k.st='friend';k.ent=9;return true}
-  g.position.copy(S.a).lerp(S.b,u).add(new V(0,Math.sin(u*PI)*8,0));k.sp.quaternion.copy(camera.quaternion);k.sp.rotation.z=Math.sin(S.t*1.6)*.12;k.def=DEF.swim(k,S.t);k.sp.scale.x=-Math.abs(k.sp.scale.x)*Math.sign(S.b.clone().sub(S.a).applyQuaternion(camera.quaternion.clone().invert()).x||1);
+  g.position.copy(S.a).lerp(S.b,u).add(new V(0,Math.sin(u*PI)*8,0));k.sp.quaternion.copy(camera.quaternion);k.sp.rotation.z=Math.sin(S.t*1.6)*.12;k.def=k.sp.userData.swim!=null?{}:DEF.swim(k,S.t);k.sp.scale.x=-Math.abs(k.sp.scale.x)*Math.sign(S.b.clone().sub(S.a).applyQuaternion(camera.quaternion.clone().invert()).x||1);
   S.gl.material.opacity=.55+.25*Math.sin(S.t*9);k.halo.material.opacity=.4;
   if(Math.random()<dt*30)this.spark(g.position.clone().add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2)),S.a.clone().sub(S.b).setLength(4+Math.random()*4),Math.random()<.4?'#fff':'#ffd36e',1+Math.random()*1.2,1.2);
   if(this.tip&&g.position.distanceTo(this.tip)<8.5){k.joy=1;CAT.heart(g.position,true,16);CAT.befriend(k);this.ev('shoot');try{[2093,2637,3136,4186].forEach((f,i)=>tone(f,.3,'sine',.04,i*.06))}catch(e){}}
