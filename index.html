@@ -2418,7 +2418,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  ph(id){const i=this.idx(id);return `<span class="kph" style="background-position:${(i%4)*100/3}% ${((i/4)|0)*100/3}%"></span>`},
  toyOK(t){return Object.keys(this.book()).length>=t.need},
  /* ---- 絵 ---- */
- tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('kit_teaser.webp')}return this.TX},
+ tex(){if(!this.TX){this.TX=tx('kit_sheet.webp');this.TT=tx('kit_toys.webp');this.TJ=tx('foxtail.webp')}return this.TX},
  swimMat(){if(!this.SM)this.SM=new THREE.MeshBasicMaterial({map:tx('swim_kit.webp'),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false});return this.SM},
  sprite(i){const kd=this.KINDS[i],sw=kd&&SWIM.mesh(kd.id,this.swimMat());if(sw)return sw;const g=DEF.geo(.5);DEF.cell(g,i%4,(i/4)|0,4,4);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.tex(),transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=4;return m},
@@ -2466,13 +2466,13 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   N.plane.setFromNormalAndCoplanarPoint(up.clone().negate(),base);return base},
  /* ---- ねこじゃらし（しなる棒） ---- */
  rod(){const sc=this.sc(),N=14;this.R={N,p:[],o:[],seg:3.2,t:0,ext:0};for(let i=0;i<N;i++){this.R.p.push(fs.p.clone());this.R.o.push(fs.p.clone())}
-  this.R.mat=new THREE.MeshPhongMaterial({color:'#cfae78',shininess:30,emissive:new THREE.Color('#3a2a14')});this.R.mesh=null;
+  this.R.mat=new THREE.MeshPhongMaterial({color:'#8fb556',shininess:24,specular:new THREE.Color('#3a4a20'),emissive:new THREE.Color('#1c2a0c')});this.R.mesh=null;
   const tip=new THREE.Group();this.R.tip=tip;sc.add(tip);
   const gl=glowS('rgba(255,236,190,1)',14);gl.material.opacity=.35;tip.add(gl);this.R.gl=gl;this.setTip();this.noseSet(true)},
  setTip(){const R=this.R;if(!R)return;if(R.tm)R.tip.remove(R.tm);let m;
-  if(this.toy==='jarashi'){const g=new THREE.PlaneGeometry(.4,1);m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TJ,transparent:true,alphaTest:.04,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.scale.setScalar(16);m.position.set(.22*.4*16,8,0)}
+  if(this.toy==='jarashi'){/* エノコログサの穂（写真）。茎の根もとが原点 */const g=new THREE.PlaneGeometry(.7175,1);g.translate((.5-.163)*.7175,.5,0);m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:this.TJ,transparent:true,alphaTest:.02,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.scale.setScalar(15)}
   else{m=this.toyMesh(this.toy==='suzu'?1:2);m.scale.setScalar(9);m.position.set(0,4.2,0)}
-  m.renderOrder=5;const w=new THREE.Group();w.add(m);R.tip.add(w);R.tm=w;R.gl.position.set(0,this.toy==='jarashi'?9:4,0)},
+  m.renderOrder=5;const w=new THREE.Group();w.add(m);R.tip.add(w);R.tm=w;R.gl.position.set(0,this.toy==='jarashi'?10:4,0)},
  bell(){try{[2093,2637,3136].forEach((f,i)=>tone(f,.5,'sine',.04,i*.05))}catch(e){}},
  stepRod(dt){const R=this.R;R.t+=dt;const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),up=new V(0,1,0),sd=new V().crossVectors(fw,up).normalize();
   const w=this.fast?7.5:2.2;this.wv=(this.wv||2.2)+(w-(this.wv||2.2))*Math.min(1,dt*3);R.ph=(R.ph||0)+dt*this.wv;
@@ -2482,10 +2482,11 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   const goal=base.clone().addScaledVector(fw,L*.82).addScaledVector(sd,Math.sin(R.ph)*A).addScaledVector(up,(Math.cos(R.ph*.73)*A*.55+5)*ex);
   for(let i=1;i<R.N;i++){const p=R.p[i],o=R.o[i],v=p.clone().sub(o).multiplyScalar(.86);o.copy(p);p.add(v);const k=i/(R.N-1);p.lerp(base.clone().lerp(goal,k),Math.min(1,dt*(2+k*k*10)))}
   R.p[0].copy(base);for(let it=0;it<3;it++)for(let i=1;i<R.N;i++){const a=R.p[i-1],b=R.p[i],d=b.clone().sub(a),l=d.length();if(l>0)b.copy(a).addScaledVector(d,seg/l)}
-  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}R.mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(R.p),40,.28,6),R.mat);this.sc().add(R.mesh);
+  if(R.mesh){R.mesh.parent.remove(R.mesh);R.mesh.geometry.dispose()}{const cv=new THREE.CatmullRomCurve3(R.p),NS=40,NR=6,tg=new THREE.TubeGeometry(cv,NS,1,NR),pa=tg.attributes.position.array;for(let i=0;i<=NS;i++){const c=cv.getPointAt(i/NS),r=this.toy==='jarashi'?.4-.24*(i/NS):.3;for(let j=0;j<=NR;j++){const q=(i*(NR+1)+j)*3;pa[q]=c.x+(pa[q]-c.x)*r;pa[q+1]=c.y+(pa[q+1]-c.y)*r;pa[q+2]=c.z+(pa[q+2]-c.z)*r}}tg.computeVertexNormals();R.mesh=new THREE.Mesh(tg,R.mat)}this.sc().add(R.mesh);
   /* 先っぽは棒の向きに合わせて、画面のほうを向ける */
   const tp=R.p[R.N-1],tg=tp.clone().sub(R.p[R.N-3]).applyQuaternion(camera.quaternion.clone().invert());const ang=Math.atan2(tg.y,tg.x)-PI/2;
-  R.tip.position.copy(tp);R.tip.quaternion.copy(camera.quaternion);R.tm.rotation.z=ang;R.tm.scale.setScalar(Math.max(.05,ex));R.gl.material.opacity=(.25+.15*Math.sin(R.t*5))*ex;
+  /* 穂は重さでおくれてゆれる */const ri=new V(1,0,0).applyQuaternion(camera.quaternion);if(R.lt&&dt>0){const vx=tp.clone().sub(R.lt).dot(ri)/dt;R.swv=(R.swv||0)+((Math.max(-.9,Math.min(.9,vx*.022))-(R.sw||0))*26-(R.swv||0)*5.5)*dt;R.sw=(R.sw||0)+R.swv*dt}R.lt=tp.clone();
+  R.tip.position.copy(tp);R.tip.quaternion.copy(camera.quaternion);R.tm.rotation.z=ang+(this.toy==='jarashi'?(R.sw||0)+Math.sin(R.t*1.7)*.04:0);R.tm.scale.setScalar(Math.max(.05,ex));R.gl.material.opacity=(.25+.15*Math.sin(R.t*5))*ex;
   if(Math.abs(fs.v)<4&&!this.fast)this.still=(this.still||0)+dt;else this.still=0;
   const tw=tp.clone().sub(R.p[R.N-3]).normalize();return ex>.6?tp.clone().addScaledVector(tw,this.toy==='jarashi'?8:4):tp.clone().addScaledVector(fw,1e4)},
  /* ---- はじめる ---- */
@@ -2509,7 +2510,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  label(t,s,col='#fff'){const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.font='900 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(t,96,52);x.fillText(t,96,52);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(s*2,s,1);sp.renderOrder=6;return sp},
  pushOut(p,m){for(const pl of FARS.rocket.planets){const d=p.distanceTo(pl.pos);if(d<pl.r+m)p.add(p.clone().sub(pl.pos).setLength(pl.r+m-d))}},
- mew(p){const t=['にゃ','みゃ〜','にゃん','ふにゃ'][(Math.random()*4)|0];const s=this.label(t,1.6,'#ffc2d4');s.position.copy(p).add(new V(1.5,3,0));s.userData={v:new V(0,2.2,0),life:1.6};this.sc().add(s);this.fx.push(s)},
+ mew(p,tt){const t=tt||['にゃ','みゃ〜','にゃん','ふにゃ'][(Math.random()*4)|0];const s=this.label(t,1.6,'#ffc2d4');s.position.copy(p).add(new V(1.5,3,0));s.userData={v:new V(0,2.2,0),life:1.6};this.sc().add(s);this.fx.push(s)},
  purr(){for(let i=0;i<9;i++)tone(70+Math.random()*14,.08,'triangle',.07,i*.085)},
  /* ---- なでる：浮かんでいる子猫をタップ ---- */
  tap(x,y){if(!this.on)return false;const v=new V(),fh=innerHeight/2/Math.tan(camera.fov*PI/360);let best=null,bd=1e9;
@@ -2519,7 +2520,13 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  pet(k){const g=k.g;k.pet=.9;k.pc=(k.pc||0)+1;if(k.st==='sleep'||k.st==='float'){k.st='curious';k.ex.visible=false}
   k.joy+=.28*(this.fest?2:1);this.heart(g.position.clone().add(new V(0,1.5,0)),false,4);const l=this.label(k.pc>2?'ゴロゴロ♪':'ゴロゴロ',1.7,'#ffe9b8');l.position.copy(g.position).add(new V(0,3.4,0));l.userData={v:new V(0,1.6,0),life:1.4};this.sc().add(l);this.fx.push(l);
   try{this.purr()}catch(e){}CATX.ev('pet');if(k.joy>=1)this.befriend(k)},
- meow(k=1){tone(720*k,.16,'triangle',.06,0,1150*k);tone(1150*k,.22,'triangle',.05,.15,620*k)},
+ /* 子猫の鳴き声（みゃう：音の高さと口の形がかわる）＋ 吹き出し */
+ kmeow(k,t,hi=1){const now=performance.now();if(now-(this.mcd||0)<380){k.mt=.4;return}this.mcd=now;this.mew(k.g.position,t);try{this.kmew((k.vp||1.2)*hi,.12,.38+Math.random()*.22)}catch(e){}},
+ kmew(p=1,v=.12,d=.5){if(!AU.ctx||!AU.on)return;const C=AU.ctx,t=C.currentTime,o=C.createOscillator(),vib=C.createOscillator(),vg=C.createGain(),f1=C.createBiquadFilter(),f2=C.createBiquadFilter(),m2=C.createGain(),g=C.createGain(),f0=560*p;
+  o.type='sawtooth';o.frequency.setValueAtTime(f0*.8,t);o.frequency.linearRampToValueAtTime(f0*1.25,t+d*.3);o.frequency.linearRampToValueAtTime(f0*1.05,t+d*.65);o.frequency.exponentialRampToValueAtTime(f0*.7,t+d);vib.frequency.value=7;vg.gain.value=f0*.02;vib.connect(vg).connect(o.frequency);
+  f1.type='bandpass';f1.Q.value=6;f1.frequency.setValueAtTime(900,t);f1.frequency.linearRampToValueAtTime(1400,t+d*.35);f1.frequency.linearRampToValueAtTime(800,t+d);f2.type='bandpass';f2.Q.value=8;f2.frequency.setValueAtTime(2600,t);f2.frequency.linearRampToValueAtTime(1900,t+d*.4);f2.frequency.linearRampToValueAtTime(1100,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v*.9,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);m2.gain.value=.6;o.connect(f1).connect(g);o.connect(f2).connect(m2).connect(g);g.connect(AU.master);o.start(t);vib.start(t);o.stop(t+d+.05);vib.stop(t+d+.05)},
+ meow(k=1){this.kmew(1.1*k,.12,.45)},
  chime(n){[1318.5,1568,2093,2637].slice(0,Math.min(4,n+1)).forEach((f,i)=>tone(f,.25,'sine',.045,i*.07))},
  heart(p,gold,n=6){if(!this.HT){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,4,14,20,10);x.bezierCurveTo(28,8,32,14,32,20);x.bezierCurveTo(32,14,36,8,44,10);x.bezierCurveTo(60,14,58,36,32,54);x.fill();return new THREE.CanvasTexture(c)};this.HT=[mk('#ff7aa2'),mk('#ffd36e')]}
   for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:this.HT[gold?1:0],transparent:true,depthWrite:false}));s.position.copy(p);s.scale.setScalar(2.2+Math.random()*1.6);s.userData={v:new V((Math.random()-.5)*14,7+Math.random()*9,(Math.random()-.5)*14),life:1};this.sc().add(s);this.fx.push(s)}},
@@ -2543,17 +2550,18 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   this.t-=dt;const tip=this.stepRod(dt),P=fs.p;CATX.pre(dt,tip);
   const tl=this.trail;if(!tl.length||tl[0].distanceTo(P)>2.2){tl.unshift(P.clone());if(tl.length>400)tl.pop()}
   let near=null,nd=1e9,playing=0;const cq=camera.quaternion,iq=cq.clone().invert();
-  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;SWIM.step(k,sp,dt,k.st==='sleep'?0:k.st==='play'?9:k.st==='curious'?8:5.5);sp.quaternion.copy(cq);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
+  for(const k of this.list){const g=k.g,u=g.userData;k.ph+=dt;const sp=k.sp;SWIM.step(k,sp,dt,k.st==='sleep'?0:k.st==='play'?9:k.st==='curious'?6.5:5.5);sp.quaternion.copy(cq);{const D=k.pet>0&&k.petDef?k.petDef:k.def;if(D&&k.st!=='friend')DEF.apply(sp.geometry,Object.assign({face:-1},D))}if(CATX.kit(k,dt))continue;
    if(k.pet>0&&k.st!=='friend'){k.pet-=dt;const e=Math.max(0,k.pet)/.9;k.petDef={ht:.24*Math.sin((1-e)*PI*2)*e,sq:.07*Math.sin((1-e)*PI)*e,br:.03}}
    if(u.z)u.z.visible=k.st==='sleep';if(u.gl)u.gl.material.opacity=.45+.25*Math.sin(k.ph*3);
    if(k.st==='friend'){if(k.gone)continue;k.ent=(k.ent||0)+dt;const nb=this.noseB||P;g.position.lerp(nb,Math.min(1,dt*(3+k.ent*6)));const sc=Math.max(.05,1-k.ent*.9);sp.scale.set(Math.sign(sp.scale.x||1)*6*sc,6*sc,1);sp.rotation.z+=dt*1.6;if(k.ent>1.05||g.position.distanceTo(nb)<1){k.gone=1;g.parent&&g.parent.remove(g);CABIN.add(k.kd.id);try{tone(1046.5,.18,'sine',.05);tone(1568,.22,'sine',.04,.08)}catch(e){}}continue}
    const d=g.position.distanceTo(tip),dr=g.position.distanceTo(P),lk=this.likes(k);
    if(k.st==='sleep'){if(this.toy==='suzu'&&dr<180){k.st='float';this.heart(g.position,false,3);CATX.ev('wake')}else{sp.rotation.z=Math.sin(k.ph*.5)*.05;k.def={br:.035*Math.sin(k.ph*1.2),sq:.03};if(dr<nd){nd=dr;near=k}continue}}
-   if(k.st==='float'&&!this.noLure&&d<(this.toy==='suzu'?85:52)&&lk>.25){k.st='curious';k.ex.visible=true;k.exT=1.2;try{tone(1568,.12,'sine',.04)}catch(e){}}
+   if(k.st==='float'&&!this.noLure&&d<(this.toy==='suzu'?85:52)&&lk>.25){k.st='curious';k.ex.visible=true;k.exT=1.2;k.mt=.25+Math.random()*.5;k.vp=k.vp||(1.05+Math.random()*.35)}
    if(k.exT>0){k.exT-=dt;k.ex.position.y=7.6+Math.sin(k.ph*12)*.4;if(k.exT<=0)k.ex.visible=false}
    if(k.st==='curious'||k.st==='play'){const s0=k.kd.per==='hazukashi'?11:(k.kd.per==='itazura'?32:22);
-    if(lk>.25){const to=tip.clone().sub(g.position);const L=to.length();to.setLength(Math.min(L*2,s0*(.5+lk*.5)));k.v.lerp(to,Math.min(1,dt*2.5))}else{k.v.multiplyScalar(1-dt);if(dr>220)k.st='float'}
-    k.st=d<9?'play':'curious';
+    if(lk>.25){const to=tip.clone().sub(g.position);const L=to.length(),cur=k.st==='curious';/* 近づくときは ゆっくり、ふわふわ */to.setLength(Math.min(L*(cur?.9:2),s0*(.5+lk*.5)*(cur?.42:1)));k.v.lerp(to,Math.min(1,dt*(cur?1.1:2.5)));
+     if(cur){sp.position.y+=(Math.sin(k.ph*2.3)*.45-sp.position.y)*Math.min(1,dt*3);k.mt=(k.mt==null?1:k.mt)-dt;if(k.mt<=0){k.mt=1.6+Math.random()*1.8;this.kmeow(k,['にゃ？','みゃ〜','にゃーん','にゃっ','みゃう'][(Math.random()*5)|0])}}}else{k.v.multiplyScalar(1-dt);if(dr>220)k.st='float'}
+    {const was=k.st;k.st=d<9?'play':'curious';if(was==='curious'&&k.st==='play')this.kmeow(k,'にゃ♪',1.15)}
     if(k.st==='play'){playing++;k.joy+=dt*.15*lk*(this.fest?2:1);k.pu=(k.pu||0)+dt*(.8+lk*.25);const Pu=DEF.pounce(Math.min(1,(k.pu%1.55)/1.3));k.def=Pu;sp.position.y=sp.position.y+((Pu.y||0)*1.4-sp.position.y)*Math.min(1,dt*12);sp.rotation.z*=1-Math.min(1,dt*4);if(Math.random()<dt*2.4*lk)this.heart(g.position.clone().add(new V(0,2,0)),false,1);
      if(k.joy>=1){this.befriend(k);continue}}else{const I=DEF.idle(k,k.ph);I.lean=.04;I.ht=(I.ht||0)+.08;k.def=I;sp.rotation.z+=(Math.sin(k.ph*.7)*.05-sp.rotation.z)*Math.min(1,dt*3);sp.position.y*=1-Math.min(1,dt*4)}}
    else{k.v.multiplyScalar(1-dt*.5);k.v.add(new V(Math.sin(k.ph*.3),Math.cos(k.ph*.4)*.4,Math.cos(k.ph*.27)).multiplyScalar(dt*2.2));k.roll=(k.roll||0)>0?k.roll-dt:(Math.random()<dt*.05?2.6:0);const rl=k.roll>0?DEF.ease(1-k.roll/2.6)*PI*2:0;sp.rotation.z=Math.sin(k.ph*.45)*.2+rl*(k.ph%2>1?1:-1);sp.position.y=Math.sin(k.ph*.8)*.5;k.def=sp.userData.swim!=null?{br:.015*Math.sin(k.ph*1.9)}:DEF.swim(k,k.ph);if(Math.random()<dt*.07)this.mew(g.position)}
