@@ -846,6 +846,24 @@ body.catOn #chat{visibility:hidden}
 #ownCat .sm{margin:10px 0 0;font:700 11px/1.5 "Zen Kaku Gothic New";color:#9a8890;text-align:center}
 @media (max-width:600px){#cabOwn{font-size:9.5px;padding:2px 7px}#catCabin:not(.big) #cabOwn{display:none}#catCabin.big p i{display:none}#catCabin p{font-size:11px}}
 body.catOn #toast{top:calc(env(safe-area-inset-top) + 92px)!important;z-index:41}@media (max-width:600px){body.catOn #toast{top:calc(env(safe-area-inset-top) + 58px)!important;font-size:12px}}
+
+/* ストーリー「ワセネコ救出大作戦」 */
+#nkUi{position:fixed;inset:0;z-index:70;pointer-events:none;font-family:"Zen Maru Gothic",sans-serif}#nkUi[hidden]{display:none}
+#nkTtl{position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;transform:scale(.9);transition:all .9s cubic-bezier(.2,1,.3,1)}#nkTtl.on{opacity:1;transform:none}
+#nkTtl p{margin:0;font:800 14px/1 "Zen Maru Gothic";letter-spacing:.4em;color:#ffd36e;text-shadow:0 2px 10px rgba(0,0,0,.5)}#nkTtl h2{margin:10px 0 0;font:900 clamp(40px,8vw,86px)/1.1 "Zen Maru Gothic";color:#fff;text-shadow:0 4px 0 #c43a6e,0 10px 30px rgba(0,0,0,.45)}
+#nkBox{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translate(-50%,16px);width:min(760px,92vw);min-height:86px;padding:18px 24px 18px;border-radius:22px;background:rgba(255,250,243,.95);color:#3a2a30;box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 0 0 2px rgba(196,58,110,.25);opacity:0;transition:all .4s}
+#nkBox.on{opacity:1;transform:translate(-50%,0)}#nkWho{position:absolute;left:20px;top:-14px;padding:5px 14px;border-radius:999px;background:#c43a6e;color:#fff;font:900 13px/1 "Zen Maru Gothic"}#nkWho[hidden]{display:none}
+#nkTx{margin:0;font:800 clamp(16px,2.2vw,21px)/1.65 "Zen Maru Gothic";white-space:pre-wrap}
+#nkSkip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 14px);pointer-events:auto;padding:8px 14px;border:0;border-radius:999px;background:rgba(20,14,30,.55);color:#fff;font:800 12px "Zen Maru Gothic";cursor:pointer}
+#nkCnt{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 140px/1 "Zen Maru Gothic";color:#fff;text-shadow:0 6px 0 #c43a6e,0 14px 40px rgba(0,0,0,.4);opacity:0}#nkCnt.on{animation:nkC .85s ease-out}@keyframes nkC{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+#nkFade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s}
+body.nkOn #hud,body.nkOn #catCabin,body.nkOn #bubs{visibility:hidden!important}
+#nkEnd{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(14,10,24,.5);backdrop-filter:blur(4px)}#nkEnd[hidden]{display:none}
+#nkEnd .nk{width:min(560px,92vw);max-height:94vh;overflow:auto;padding:22px 22px 18px;border-radius:24px;background:#fffaf3;color:#3a2a30;text-align:center;font-family:"Zen Maru Gothic",sans-serif;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+#nkEnd .ey{margin:0;font:800 12px "Zen Maru Gothic";letter-spacing:.3em;color:#c43a6e}#nkEnd h2{margin:6px 0 12px;font:900 clamp(20px,4vw,28px)/1.3 "Zen Maru Gothic"}#nkEnd img{width:100%;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.2)}#nkEnd .nk>p{font:700 14px/1.7 "Zen Kaku Gothic New"}
+#nkEnd .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#nkEnd .bt button{padding:11px 16px;border:0;border-radius:12px;background:#c43a6e;color:#fff;font:900 14px "Zen Maru Gothic";cursor:pointer}#nkEnd .bt .sub{background:#efe5dc;color:#5a4850}
+#catEnd[hidden]{display:none}#catEnd.home{background:#ffd36e;color:#3a2a10;animation:cqD 1.4s infinite}
+@media (max-width:600px){#nkCnt{font-size:100px}#nkBox{padding:16px 16px}}
 </style>
 </head>
 <body>
@@ -895,7 +913,7 @@ body.catOn #toast{top:calc(env(safe-area-inset-top) + 92px)!important;z-index:41
  <div class="xhC"><h1 class="xhLogo"><img src="logo.png" alt="アイディア散歩ゲーム「移動はAI」"></h1>
  <p class="xhLead">本物の早稲田のまちを散歩すると、考えがふきだしになって浮かんでくる。<br><b>移動が変わると、考えが変わる。</b>歩く、走る、自転車、車、そして宇宙へ。</p>
  <div class="xhRow"><figure class="xMov" id="xMov"><video id="xMovV" autoplay muted loop playsinline poster="film.jpg" src="film_prev.mp4"></video><figcaption><span class="xMovT"><b>MOVIE</b>2分17秒</span><button class="xMovB" id="xMovB" type="button"><i>▶</i>音ありで見る</button></figcaption></figure>
- <div class="xhGo"><button class="walkBtn" type="button" id="tIdea"><svg class="walkBtn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="3.5" r="2"/><path d="m7 21 4-7"/><path d="m16 21-3-6-3-3 2-5"/><path d="m6 12 3-4 3-1 3 4 4 1"/></svg><span>アイディア散歩をはじめる</span><svg class="walkBtn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="m14 6 6 6-6 6"/></svg></button><button class="catGo" type="button" id="tCat"><i class="cgI"></i><span><b>うちゅうねこじゃらし</b><small>すぐ遊べるミニゲーム。ロケットから子猫とあそぶ</small><em id="tCatN" hidden></em></span><i class="cgA">→</i></button><button class="xGhost" id="tResume" hidden>⛪ 教会から再開</button><p class="xhNote">ブラウザだけで遊べます。スマホでも、PCでも。</p></div></div>
+ <div class="xhGo"><button class="walkBtn" type="button" id="tIdea"><svg class="walkBtn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="3.5" r="2"/><path d="m7 21 4-7"/><path d="m16 21-3-6-3-3 2-5"/><path d="m6 12 3-4 3-1 3 4 4 1"/></svg><span>アイディア散歩をはじめる</span><svg class="walkBtn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="m14 6 6 6-6 6"/></svg></button><button class="catGo" type="button" id="tCat"><i class="cgI"></i><span><b>うちゅうねこじゃらし</b><small>ストーリー「ワセネコ救出大作戦」。宇宙へ飛ばされた子猫たちを助けよう</small><em id="tCatN" hidden></em></span><i class="cgA">→</i></button><button class="xGhost" id="tResume" hidden>⛪ 教会から再開</button><p class="xhNote">ブラウザだけで遊べます。スマホでも、PCでも。</p></div></div>
  <div class="xBn"><button class="xBnC teal" data-pg="pgOpen"><img src="bn_open.jpg" alt=""><span><small>RECRUIT</small>バーチャル早稲田を活用してくれる人、募集中<i>→</i></span></button><button class="xBnC gold" data-pg="pgChurch"><img src="bn_church.jpg" alt=""><span><small>COLUMN</small>AI時代に教会最強説<i>→</i></span></button></div></div></section>
 <section class="xStory" id="s-story"><div class="xw"><div class="xsGrid"><div class="xsTx"><p class="xEy">STORY</p><h2 class="xH2">考えがまとまらない日は、<br><em>外へ出よう。</em></h2><p class="xsP">早稲田大学2年、春日湊。頭がいっぱいの日は、まちを歩く。<b>移動が変わると、考えが変わる。</b></p></div>
  <figure class="xsV"><video autoplay muted loop playsinline poster="story.jpg" src="story.mp4"></video><span class="xRec"><i></i>GAMEPLAY</span></figure></div></div>
@@ -2066,13 +2084,15 @@ const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
  ui(on){let o=$('#ascUi');if(!o){o=document.createElement('div');o.id='ascUi';o.innerHTML='<div id="ascCap"><b id="ascName"></b><span id="ascAlt"></span></div><button type="button" id="ascSkip">スキップ ▶</button><div id="ascHaze"></div><div id="ascFade"></div>';document.body.appendChild(o);$('#ascSkip').onclick=()=>this.end()}
   o.hidden=!on;document.body.classList.toggle('ascOn',on)},
  ok(){return typeof ROAD!=='undefined'&&ROAD&&CG&&CG.P&&CG.P.length},
- play(done){this.done=done;this.cam={fov:camera.fov,near:camera.near,far:camera.far,up:camera.up.clone()};this.on=true;this.t=0;this.fromCity=!FAR;try{this.build()}catch(e){console.error(e);this.on=false;done();return}
+ play(done,rev){this.rev=!!rev;this.done=done;this.cam={fov:camera.fov,near:camera.near,far:camera.far,up:camera.up.clone()};this.on=true;this.t=0;this.fromCity=!FAR;try{this.build()}catch(e){console.error(e);this.on=false;done();return}
   this.ui(true);$('#ascName').textContent='早稲田';$('#ascAlt').textContent='';
   if(this.fromCity){this.y0=player.position.y;for(const k in RIG)if(RIG[k]&&RIG[k].isObject3D)RIG[k].visible=false;if(RIG.rocket){RIG.rocket.visible=true;RIG.rocket.rotation.set(0,0,0)}if(RIG.rocketFlame)RIG.rocketFlame.visible=true}else this.t=this.TA;
   try{SFX.whoosh&&SFX.whoosh();tone(220,1.2,'sawtooth',.03)}catch(e){}},
  end(){if(!this.on)return;this.on=false;this.ui(false);if(this.fromCity)player.position.y=this.y0;const c=this.cam;if(c){camera.fov=c.fov;camera.near=c.near;camera.far=c.far;camera.up.copy(c.up);camera.updateProjectionMatrix()}const d=this.done;this.done=null;d&&d()},
  /* 毎フレーム：自分で描く */
- frame(dt){if(!this.on)return false;this.t+=Math.min(dt,.05);const t=this.t,fd=$('#ascFade');
+ frame(dt){if(!this.on)return false;this.t+=Math.min(dt,.05);const fd=$('#ascFade'),TT=this.TA+this.TB;
+  /* 帰り道：時間を逆にまわして、地球 → 日本 → 東京 → 早稲田へ降りていく */
+  let t=this.t;if(this.rev){if(this.t>TT+.35){this.end();return true}t=this.t<.35?TT:TT-(this.t-.35)}
   if(t<this.TA){/* A：街から */const s=t/this.TA,p=player.position,ry=this.y0+620*s*s*s;p.y=ry;if(RIG.rocketFlame)RIG.rocketFlame.scale.setScalar(2.5+Math.random()*1.2+s*3);
    const a=1.1+s*.9;camera.position.set(p.x+Math.sin(a)*(26-s*14),ry+8+s*s*130,p.z+Math.cos(a)*(26-s*14));camera.lookAt(p.x,ry-s*s*40,p.z);
    fd.style.opacity=Math.max(0,(s-.82)/.18).toFixed(3);renderer.render(VIEW,camera);return true}
@@ -2088,7 +2108,8 @@ const ASC={on:false,t:0,TA:2.2,TB:7.6,R:6371,LAT:35.7085,LON:139.7185,
   this.earth.children.forEach(m=>{if(m.userData.atm)m.visible=h>300;else if(m!==this.earth.userData.e)m.visible=h>40})
   const nm=h<6?'早稲田':h<90?'東京':h<3000?'日本':'地球';if($('#ascName').textContent!==nm)$('#ascName').textContent=nm;
   $('#ascAlt').textContent='高度 '+(h<10?h.toFixed(1):Math.round(h).toLocaleString())+' km';
-  if(u>=1){fd.style.opacity=Math.min(1,(t-this.TA-this.TB)/.35).toFixed(3);if(t>this.TA+this.TB+.35)this.end()}
+  if(this.rev){if(this.t<.35)fd.style.opacity=(1-this.t/.35).toFixed(3)}
+  else if(u>=1){fd.style.opacity=Math.min(1,(t-this.TA-this.TB)/.35).toFixed(3);if(t>this.TA+this.TB+.35)this.end()}
   renderer.render(this.sc,camera);return true}};
 
 /* ===== ロケットの中：船長ねこ「ハナ」と子猫たち =====
@@ -2115,10 +2136,12 @@ const CABIN={W:640,H:360,kits:[],t:0,big:false,
  /* ロケットの中は保存される：次に開いたときも、子猫たちが待っている */
  MAX:24,KEY:'idou-cabin',
  load(){let ids=[];try{ids=JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch(e){}return Array.isArray(ids)?ids.filter(id=>CAT.idx(id)>=0).slice(-this.MAX):[]},
- store(){try{localStorage.setItem(this.KEY,JSON.stringify(this.kits.map(k=>k.id)))}catch(e){}},
+ store(){if(this.noStore)return;try{localStorage.setItem(this.KEY,JSON.stringify(this.kits.map(k=>k.id)))}catch(e){}},
  reset(){if(this.mama)return;this.say=null;this.mama={x:470,y:292,st:'sit',tx:470,f:-1,tm:0,tgt:null,ph:0};this.t=0;
   this.kits=this.load().map(id=>{const x=60+Math.random()*520,fy=240+Math.random()*92;return{id,i:CAT.idx(id),x,y:fy,vy:0,fy,st:Math.random()<.4?'sleep':'idle',f:Math.random()<.5?-1:1,tm:1+Math.random()*5,tx:x,ph:Math.random()*9}});
   this.upd();if(this.kits.length)this.talk(`おかえり。${this.kits.length}匹で待ってたよ`,3.4)},
+ storyOn(){this.ui();if(!this.mama)this.reset();this.noStore=true;this.kits=[];this.upd()},
+ storyOff(){this.noStore=false;this.mama=null;this.kits=[];this.show(false)},
  count(){return this.mama?this.kits.length:this.load().length},
  show(on){this.ui();$('#catCabin').hidden=!on;if(!on){this.big=false;$('#catCabin').classList.remove('big')}},
  upd(){const e=$('#cabN');if(e)e.textContent=`　船長 ${OWN.name()}`+(this.kits.length?`・子猫 ${this.kits.length}匹`:'')},
@@ -2284,7 +2307,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  /* ---- 画面の部品 ---- */
  ui(){if($('#catBtn'))return;const w=document.createElement('div');w.id='catBar';w.hidden=true;w.innerHTML='<button type="button" id="catBtn"><i>🐾</i>うちゅうねこじゃらし</button><button type="button" id="catBookBtn">ねこ手帳 <b id="catBookN">0/16</b></button>';document.body.appendChild(w);
   $('#catBtn').onclick=()=>this.start();$('#catBookBtn').onclick=()=>this.openBook();
-  const h=document.createElement('div');h.id='catHud';h.hidden=true;h.innerHTML='<b id="catN">0</b><small>匹なかよし</small><button type="button" id="catEnd">📷 記念写真でおわる</button><em id="catCombo"></em>';document.body.appendChild(h);$('#catEnd').onclick=()=>this.stop();
+  const h=document.createElement('div');h.id='catHud';h.hidden=true;h.innerHTML='<b id="catN">0</b><small>匹なかよし</small><button type="button" id="catEnd">📷 記念写真でおわる</button><em id="catCombo"></em>';document.body.appendChild(h);$('#catEnd').onclick=()=>this.story?NEKO.home():this.stop();
   const tb=document.createElement('div');tb.id='catToy';tb.hidden=true;document.body.appendChild(tb);
   const a=document.createElement('div');a.id='catArr';a.hidden=true;document.body.appendChild(a);
   for(const id of['catRes','catCard','catBook','catHelp']){const d=document.createElement('div');d.id=id;d.hidden=true;document.body.appendChild(d)}
@@ -2349,7 +2372,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  start(){const sc=this.sc();if(!sc||FAR!=='rocket')return;this.tex();this.clear();this.on=true;document.body.classList.add('catOn');this.t=this.T;this.n=0;this.got=[];this.friends=[];this.trail=[];this.fest=0;this.fast=0;
   this.toy=this.toy&&this.toyOK(this.TOYS.find(t=>t.id===this.toy))?this.toy:'jarashi';
   try{CATX.go()}catch(e){console.error(e)}
-  $('#catBar').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catToy').hidden=false;$('#catN').textContent='0';this.rod();this.toyUI();CABIN.reset();CABIN.show(true);
+  $('#catBar').hidden=true;$('#catRes').hidden=true;$('#catHud').hidden=false;$('#catToy').hidden=false;$('#catN').textContent='0';this.sn=0;$('#catHud small').textContent=this.story?`/${NEKO.KITS.length}匹 救出`:'匹なかよし';$('#catEnd').hidden=!!this.story;this.rod();this.toyUI();CABIN.reset();CABIN.show(true);
   const fw=new V(-Math.sin(fs.h)*Math.cos(fs.pitch),Math.sin(fs.pitch),-Math.cos(fs.h)*Math.cos(fs.pitch)),B=this.book();
   const commons=this.KINDS.filter(k=>k.r===1),picks=[],unseen=commons.filter(k=>!B[k.id]);
   while(picks.length<this.N){const pool=(unseen.length&&Math.random()<.6)?unseen:commons;picks.push(pool[(Math.random()*pool.length)|0])}if(window.__catPicks){picks.length=0;window.__catPicks.forEach(id=>picks.push(this.kind(id)))}
@@ -2360,7 +2383,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
    g.position.copy(p);sc.add(g);this.list.push({g,sp,ex,kd,v:new V(),st:kd.per==='nebosuke'?'sleep':'float',joy:0,ph:Math.random()*9})};
   picks.forEach((kd,i)=>{const a=(i/picks.length)*PI*2+Math.random()*.4,r=14+Math.random()*100,up=(Math.random()-.5)*36;const side=new V(Math.cos(a),0,Math.sin(a));
    const p=fs.p.clone().addScaledVector(fw,r*.45+20).addScaledVector(side,r*.7).add(new V(0,up,0));this.pushOut(p,30);spawn(kd,p)});
-  for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const dir=new V(Math.random()-.5,(Math.random()-.5)*.3,Math.random()-.5).normalize();if(dir.dot(fw)>.3)dir.addScaledVector(fw,-1).normalize();spawn(kd,fs.p.clone().addScaledVector(dir,150+Math.random()*80))}
+  if(!this.story)for(const kd of this.KINDS.filter(k=>k.r>1)){if(!B[kd.id]&&Object.keys(B).length<3)continue;const dir=new V(Math.random()-.5,(Math.random()-.5)*.3,Math.random()-.5).normalize();if(dir.dot(fw)>.3)dir.addScaledVector(fw,-1).normalize();spawn(kd,fs.p.clone().addScaledVector(dir,150+Math.random()*80))}
   this.help();try{CATX.onStart()}catch(e){console.error(e)}try{this.meow(1)}catch(e){}},
  help(){const h=$('#catHelp');h.innerHTML=`<p><b>ふりふり</b>で子猫をさそおう</p><p>じゃれて ♥♥♥ になると、ロケットの中へ</p><p class="sm">時間制限なし。のんびり遊んでね</p>`;h.hidden=false;clearTimeout(this.ht);this.ht=setTimeout(()=>h.hidden=true,4500)},
  label(t,s,col='#fff'){const c=document.createElement('canvas');c.width=192;c.height=96;const x=c.getContext('2d');x.font='900 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=6;x.strokeText(t,96,52);x.fillText(t,96,52);
@@ -2384,7 +2407,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
  likes(k){const p=this.PER[k.kd.per][1];if(k.kd.toy&&this.toy!==k.kd.toy)return 0;
   if(p==='any')return 1.2;if(p==='fast')return this.fast?1.7:.35;if(p==='slow')return !this.fast?1.5:.3;if(p==='still')return this.still>.6?1.8:(this.fast?0:.25);if(p==='bell')return this.toy==='suzu'?1.5:.3;return 1},
  /* ---- なかよし ---- */
- befriend(k){k.st='friend';k.ex.visible=false;if(k.bar){k.g.remove(k.bar);k.bar=null}this.n++;$('#catN').textContent=this.n;const kd=k.kd,B=this.book(),isNew=!B[kd.id];B[kd.id]=Math.min(9,(B[kd.id]||0)+1);this.save();this.updN();this.friends.push(k);CATX.ev('n');CATX.ev('per:'+kd.per);
+ befriend(k){k.st='friend';k.ex.visible=false;if(k.bar){k.g.remove(k.bar);k.bar=null}this.n++;if(!this.story)$('#catN').textContent=this.n;const kd=k.kd,B=this.book(),isNew=!B[kd.id];B[kd.id]=Math.min(9,(B[kd.id]||0)+1);this.save();this.updN();this.friends.push(k);CATX.ev('n');CATX.ev('per:'+kd.per);if(this.story&&!k.shoot){this.sn++;NEKO.rescued(this.sn)}
   this.got.push({id:kd.id,isNew});this.heart(k.g.position,kd.r===3,kd.r===3?14:9);try{this.meow(.9+Math.random()*.3);this.chime(this.fest?3:1)}catch(e){}
   if(isNew&&this.TOYS.some(t=>t.need===Object.keys(B).length))setTimeout(()=>{toast('🎁 新しいおもちゃが使えるようになった！');this.toyUI()},900);
   this.card(kd,isNew,B[kd.id])},
@@ -2421,7 +2444,7 @@ const CAT={on:false,list:[],T:1e9,N:20,fx:[],
   if(playing>=3&&!this.fest){this.fest=3;const cb=$('#catCombo');cb.textContent='🎉 ねこまつり！ なかよし2倍';cb.classList.remove('on');void cb.offsetWidth;cb.classList.add('on');try{this.chime(4)}catch(e){}CATX.ev('fest')}
   if(this.fest>0){this.fest-=dt;if(this.fest<0)this.fest=0}
   const ar=$('#catArr');if(near){const v=near.g.position.clone().project(camera),beh=v.z>1,on=!beh&&Math.abs(v.x)<.85&&Math.abs(v.y)<.8;ar.hidden=on;if(!on){let x=v.x,y=v.y;if(beh){x=-x;y=-y}const a=Math.atan2(y,x);ar.style.left=(50+Math.cos(a)*42*Math.min(1,innerHeight/innerWidth*1.4))+'%';ar.style.top=(50-Math.sin(a)*42)+'%';ar.style.setProperty('--a',(-a)+'rad');ar.className=near.kd.r>1?'rare':''}}else ar.hidden=true;
-  if(this.t<=0||this.list.every(k=>k.gone))this.stop()},
+  if(!this.story&&(this.t<=0||this.list.every(k=>k.gone)))this.stop()},
  clear(){for(const k of this.list)k.g.parent&&k.g.parent.remove(k.g);this.list=[];try{this.noseSet(false)}catch(e){}const R=this.R;if(R){R.mesh&&R.mesh.parent&&R.mesh.parent.remove(R.mesh);R.tip.parent&&R.tip.parent.remove(R.tip);this.R=null}},
  /* ---- 記念写真 ---- */
  photo(){const W=960,H=600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createRadialGradient(W*.5,H*.35,40,W*.5,H*.5,W*.7);g.addColorStop(0,'#2b2350');g.addColorStop(1,'#07060f');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -2455,9 +2478,9 @@ async function catDirect(){auInit();await start(false,false);if(!running)return;
  try{if(typeof IDEA!=='undefined'&&IDEA.on)IDEA.stop()}catch(e){}
  const go=()=>{if(FAR!=='rocket')switchMode('rocket',true);let n=0;const w=()=>{if(FAR==='rocket'&&CAT.sc()){CAT.start();return}if(++n<60)setTimeout(w,100)};setTimeout(w,400)};
  if(typeof DRONE!=='undefined'&&DRONE.on){DRONE.cb=go;DRONE.end()}else go()}
-(()=>{const b=$('#tCat');if(!b)return;b.onclick=()=>{try{LD.preload();warm()}catch(e){}catDirect()};
+(()=>{const b=$('#tCat');if(!b)return;b.onclick=()=>{try{LD.preload();warm()}catch(e){}NEKO.begin()};
  try{const n=CABIN.load().length;if(n){const e=$('#tCatN');e.textContent=`🚀 ロケットの中で ${n}匹が待っています`;e.hidden=false}}catch(e){}
- if(/[?&]cat\b/.test(location.search)||location.hash==='#cat')setTimeout(catDirect,300)})();
+ if(/[?&]cat\b/.test(location.search)||location.hash==='#cat')setTimeout(()=>NEKO.begin(),300)})();
 /* ===== うちゅうねこじゃらし：もっとかわいく・もっと遊べる =====
    ・遊ぶ場所：地球から遠い、しずかな宇宙。地球は彼方にかすかに見えるだけ。星座の線や名前も消して、子猫が主役に
    ・子猫：ふんわり光る輪、すーすー呼吸、ときどきあくび、なかよしペアでくるくる
@@ -2555,6 +2578,147 @@ const CATX={
   if(Math.random()<dt*30)this.spark(g.position.clone().add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(2)),S.a.clone().sub(S.b).setLength(4+Math.random()*4),Math.random()<.4?'#fff':'#ffd36e',1+Math.random()*1.2,1.2);
   if(this.tip&&g.position.distanceTo(this.tip)<8.5){k.joy=1;CAT.heart(g.position,true,16);CAT.befriend(k);this.ev('shoot');try{[2093,2637,3136,4186].forEach((f,i)=>tone(f,.3,'sine',.04,i*.06))}catch(e){}}
   return true}};
+/* ===== ストーリー「ワセネコ救出大作戦」 =====
+   早稲田（大隈講堂の前）で遊んでいた子猫たちが、流れ星の風で宇宙へ飛ばされた。
+   親猫たちはロケットを用意して、代表のハナが早稲田から宇宙へ。子猫をみんな見つけたら、早稲田へ帰る。
+   絵：子猫（くつろぐ子猫）・ハナ・親猫たち＝ChatGPTで生成 */
+const NEKO={on:false,story:false,ph:'',t:0,
+ KITS:['mugi','komugi','gin','yoru','yuki','pon','kinako','mike','suzu','milk','cocoa','maru'],
+ /* ---- 絵（スプライト） ---- */
+ /* 3枚の絵（子猫・ハナ・親猫）を1枚ずつ共有して、UVで切り出す。立ち絵は、いつもカメラのほうを向く板 */
+ load(){if(this.LD)return this.LD;const L=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+  return this.LD=Promise.all([L('kit_relax.webp'),L('kit_mama.webp'),L('kit_adult.webp')]).then(([k,m,a])=>{const M=im=>{const t=new THREE.Texture(im);t.needsUpdate=true;return new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide})};
+   this.IM={kit:k,mama:m,adult:a};this.MAT={kit:M(k),mama:M(m),adult:M(a)};this.mamaAR=m?(m.naturalWidth/4)/m.naturalHeight:.8})},
+ uv(g,c,r,nc,nr){const uv=g.attributes.uv;for(let k=0;k<uv.count;k++){const x=k%2,y=k<2?1:0;uv.setXY(k,(c+x)/nc,1-(r+1-y)/nr)}uv.needsUpdate=true},
+ mk(mat,c,r,nc,nr,h,ar=1){const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);this.uv(g,c,r,nc,nr);const m=new THREE.Mesh(g,mat);m.rotation.order='YXZ';m.scale.set(h*ar,h,1);m.userData={h,ar,nc,nr};m.renderOrder=3;return m},
+ kitSpr(id){const i=CAT.idx(id);return this.mk(this.MAT.kit,i%4,(i/4)|0,4,4,1.25)},
+ adultSpr(i){return this.mk(this.MAT.adult,i%3,(i/3)|0,3,2,2.1)},
+ mamaSpr(){const own=OWN.img();if(own){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');OWN.draw(x,{x:128,y:252,st:'sit',ph:0,f:1},1.75);const t=new THREE.CanvasTexture(c);const m=this.mk(new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.06,side:THREE.DoubleSide}),0,0,1,1,2.4);m.userData.own=1;return m}
+  return this.mk(this.MAT.mama,0,0,4,1,2.3,this.mamaAR)},
+ pose(s,i){if(s.userData.own||s.userData.pose===i)return;s.userData.pose=i;this.uv(s.geometry,i,0,4,1)},
+ lab(t,h,col){const L=CATX.lab(t,h,col);L.material.fog=false;L.renderOrder=8;return L},
+ /* ---- 場所：大隈講堂の前の、ひらけたところ ---- */
+ place(){const ok=POIS.find(p=>p.n==='大隈講堂')||{x:276,z:-47.4};let best=null,bs=-1e9;
+  for(let r=30;r<=80;r+=5)for(let a=0;a<24;a++){const an=a/24*PI*2,x=ok.x+Math.cos(an)*r,z=ok.z+Math.sin(an)*r;if(Math.abs(x)>EXT-60||Math.abs(z)>EXT-60)continue;let cl=40;
+   for(const k of cands(x,z,20)){const h=polyHit(CG.P[k],x,z);cl=Math.min(cl,h.ins?0:h.d)}if(cl<11)continue;const sc=cl*1.2-r*.8;if(sc>bs){bs=sc;best={x,z}}}
+  best=best||{x:ok.x,z:ok.z+60};const O=new V(best.x,hAt(best.x,best.z),best.z),f=new V(ok.x-best.x,0,ok.z-best.z).normalize();return{O,f,s:new V(-f.z,0,f.x),A:new V(ok.x,hAt(ok.x,ok.z),ok.z)}},
+ /* ---- 画面の部品 ---- */
+ ui(){if($('#nkUi'))return;const d=document.createElement('div');d.id='nkUi';d.hidden=true;
+  d.innerHTML='<div id="nkTtl"><p>STORY</p><h2>ワセネコ<br>救出大作戦</h2></div><div id="nkBox"><b id="nkWho"></b><p id="nkTx"></p></div><button type="button" id="nkSkip">スキップ ▶▶</button><div id="nkCnt"></div><div id="nkFade"></div>';
+  document.body.appendChild(d);$('#nkSkip').onclick=()=>this.skip();
+  const e=document.createElement('div');e.id='nkEnd';e.hidden=true;document.body.appendChild(e)},
+ say(who,t){const b=$('#nkBox');b.classList.add('on');$('#nkWho').textContent=who||'';$('#nkWho').hidden=!who;this.full=t;this.ty=0;$('#nkTx').textContent=''},
+ hush(){$('#nkBox').classList.remove('on')},
+ fade(v){$('#nkFade').style.opacity=v},
+ /* ---- はじまり：HP から ---- */
+ async begin(){this.story=true;auInit();const ld=this.load();await start(false,false);await ld;if(!running)return;try{if(IDEA.on)IDEA.stop()}catch(e){}
+  if(typeof DRONE!=='undefined'&&DRONE.on){DRONE.cb=null;DRONE.end()}
+  this.prologue()},
+ setup(){this.ui();const P=this.P=this.place();st.x=P.O.x;st.z=P.O.z;st.h=Math.atan2(-P.f.x,-P.f.z);player.position.copy(P.O);streamTiles(true);
+  for(const k in RIG)if(RIG[k]&&RIG[k].isObject3D)RIG[k].visible=false;this.g=new THREE.Group();scene.add(this.g);this.act=[];
+  document.body.classList.add('nkOn');$('#nkUi').hidden=false;this.on=true;this.t=0},
+ actor(s,x,z,o={}){const a=Object.assign({s,x,z,y:0,vy:0,tx:x,tz:z,spd:2.2,ph:Math.random()*9,face:1,hop:0},o);this.g.add(s);this.act.push(a);return a},
+ at(d,sd){const P=this.P;return[P.O.x+P.f.x*d+P.s.x*sd,P.O.z+P.f.z*d+P.s.z*sd]},
+ prologue(){this.setup();this.ph='pro';const P=this.P;
+  this.kits=this.KITS.map((id,i)=>{const a=i/12*PI*2,r=2.5+(i%3)*1.4,[x,z]=this.at(Math.cos(a)*r+3,Math.sin(a)*r);return this.actor(this.kitSpr(id),x,z,{kind:'kit',id})});
+  this.say('','');this.hush();this.cue=[
+   [0,()=>{$('#nkTtl').classList.add('on');try{CAT.chime(3)}catch(e){}}],
+   [3.4,()=>{$('#nkTtl').classList.remove('on');this.say('','ここは早稲田。大隈講堂の前は、ワセネコの子猫たちの遊び場です。')}],
+   [9,()=>{this.say('','そのとき、空から ふしぎな流れ星が……');this.star()}],
+   [13,()=>{this.say('','子猫たちは ふわふわ浮かんで……');this.lift=0;try{[1568,2093,2637,3136].forEach((f,i)=>tone(f,.5,'sine',.04,i*.12))}catch(e){}}],
+   [17.5,()=>this.say('','宇宙まで、飛んでいってしまいました！')],
+   [21.5,()=>{this.say('親猫たち','たいへん！ 子猫たちを助けなきゃ！');this.parents()}],
+   [27,()=>{this.say('','親猫たちは、大いそぎでロケットを用意しました。');this.rocket()}],
+   [32,()=>{this.say(OWN.name()==='ハナ'?'船長ハナ':'船長'+OWN.name(),'わたしが行ってくる。みんなを、かならず連れて帰るからね。');this.hana()}],
+   [38,()=>{this.hush();this.count()}]];this.ci=0},
+ star(){const P=this.P,s=glowS('rgba(255,236,190,1)',14);s.material.fog=false;this.g.add(s);this.sh={s,t:0};},
+ parents(){const P=this.P;this.ads=[];for(let i=0;i<6;i++){const sd=i%2?1:-1,[x,z]=this.at(-6+Math.random()*4,sd*(26+i*3)),a=i/6*PI*2+.4,[tx,tz]=this.at(4+Math.cos(a)*8.5,Math.sin(a)*8.5);
+   const A=this.actor(this.adultSpr(i),x,z,{kind:'ad',tx,tz,spd:6+Math.random()*2,i});const ex=this.lab('！',.9,'#ffd36e');ex.position.y=2.6;A.ex=ex;this.ads.push(A)}
+  try{CAT.meow(.6);setTimeout(()=>CAT.meow(.55),300)}catch(e){}},
+ rocket(){const P=this.P;const[x,z]=this.at(5,-4.5);player.position.set(x,hAt(x,z)+40,z);st.x=x;st.z=z;RIG.rocket.visible=true;RIG.rocket.rotation.set(0,0,0);RIG.rocket.scale.setScalar(2);if(RIG.rocketFlame)RIG.rocketFlame.visible=false;this.rk={t:0,y0:hAt(x,z)}},
+ hana(){const P=this.P,[x,z]=this.at(-3,-11),[tx,tz]=this.at(3.4,-3.4);this.hn=this.actor(this.mamaSpr(),x,z,{kind:'hana',tx,tz,spd:2.6})},
+ count(){const c=$('#nkCnt');let n=3;const f=()=>{if(!this.on)return;if(n<=0){c.textContent='';this.launch();return}c.textContent=n;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');try{tone(880,.15,'sine',.06)}catch(e){}n--;setTimeout(f,900)};f()},
+ launch(){this.on=false;this.hush();$('#nkUi').hidden=true;document.body.classList.remove('nkOn');if(RIG.rocketFlame)RIG.rocketFlame.visible=true;
+  const[x,z]=this.at(5,-4.5);player.position.set(x,hAt(x,z),z);st.x=x;st.z=z;st.mode='walk';
+  this.ph='space';switchMode('rocket');let n=0;const w=()=>{if(FAR==='rocket'&&!ASC.on&&CAT.sc()){this.space();return}if(++n<400)setTimeout(w,150)};setTimeout(w,300)},
+ /* ---- 宇宙：子猫をみんな見つける ---- */
+ space(){RIG.rocket.scale.setScalar(1);CAT.story=true;window.__catPicks=this.KITS.slice();CABIN.storyOn();CAT.start();window.__catPicks=null;
+  setTimeout(()=>{try{CABIN.talk('子猫たちを見つけて、早稲田に帰ろう！',3.4)}catch(e){}},1200)},
+ rescued(n){const N=this.KITS.length;const e=$('#catN');if(e)e.textContent=n;if(n>=N&&!this.done){this.done=1;
+   toast('🎉 ワセネコ全員、救出！');try{CAT.chime(4);CABIN.talk('みんなそろった！ 早稲田に帰ろう',4)}catch(e){}const b=$('#catEnd');b.textContent='🏠 早稲田へ帰る';b.classList.add('home');b.hidden=false}},
+ /* ---- 帰り道 ---- */
+ home(){CAT.stop(true);this.done=0;CAT.story=false;const b=$('#catEnd');b.textContent='📷 記念写真でおわる';b.classList.remove('home');CABIN.show(false);
+  switchMode('walk',true);const[x,z]=this.at(5,-4.5);st.x=x;st.z=z;player.position.set(x,hAt(x,z),z);RIG.rocket.rotation.set(0,0,0);RIG.rocket.scale.setScalar(2);
+  ASC.play(()=>this.ending(),true)},
+ ending(){CABIN.storyOff();this.ui();this.on=true;this.t=0;this.ph='end';document.body.classList.add('nkOn');$('#nkUi').hidden=false;
+  for(const k in RIG)if(RIG[k]&&RIG[k].isObject3D)RIG[k].visible=false;RIG.rocket.visible=true;if(RIG.rocketFlame)RIG.rocketFlame.visible=false;const[x,z]=this.at(5,-4.5);player.position.set(x,hAt(x,z),z);
+  if(this.hn){this.g.remove(this.hn.s);this.act=this.act.filter(a=>a!==this.hn);this.hn=null}
+  if(!this.ads){this.parents()}this.ads.forEach((A,i)=>{const a=i/6*PI*2+.4,[tx,tz]=this.at(4+Math.cos(a)*8.5,Math.sin(a)*8.5);A.x=A.tx=tx;A.z=A.tz=tz;A.ex.visible=false});
+  this.kits=[];this.cue=[
+   [0,()=>this.say('','ロケットが、早稲田にもどってきた！')],
+   [3,()=>{this.say('親猫たち','おかえり！');this.pop=0}],
+   [9.5,()=>{this.hana();this.hn.x=x;this.hn.z=z;const[tx,tz]=this.at(-.5,-3);this.hn.tx=tx;this.hn.tz=tz;this.say(OWN.name()==='ハナ'?'船長ハナ':'船長'+OWN.name(),'みんな、ただいま！ ひとりも置いてこなかったよ。')}],
+   [15,()=>this.say('','こうして、ワセネコたちは、無事に救われました。')],
+   [20.5,()=>{this.photo=this.snap();this.fin()}]];this.ci=0},
+ snap(){try{const P=this.P,O=P.O,c=camera.clone();c.fov=48;c.aspect=innerWidth/innerHeight;c.position.copy(O).addScaledVector(P.f,-11).addScaledVector(P.s,2.5).add(new V(0,2.6,0));c.lookAt(O.clone().addScaledVector(P.f,4).addScaledVector(P.s,1.8).add(new V(0,2,0)));c.updateProjectionMatrix();
+  for(const a of this.act){a.s.rotation.set(0,Math.atan2(c.position.x-a.x,c.position.z-a.z),0)}
+  /* 写真はいつも横長（960×540）で */
+  const W=960,H=540,rt=new THREE.WebGLRenderTarget(W,H);c.aspect=W/H;c.updateProjectionMatrix();renderer.setRenderTarget(rt);renderer.render(scene,c);const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(rt,0,0,W,H,px);renderer.setRenderTarget(null);rt.dispose();
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);x.putImageData(im,0,0);
+  x.fillStyle='rgba(20,14,30,.55)';x.fillRect(0,H-46,W,46);x.fillStyle='#fff';x.font='900 22px "Zen Maru Gothic",sans-serif';x.textAlign='center';const d=new Date();x.fillText(`ワセネコ救出大作戦　${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}　早稲田・大隈講堂前`,W/2,H-16);
+  return cv.toDataURL('image/jpeg',.88)}catch(e){console.error(e);return ''}},
+ fin(){this.on=false;this.hush();$('#nkUi').hidden=true;try{store.set('nekoClear',1)}catch(e){}
+  const e=$('#nkEnd');e.innerHTML=`<div class="nk"><p class="ey">THE END</p><h2>ワセネコたちは、救われた</h2>${this.photo?`<img src="${this.photo}" alt="早稲田にもどったワセネコたち">`:''}<p>ありがとう、船長${esc(OWN.name())}。<br>早稲田に、いつもの にぎやかな声がもどってきました。</p>
+   <div class="bt"><button type="button" data-a="again">もう一度あそぶ</button><button type="button" class="sub" data-a="free">宇宙で自由にあそぶ</button><button type="button" class="sub" data-a="walk">早稲田を散歩する</button></div></div>`;e.hidden=false;
+  try{[1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,.8,'sine',.05,i*.14))}catch(err){}
+  e.onclick=ev=>{const a=ev.target.dataset&&ev.target.dataset.a;if(!a)return;e.hidden=true;this.clear();document.body.classList.remove('nkOn');
+   if(a==='again'){this.prologue();return}
+   if(a==='free'){switchMode('rocket',true);let n=0;const w=()=>{if(FAR==='rocket'&&CAT.sc()){CAT.start();return}if(++n<60)setTimeout(w,100)};setTimeout(w,300);return}
+   showRig('walk');st.mode='walk';renderModes();updView()}},
+ clear(){try{RIG.rocket.scale.setScalar(1)}catch(e){}if(this.g){scene.remove(this.g);this.g=null}this.act=[];this.ads=null;this.hn=null;this.kits=[];this.on=false;this.story=false},
+ skip(){if(this.ph==='pro'){while(this.ci<this.cue.length-1){this.cue[this.ci][1]();this.ci++}this.t=this.cue[this.ci][0];this.kits.forEach(a=>{a.gone=1;a.s.visible=false});if(this.sh)this.sh.s.visible=false;if(this.rk){this.rk.t=9}if(this.hn){this.hn.gone=1;this.hn.s.visible=false}}
+  else if(this.ph==='end'){this.cue[this.cue.length-1][1]();this.ci=this.cue.length}},
+ /* ---- 毎フレーム ---- */
+ frame(dt){if(!this.on)return false;dt=Math.min(dt,.05);this.t+=dt;const t=this.t,P=this.P;
+  while(this.ci<this.cue.length&&t>=this.cue[this.ci][0]){this.cue[this.ci][1]();this.ci++}
+  if(this.full&&this.ty<this.full.length){this.ty=Math.min(this.full.length,this.ty+dt*22);$('#nkTx').textContent=this.full.slice(0,Math.ceil(this.ty))}
+  /* 流れ星 */
+  if(this.sh&&this.sh.s.visible){const S=this.sh;S.t+=dt;const u=Math.min(1,S.t/2.2),a=P.O.clone().addScaledVector(P.s,-90).add(new V(0,120,0)).addScaledVector(P.f,40),b=P.O.clone().addScaledVector(P.f,3).add(new V(0,2,0));
+   S.s.position.copy(a).lerp(b,u*u);S.s.scale.setScalar(14-u*6);if(Math.random()<.8){const q=S.s.position.clone().add(new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(3));this.dust(q,new V(0,-1,0),'#ffe7a8',2+Math.random()*2,1.4)}
+   if(u>=1){S.s.visible=false;for(let i=0;i<40;i++)this.dust(b.clone(),new V(Math.random()-.5,Math.random()*.8,Math.random()-.5).multiplyScalar(14),i%3?'#ffe7a8':'#ffc2dc',1+Math.random()*1.5,1.4);try{tone(523,.15,'triangle',.06,0,1046)}catch(e){}}}
+  /* 役者 */
+  for(const a of this.act){if(a.gone)continue;a.ph+=dt;const s=a.s;
+   if(a.kind==='kit'&&this.ph==='pro'&&this.lift!=null){this.lift+=0;a.y+=dt*(1.2+a.ph%1.5)*(1+t*.0);a.x+=Math.cos(a.ph*1.3)*dt*1.4;a.z+=Math.sin(a.ph*1.1)*dt*1.4;a.spin=Math.sin(a.ph*2)*.5;if(Math.random()<dt*1.2)this.dust(s.position.clone().add(new V(0,.6,0)),new V(0,-.5,0),'#fff',.7,1);if(a.y>70){a.gone=1;s.visible=false}}
+   else if(a.kind==='kit'&&this.ph==='pro'){/* 遊ぶ：ぴょんぴょん追いかけっこ */if(Math.hypot(a.tx-a.x,a.tz-a.z)<.3||Math.random()<dt*.15){const[x,z]=this.at(3+(Math.random()-.5)*9,(Math.random()-.5)*10);a.tx=x;a.tz=z}this.walk(a,dt,1.8,.35)}
+   else if(a.kind==='kit'&&this.ph==='end'){if(a.fly){a.fly.t+=dt;const u=Math.min(1,a.fly.t/1.1);a.x=a.fly.x0+(a.fly.x1-a.fly.x0)*u;a.z=a.fly.z0+(a.fly.z1-a.fly.z0)*u;a.y=a.fly.y0*(1-u)+Math.sin(u*PI)*4;a.spin=(1-u)*PI*2*(a.i%2?1:-1);if(u>=1){a.fly=null;a.spin=0;a.tx=a.x;a.tz=a.z;this.heart(s.position)}}else{this.walk(a,dt,1.5,.25)}}
+   else if(a.kind==='ad'){this.walk(a,dt,a.spd,.18);if(a.ex)a.ex.visible=this.ph==='pro'&&t<27&&((a.ph*3)|0)%2===0}
+   else if(a.kind==='hana'){const d=this.walk(a,dt,a.spd,.2);if(this.ph==='pro'){this.pose(s,d>.3?1:0);if(d<=.3&&t>34.5){a.inT=(a.inT||0)+dt;const k=Math.max(0,1-a.inT/.8);s.scale.set(s.userData.h*s.userData.ar*k*a.face,s.userData.h*k,1);a.y=(1-k)*3;if(k<=0)a.gone=1}}else this.pose(s,d>.3?1:0)}
+   if(a.ex&&!a.ex.parent)this.g.add(a.ex);
+   const gy=hAt(a.x,a.z);s.position.set(a.x,gy+a.y+a.hop,a.z);s.rotation.set(0,Math.atan2(camera.position.x-a.x,camera.position.z-a.z),a.spin||0);if(a.ex)a.ex.position.set(a.x,gy+a.y+2.7+Math.sin(a.ph*8)*.1,a.z)}
+  /* ロケットが降りてくる */
+  if(this.rk&&this.ph==='pro'){const R=this.rk;R.t+=dt;const u=Math.min(1,R.t/1.4);player.position.y=R.y0+40*(1-u)*(1-u);if(u>=1&&!R.puff){R.puff=1;for(let i=0;i<30;i++)this.dust(player.position.clone().add(new V(0,.5,0)),new V(Math.random()-.5,Math.random()*.3,Math.random()-.5).multiplyScalar(16),'#ffffff',2+Math.random()*2,1.2);try{tone(110,.4,'triangle',.08)}catch(e){}}}
+  /* 帰ってきた：子猫がつぎつぎ飛びだす */
+  if(this.ph==='end'&&this.pop!=null&&this.kits.length<this.KITS.length){this.pop-=dt;if(this.pop<=0){this.pop=.42;const i=this.kits.length,id=this.KITS[i],A=this.ads[i%6],[x0,z0]=this.at(5,-4.5),ang=i*2.4,x1=A.x+Math.cos(ang)*1.4,z1=A.z+Math.sin(ang)*1.4;
+    const a=this.actor(this.kitSpr(id),x0,z0,{kind:'kit',id,i,y:3});a.fly={t:0,x0,z0,x1,z1,y0:3};this.kits.push(a);try{CAT.meow(1+Math.random()*.3)}catch(e){}}}
+  this.fx(dt);this.cam(dt);
+  if(!FAR&&typeof streamTiles==='function'&&((t*2)|0)!==this.lastS){this.lastS=(t*2)|0}
+  renderer.render(scene,camera);return true},
+ walk(a,dt,spd,hop){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d>.05){const k=Math.min(d,spd*dt);a.x+=dx/d*k;a.z+=dz/d*k;a.hop=Math.abs(Math.sin(a.ph*9))*hop;
+   const cv=new V(dx,0,dz).applyQuaternion(camera.quaternion.clone().invert());if(Math.abs(cv.x)>.02)a.face=cv.x>0?1:-1}else a.hop=Math.max(0,a.hop-dt*2);
+  const s=a.s;if(!a.inT)s.scale.set(Math.abs(s.userData.h*s.userData.ar)*a.face,s.userData.h*(1+Math.sin(a.ph*2.2)*.02),1);return d},
+ cam(dt){const P=this.P,t=this.t,O=P.O,f=P.f,sd=P.s;let pos,look;
+  if(this.ph==='pro'){if(t<3.4){const u=t/3.4,e=u*u*(3-2*u);pos=O.clone().addScaledVector(f,-70+e*63).addScaledVector(sd,20-e*17.5).add(new V(0,40-e*38,0));look=O.clone().addScaledVector(f,3+(1-e)*30).add(new V(0,1+(1-e)*5,0))}
+   else if(t<13){pos=O.clone().addScaledVector(f,-6.5).addScaledVector(sd,2.5+Math.sin(t*.25)*1.2).add(new V(0,1.9,0));look=O.clone().addScaledVector(f,3).add(new V(0,.9+(t>9?(t-9)*1.6:0),0))}
+   else if(t<21.5){const u=Math.min(1,(t-13)/7);pos=O.clone().addScaledVector(f,-7-u*10).addScaledVector(sd,3).add(new V(0,2+u*2,0));look=O.clone().addScaledVector(f,3).add(new V(0,3+u*u*40,0))}
+   else{const u=Math.min(1,(t-21.5)/2);pos=O.clone().addScaledVector(f,-17).addScaledVector(sd,8).add(new V(0,6,0));look=O.clone().addScaledVector(f,4).add(new V(0,3.5+(t>27&&t<29?(1-(t-27)/2)*6:0),0))}}
+  else{if(t<3){pos=O.clone().addScaledVector(f,-18).addScaledVector(sd,8).add(new V(0,7,0));look=O.clone().addScaledVector(f,4).add(new V(0,4,0))}
+   else if(t<15){pos=O.clone().addScaledVector(f,-12).addScaledVector(sd,5+Math.sin(t*.25)*2).add(new V(0,3.6,0));look=O.clone().addScaledVector(f,4).add(new V(0,2,0))}
+   else{const u=Math.min(1,(t-15)/5.5),e=u*u*(3-2*u);pos=O.clone().addScaledVector(f,-15-e*14).addScaledVector(sd,6-e*4).add(new V(0,5+e*7,0));look=O.clone().addScaledVector(f,8+e*14).add(new V(0,3+e*8,0))}}
+  if(!this.cp){this.cp=pos.clone();this.cl=look.clone()}const k=Math.min(1,dt*3);this.cp.lerp(pos,k);this.cl.lerp(look,k);camera.position.copy(this.cp);camera.up.set(0,1,0);camera.lookAt(this.cl);camera.fov=MOBILE&&innerHeight>innerWidth?66:50;camera.near=.1;camera.far=6000;camera.updateProjectionMatrix()},
+ /* ---- きらきら ---- */
+ dust(p,v,col,size,life){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:CATX.star(),color:new THREE.Color(col),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.copy(p);s.scale.setScalar(size);s.userData={v,life,l0:life};this.g.add(s);(this.F=this.F||[]).push(s)},
+ heart(p){for(let i=0;i<4;i++)this.dust(p.clone().add(new V(0,1,0)),new V((Math.random()-.5)*2,2+Math.random()*2,(Math.random()-.5)*2),'#ff8fb0',.5+Math.random()*.4,1.2)},
+ fx(dt){const F=this.F||[];for(let i=F.length-1;i>=0;i--){const s=F[i],u=s.userData;u.life-=dt;s.position.addScaledVector(u.v,dt);u.v.multiplyScalar(1-dt*.8);s.material.opacity=Math.max(0,u.life/u.l0);if(u.life<=0){s.parent&&s.parent.remove(s);F.splice(i,1)}}}};
 /* ===== 新幹線：実際の東海道・山陽新幹線の沿線を、実スケールの景色で流す ===== */
 /* 線路の上の1mは実物の1m。進み具合だけを縮めて（約73倍）、東京から博多までの沿線の顔を順番に見せる */
 const SH={LV:16000,KM:1175,T:400};
@@ -3267,7 +3431,7 @@ function update(dt){const rdt=dt;if(CUT.on)dt*=.12;T+=dt;if(typeof IDEA!=='undef
  const kmh=Math.round(Math.abs(st.v)*3.6);$('#spd').textContent=`${kmh} km/h`;if(st.mode==='car')$('#spdt').textContent=kmh;
  if((T*4|0)%4===0)$('#where').textContent=placeName();
  const vv=Math.abs(st.v);$('#vig').style.opacity=st.mode==='car'&&carInside?0:Math.min(.85,Math.max(0,(vv-3)*.07)).toFixed(2);$('#lines').style.opacity=st.mode==='car'&&carInside?Math.min(.5,Math.max(0,(vv-8)*.06)).toFixed(2):st.mode==='bike'?Math.min(.5,Math.max(0,(vv-5)*.12)).toFixed(2):0}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}if(ASC.on&&ASC.frame(dt))return;update(dt);try{CAT.step(dt)}catch(e){console.error(e)}if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!running||!st)return;if(CHURCH.in){CHURCH.frame(dt);renderer.render(CHURCH.sc,CHURCH.cam);return}if(NEKO.on&&NEKO.frame(dt))return;if(ASC.on&&ASC.frame(dt))return;update(dt);try{CAT.step(dt)}catch(e){console.error(e)}if(!FAR)drawMap(now);renderer.render(VIEW,camera)}
 requestAnimationFrame(loop);
 
 /* ===== ローディング：ゲームの素材でつくったパラパラ漫画 ===== */
