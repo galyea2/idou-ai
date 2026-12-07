@@ -256,21 +256,34 @@ function chunks(t,mx){const parts=t.match(/[^、。」]*[、。」]+|[^、。」
  for(const p of parts){if(cur&&((cur+p).length>mx||(/[。」]$/.test(cur)&&cur.length>mx*.5))){out.push(cur);cur=p}else cur+=p}if(cur)out.push(cur);
  return out.flatMap(c=>{const r=[];while(c.length>mx){r.push(c.slice(0,mx));c=c.slice(mx)}r.push(c);return r})}
 let VQ=[],vNow=-1,vSwap=null;
-function plan(b){VQ=[];let end=-9;const mx=VMAX();for(const[t,keys]of b.lines){const ks=[].concat(keys),txt=ks.map(k=>G[k]||'').join(''),a=ks[0],z=ks[ks.length-1];
+let NARR=null;fetch('data/narr.json').then(r=>r.json()).then(j=>NARR=j);
+function plan(b){VQ=[];if(NARR&&NARR[bi]){VQ=NARR[bi].map(q=>({s:q.s,e:q.e,a:q.a,h:q.h+`<small>${q.r}</small>`}));vNow=-1;return}let end=-9;const mx=VMAX();for(const[t,keys]of b.lines){const ks=[].concat(keys),txt=ks.map(k=>G[k]||'').join(''),a=ks[0],z=ks[ks.length-1];
  const ref='創世記 '+(a===z?a:a+'〜'+(a.split(':')[0]===z.split(':')[0]?z.split(':')[1]:z));let s0=Math.max(t,end+.9);
  for(const c of chunks(txt,mx)){const d=1.8+c.length/6.2;VQ.push({s:s0,e:s0+d,h:c+`<small>${ref}</small>`});end=s0+d;s0=end+.9}}vNow=-1}
-function updVerse(t){if(!VQ.length&&BEATS[bi].lines.length&&G['1:1'])plan(BEATS[bi]);let k=VQ.findIndex(q=>t>=q.s&&t<q.e);if(k===vNow)return;vNow=k;clearTimeout(vSwap);
+function updVerse(t){if(!VQ.length&&BEATS[bi].lines.length&&(NARR||G['1:1']))plan(BEATS[bi]);let k=VQ.findIndex(q=>t>=q.s&&t<q.e);if(k===vNow)return;vNow=k;clearTimeout(vSwap);if(k>=0&&VQ[k].a&&t-VQ[k].s<.6)speak(VQ[k].a);
  const show=()=>{if(k>=0){vp.innerHTML=VQ[k].h;void vp.offsetWidth;vp.classList.add('on')}};if(vp.classList.contains('on')){vp.classList.remove('on');vSwap=setTimeout(show,750)}else show()}
 function hush(){vp.classList.remove('on');vNow=-1}
+/* 章のタイトル（ドキュメンタリーの章立て） */
+const CD=$('#card');let cdT=null;
+function chapter(i){clearTimeout(cdT);CD.classList.remove('on');const b=BEATS[i];if(!b.day)return;cdT=setTimeout(()=>{CD.innerHTML=`<b>${b.day}</b><i></i><span>${b.name}</span>`;CD.classList.add('on');cdT=setTimeout(()=>CD.classList.remove('on'),2700)},300)}
+function titleCard(on){clearTimeout(cdT);if(on){CD.innerHTML='<b class="t">天地創造</b><i></i><span>宇宙にダイブする七日間</span>';CD.classList.add('on')}else CD.classList.remove('on')}
+/* 時間と距離の表示（宇宙の年齢・地球からの距離） */
+const DT=$('#data');let dtNow='';
+const fmtAge=y=>y<3e-5?Math.max(1,Math.round(y*3.156e7))+'秒':y<.003?Math.round(y*8766)+'時間':y<1?Math.round(y*365)+'日':y<1e4?Math.round(y).toLocaleString()+'年':y<1e8?Math.round(y/1e4).toLocaleString()+'万年':y<1e9?(y/1e8).toFixed(1)+'億年':Math.round(y/1e8)+'億年';
+const fmtKm=k=>k<1e4?Math.round(k).toLocaleString()+'km':k<1e8?Math.round(k/1e4).toLocaleString()+'万km':(k/1e8).toFixed(1)+'億km';
+const fmtLy=l=>l<1e4?Math.round(l).toLocaleString()+'光年':l<1e8?Math.round(l/1e4).toLocaleString()+'万光年':(l/1e8).toFixed(1)+'億光年';
+const lgi=(a,b,u)=>Math.exp(Math.log(a)+(Math.log(b)-Math.log(a))*u);
+function updData(b,t){const v=b.data?b.data(t):'';if(v===dtNow)return;dtNow=v;if(!v){DT.classList.remove('on');return}const[l,x]=v.split('|');DT.innerHTML=`<b>${l}</b>${x}`;DT.classList.add('on')}
+const ONCE=new Set(),once=k=>ONCE.has(k)?false:(ONCE.add(k),true);
 /* 宇宙のいま（科学の注）と、見わたす誘い */
 const NT=$('#note'),HT=$('#hint'),AR=$('#arw');let ntNow=null,htNow=null;
 function updNote(b,t){const n=(b.notes||[]).find(q=>t>=q[0]&&t<q[1]);const k=n?n[2]:null;if(k===ntNow)return;ntNow=k;NT.classList.remove('on');if(k)setTimeout(()=>{if(ntNow===k){const[h,x]=k.split('|');NT.innerHTML=x?`<b>${h}</b>${x}`:h;NT.classList.add('on')}},k?700:0)}
-const tmpV=V3();
+const tmpV=V3();let chimeDue=false;
 function updHint(b,t){const h=(b.looks||[]).find(q=>t>=q[0]&&t<q[1]);const k=h?h[2]:null;
- if(k!==htNow){htNow=k;HT.classList.remove('on');if(k)setTimeout(()=>{if(htNow===k){const tgt=!!h[3];$('#ht').innerHTML=k.replace(/\s*―\s*\{d\}.*$/,'').replace('{d}','')+`<small>${MOB?'スマホを動かして':'ドラッグして'}${tgt?'、矢印の方へ':'、まわりを見わたして'}</small>`;HT.classList.add('on')}},500)}
+ if(k!==htNow){htNow=k;chimeDue=!!(h&&h[3]);HT.classList.remove('on');if(k)setTimeout(()=>{if(htNow===k){const tgt=!!h[3];$('#ht').innerHTML=k.replace(/\s*―\s*\{d\}.*$/,'').replace('{d}','')+`<small>${MOB?'スマホを動かして':'ドラッグして'}${tgt?'、矢印の方へ':'、まわりを見わたして'}</small>`;HT.classList.add('on')}},500)}
  const tg=h&&h[3]?h[3]():null;if(!tg){AR.classList.remove('on');return}
  tmpV.copy(tg.p).project(tg.c);const behind=tmpV.z>1;let x=tmpV.x,y=tmpV.y;if(behind){x=-x;y=-y}
- const on=!behind&&Math.abs(x)<.82&&Math.abs(y)<.8;if(on){AR.classList.remove('on');HT.classList.remove('on');return}
+ if(chimeDue){chimeDue=false;chime(behind?Math.sign(x||1):x)}const on=!behind&&Math.abs(x)<.82&&Math.abs(y)<.8;if(on){AR.classList.remove('on');HT.classList.remove('on');return}
  if(htNow===k&&!HT.classList.contains('on'))HT.classList.add('on');
  const m=Math.max(Math.abs(x)/.84,Math.abs(y)/.62,1e-6);x/=m;y/=m;const W=innerWidth,H=innerHeight;
  AR.style.transform=`translate(${(x+1)/2*W-40}px,${(1-y)/2*H-30}px)`;AR.style.width='80px';AR.querySelector('i').style.transform=`rotate(${Math.atan2(-y,x)}rad)`;AR.querySelector('span').textContent=tg.n||'';AR.classList.add('on')}
@@ -292,16 +305,17 @@ const BEATS=[
  {day:'',name:'はじめに',dur:44,enter(){show({deep:1,prim:1});PRIM.u.uK.value=0;DEEP.u.uLight.value=0;STAR.u.uFade.value=0;MW.material.uniforms.k.value=0;GAL.u.uA.value=0;mist.material.opacity=0},
   lines:[[4,'1:1'],[16,'1:2']],
   looks:[[28,38,'やみが淵のおもてに ― {d}見わたしてみて']],
-  up(t,dt){const p=V3(0,-3000+6,40-t*1.4);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));fadeTo(ss(0,6,t)*1,'in');
+  up(t,dt){if(t>9.5&&t<14&&once('title'))titleCard(true);if(t>14.5&&once('title2'))titleCard(false);const p=V3(0,-3000+6,40-t*1.4);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));fadeTo(ss(0,6,t)*1,'in');
    spirit.material.opacity=ss(13,20,t)*.3;const a=t*.18;DEEP.u.uL.value.set(Math.sin(a)*60,-3000+5,-120+Math.cos(a*.7)*40-t*1.4);spirit.position.set(Math.sin(a)*60,5,-120+Math.cos(a*.7)*40-t*1.4);DEEP.u.uLI.value=ss(13,20,t);mist.material.opacity=ss(4,14,t)*.22}},
  {day:'第一日',name:'光',dur:72,enter(){show({deep:1});lOn=1;STAR.u.uFade.value=0;Object.assign(COS,{});COS.u.uE.value=0;COS.u.uB.value=0;COS.u.uG.value=0;COS.u.uX.value=.55;COS.f.uFog.value=1;COS.f.uTemp.value=1;COS.f.uCmb.value=0;spirit.material.opacity=.3;DEEP.u.uLight.value=0;burst.material.opacity=0},
   lines:[[11,'1:3'],[20,'1:4'],[46,'1:5']],
   notes:[[11.5,19,'誕生直後の宇宙|まぶしい光と熱に満ちていた（約138億年前）'],[19.5,29,'宇宙の晴れ上がり|誕生から約38万年。光がまっすぐ進めるようになった'],[30,40,'最初の星|誕生から1〜2億年ほどで、闇の中に星がともりはじめた'],
    [41,52,'銀河の誕生|星は集まって銀河に、銀河は網の目のようにつながっていく'],[53,62,'宇宙の大規模構造|観測できる宇宙には、数千億個以上の銀河があると考えられている'],[62.5,71,'|わたしたちの天の川銀河も、この中のひとつ']],
   looks:[[12.5,19,'光に包まれています ― {d}見わたしてみて'],[31,41,'あちこちで星が生まれています ― {d}見わたして']],
-  up(t,dt){const cos=t>=10.6;show(cos?{cos:1}:{deep:1});lOn=cos?0:1;
+  data(t){if(t<10.6)return'';const y=t<26?lgi(3.2e-8,3.8e5,ss(10.6,26,t)):t<40?lgi(3.8e5,2e8,ss(26,40,t)):lgi(2e8,1.38e10,ss(40,62,t));return '宇宙誕生から|'+fmtAge(y)},
+  up(t,dt){if(t>1.2&&once('hush'))hushMusic(true,3);if(t>9.6&&once('boom')){boom();hushMusic(false,2)}const cos=t>=10.6;show(cos?{cos:1}:{deep:1});lOn=cos?0:1;
    if(!cos){const p=V3(0,-3000+6,-22-t*.6);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,.25,-20))));
-    if(t>2&&t<9)big('「光あれ」');else big('');DEEP.u.uLI.value=1-ss(9,10.5,t);spirit.material.opacity=.3*(1-ss(9,10.5,t));
+    if(t>4.6&&t<9.2)big('「光あれ」');else big('');DEEP.u.uLI.value=1-ss(9,10.5,t);spirit.material.opacity=.3*(1-ss(9,10.5,t));
     const b=ss(9,10.2,t);burst.material.opacity=b*.9;burst.scale.setScalar(20+Math.pow(ss(9,10.6,t),2)*900);DEEP.u.uLight.value=ss(9.6,10.6,t)}
    else big('');
    flash.style.opacity=(ss(9.6,10.6,t)*(1-ss(10.9,13.5,t))).toFixed(3);
@@ -313,17 +327,17 @@ const BEATS=[
    const spin=ss(60,72,t)*.35;rig.cp.copy(dir).multiplyScalar(dd).applyAxisAngle(V3(0,1,0),spin);
    const qi=lookAtQ(V3(),fw.clone().applyAxisAngle(V3(0,1,0),Math.sin(t*.05)*.2)),qo=lookAtQ(rig.cp,V3());rig.cq.copy(new THREE.Quaternion().slerpQuaternions(qi,qo,ss(44,52,t)));
    fadeTo(1-ss(69,72,t),'')}},
- {day:'第二日',name:'おおぞら',dur:42,enter(){show({earth:1,prim:1});EU.uLit.value=0;EU.uAmb.value=.32;EU.uLand.value=0;EU.uGreen.value=0;EU.uVapor.value=1;EU.uCloud.value=0;EU.uAtmo.value=0;PRIM.u.uDiv.value=0;PRIM.u.uK.value=.05},
+ {day:'第二日',name:'おおぞら',dur:42,data(t){return t>2?'いまから|約46億年前':''},enter(){show({earth:1,prim:1});EU.uLit.value=0;EU.uAmb.value=.32;EU.uLand.value=0;EU.uGreen.value=0;EU.uVapor.value=1;EU.uCloud.value=0;EU.uAtmo.value=0;PRIM.u.uDiv.value=0;PRIM.u.uK.value=.05},
   lines:[[3,'1:6'],[14,'1:7'],[28,'1:8']],
   notes:[[4,13,'原始の地球|およそ46億年前。厚い水蒸気の大気に包まれていた'],[15,27,'海と大気|地表が冷えると水蒸気は雨となって海をつくり、空には大気の層が残った']],
   up(t){const ang=-.6+t*.012,dist=ER*(3.6-ss(0,40,t)*.9),p=V3(Math.sin(ang)*dist,ER*.55,Math.cos(ang)*dist);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,V3(0,-ER*.1,0)));
    EU.uVapor.value=1-ss(12,26,t);EU.uCloud.value=ss(14,26,t)*.8;EU.uAtmo.value=ss(16,30,t);PRIM.u.uK.value=.05-ss(20,36,t)*.03;fadeTo(ss(0,3,t)*(1-ss(39,42,t)),'')}},
- {day:'第三日',name:'陸と海、草木',dur:55,enter(){show({earth:1,prim:1});EU.uVapor.value=0;EU.uCloud.value=.45;EU.uAtmo.value=1;EU.uLit.value=0;PRIM.u.uK.value=.06},
+ {day:'第三日',name:'陸と海、草木',dur:55,data(t){return t<2?'':t<26?'いまから|約40億年前':'いまから|約4億7千万年前'},enter(){show({earth:1,prim:1});EU.uVapor.value=0;EU.uCloud.value=.45;EU.uAtmo.value=1;EU.uLit.value=0;PRIM.u.uK.value=.06},
   lines:[[3,'1:9'],[15,'1:10'],[27,'1:11'],[44,'1:13']],
   notes:[[6,20,'陸と海|いまの地球の表面は、約7割が海、約3割が陸'],[28,42,'緑の陸地|陸に植物が広がりはじめたのは、およそ4億7千万年前']],
   up(t){const ang=.2+t*.03,dist=ER*2.7,p=V3(Math.sin(ang)*dist,ER*.85,Math.cos(ang)*dist);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,V3(0,0,0)));
    EU.uLand.value=ss(5,20,t);EU.uGreen.value=ss(27,41,t);fadeTo(ss(0,3,t)*(1-ss(52,55,t)),'')}},
- {day:'第四日',name:'太陽と月と星',dur:76,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,prim:1,sun:1,moon:1});EU.uLand.value=1;EU.uGreen.value=1;EU.uCloud.value=.55;EU.uLit.value=0;sunU.uOn.value=0;moonU.uOn.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=-3;sC.position.set(0,0,0);labels(false);MW.material.uniforms.k.value=0},
+ {day:'第四日',name:'太陽と月と星',dur:76,data(t){if(t<40)return'';const pc=sC.position.length();return '地球から|'+(pc<.002?fmtKm(rig.lp.length()*1000):fmtLy(pc*3.2616))},enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,prim:1,sun:1,moon:1});EU.uLand.value=1;EU.uGreen.value=1;EU.uCloud.value=.55;EU.uLit.value=0;sunU.uOn.value=0;moonU.uOn.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=-3;sC.position.set(0,0,0);labels(false);MW.material.uniforms.k.value=0},
   lines:[[3,['1:14','1:15']],[27.5,'1:16'],[41,['1:17','1:18']],[66,'1:19']],
   notes:[[8,17,'太陽|地球から約1億5千万km。直径は地球の約109倍'],[19,27,'月|地球から約38万km。直径は地球の約4分の1'],[29,40,'星|ここに見えるのは、実際に観測された約11万個の星（位置・明るさ・色）'],[52,66,'オリオン座の方へ|約1,000光年、本物の星々のあいだを進む']],
   looks:[[7,17,'太陽がともりました ― {d}','sun'],[18.5,27,'月が現れました ― {d}','moon'],[28,38,'空いっぱいの星を {d}見わたしてみて'],[54,64,'星々のあいだを進んでいます ― {d}見わたして']].map(l=>{const k=l[3];if(k==='sun')l[3]=()=>({c:lC,p:sunMesh.position,n:'太陽'});else if(k==='moon')l[3]=()=>({c:lC,p:moon.position,n:'月'});return l}),
@@ -340,10 +354,10 @@ const BEATS=[
  {day:'第五日',name:'海の生き物と鳥',dur:54,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});labels(false);sC.position.set(0,0,0);STAR.u.uRev.value=14;MW.material.uniforms.k.value=.9;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1},
   lines:[[3,'1:20'],[13,'1:21'],[33.5,'1:22'],[46,'1:23']],
   up(t){const a=.4+t*.004,dist=ER*(1.35-ss(0,40,t)*.28),p=V3(Math.sin(a)*dist,ER*.25,Math.cos(a)*dist);const tg=V3(Math.sin(a+.5)*ER,0,Math.cos(a+.5)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(51,54,t)),'')}},
- {day:'第六日',name:'地の獣と人',dur:66,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1})},
+ {day:'第六日',name:'地の獣と人',dur:68,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1})},
   lines:[[3,'1:24'],[21.5,'1:27'],[33.5,'1:28'],[50,'1:31']],
-  up(t){const a=2.2+t*.004,dist=ER*(1.3-ss(0,50,t)*.2),p=V3(Math.sin(a)*dist,ER*.45,Math.cos(a)*dist);const tg=V3(Math.sin(a+.6)*ER,ER*.2,Math.cos(a+.6)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(63,66,t)),'')}},
- {day:'第七日',name:'安息',dur:82,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});sC.position.set(0,0,0);GAL.u.uA.value=0;LG.u.uA.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=14;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1;lbSet=''},
+  up(t){const a=2.2+t*.004,dist=ER*(1.3-ss(0,50,t)*.2),p=V3(Math.sin(a)*dist,ER*.45,Math.cos(a)*dist);const tg=V3(Math.sin(a+.6)*ER,ER*.2,Math.cos(a+.6)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(65,68,t)),'')}},
+ {day:'第七日',name:'安息',dur:82,data(t){if(t<3)return'';const pc=sC.position.length();return '地球から|'+(pc<.002?fmtKm(rig.lp.length()*1000):fmtLy(pc*3.2616))},enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});sC.position.set(0,0,0);GAL.u.uA.value=0;LG.u.uA.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=14;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1;lbSet=''},
   lines:[[6,'2:1'],[30,'2:2'],[58,'2:3']],
   notes:[[16,27,'太陽の居場所|太陽は、天の川銀河の中心から約2万6千光年のところをまわっている'],[29,40,'天の川銀河|直径およそ10万光年。数千億個の星の集まり'],[41,51,'大マゼラン雲・小マゼラン雲|天の川銀河のそばをめぐる小さな銀河（約16万・20万光年）'],
    [52,64,'アンドロメダ銀河|約250万光年先にある、となりの大きな渦巻き銀河'],[66,78,'局部銀河群|天の川銀河とアンドロメダ銀河を中心とする、数十の銀河の集まり']],
@@ -368,9 +382,24 @@ function fadeTo(v){fade.style.opacity=(1-clamp(v,0,1)).toFixed(3)}
 /* ---------- 音楽（日ごとの曲を、場面に合わせて切りかえる）
    Ben Burnes「BB_2HTC Samples Vol 4」のパッド音（CC0）を重ねて作曲 ---------- */
 let AC=null,sndOn=true,master=null,cur=null;const BUF={};
-function audioStart(){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=sndOn?.9:0;master.connect(AC.destination);load(0);load(1)}catch(e){}}
+let mus=null,nar=null,duck=0;const NB={};
+function audioStart(){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=sndOn?.9:0;master.connect(AC.destination);
+ mus=AC.createGain();mus.connect(master);nar=AC.createGain();nar.gain.value=1.15;nar.connect(master);load(0);load(1);preN(0)}catch(e){}}
+/* ナレーション（聖句の朗読）：あらかじめ読みこみ、話すあいだは音楽を下げる */
+function nbuf(id){if(!AC)return null;return NB[id]||(NB[id]=fetch(`audio/n/${id}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null))}
+function preN(i){if(NARR&&NARR[i])NARR[i].forEach(q=>nbuf(q.a));if(NARR&&NARR[i+1])NARR[i+1].slice(0,2).forEach(q=>nbuf(q.a))}
+let speaking=0;async function speak(id){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(nar);s.start();speaking++;
+ const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.4,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(1,u+.6,.9)}}}
+/* 音の演出：静けさ（大事な瞬間の前に音楽をしずめる）、光の一撃、見わたす合図の澄んだ音（その方向から聞こえる） */
+function hushMusic(on,sec=1.5){if(!AC)return;const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?.06:1,t,on?sec/3:sec/4)}
+function boom(){if(!AC||!sndOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+3.5);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+5);o.connect(g).connect(master);o.start(t);o.stop(t+5.2);
+ const n=AC.createBufferSource(),nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);
+ n.buffer=nb;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(200,t+3);const ng=AC.createGain();ng.gain.value=.35;n.connect(f).connect(ng).connect(master);n.start(t)}
+function chime(pan){if(!AC||!sndOn)return;const t=AC.currentTime,p=AC.createStereoPanner?AC.createStereoPanner():null;const out=p||master;if(p){p.pan.value=clamp(pan,-1,1);p.connect(master)}
+ for(const[fq,k]of[[880,1],[1318.5,.55],[1760,.3]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07*k,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+2.6);o.connect(g).connect(out);o.start(t);o.stop(t+2.7)}}
 function load(i){if(!AC||BUF[i]||i>7)return BUF[i];return BUF[i]=fetch(`audio/d${i}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null)}
-function voice(buf,off,t){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g).connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(off>0?1.2:3));s.start(t,off);return{s,g}}
+function voice(buf,off,t){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g).connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(off>0?1.2:3));s.start(t,off);return{s,g}}
 async function cue(i){if(!AC)return;const my=i;const buf=await load(i);load(i+1);if(!buf||bi!==my)return;const t=AC.currentTime;
  if(cur){const o=cur;clearTimeout(o.tm);for(const v of o.vs){v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+2.5);v.s.stop(t+2.6)}}
  const me={vs:[],tm:0};cur=me;let off=Math.min(bt,buf.duration-8);
@@ -382,7 +411,7 @@ $('#bSnd').onclick=()=>{sndOn=!sndOn;$('#sw').style.opacity=sndOn?1:.15;if(maste
 /* ---------- すすめかた ---------- */
 let bi=-1,bt=0,run=false;const TLN=['序','一','二','三','四','五','六','七'];const tl=$('#tl'),dots=tl;
 BEATS.forEach((b,k)=>{const e=document.createElement('button');e.style.flexGrow=b.dur;e.innerHTML=`<em></em>${TLN[k]}`;e.setAttribute('aria-label',(b.day||'はじめに')+'へ');e.onclick=()=>{if(!run)return;fadeTo(0);setTimeout(()=>go(k),250)};tl.appendChild(e)});
-function go(i){hush();$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
+function go(i){ONCE.clear();titleCard(false);hush();preN(i);if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(1,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
  [...tl.children].forEach((d,k)=>{d.className=k<i?'done':k===i?'now':'';d.firstChild.style.width=k<i?'100%':'0'});document.body.classList.toggle('fin',false)}
 $('#bNext').onclick=()=>{if(bi<BEATS.length-1){fadeTo(0);setTimeout(()=>go(bi+1),300)}};
 $('#again').onclick=()=>{$('#end').classList.remove('on');STAR.u.uFade.value=1;GAL.u.uA.value=0;go(0)};
@@ -394,7 +423,7 @@ $('#load').textContent='星を読みこんでいます…';loadStars().then(()=>
 const clock=new THREE.Clock();
 function frame(){const dt=Math.min(clock.getDelta(),.05);const T=clock.elapsedTime;
  EU.uT.value=T;DEEP.u.uT.value=T;PRIM.u.uT.value=T;sunU.uT.value=T;
- if(run&&bi>=0){bt+=dt;const b=BEATS[bi];updVerse(bt);updNote(b,bt);tl.children[bi].firstChild.style.width=(clamp(bt/b.dur,0,1)*100).toFixed(2)+'%';
+ if(run&&bi>=0){bt+=dt;const b=BEATS[bi];updVerse(bt);updNote(b,bt);updData(b,bt);tl.children[bi].firstChild.style.width=(clamp(bt/b.dur,0,1)*100).toFixed(2)+'%';
   b.up(bt,dt);if(bt>=b.dur&&bi<BEATS.length-1)go(bi+1)}
  else{/* はじめの画面のうしろ：闇の淵 */const p=V3(0,-3000+6,40-T*.6);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));show({deep:1});DEEP.u.uLI.value=0;fade.style.opacity=.6}
  /* 太陽の向き（地球を照らす） */EU.uSun.value.copy(SD);

@@ -19,12 +19,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ことば */
 #verse{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88vw,620px);text-align:center;pointer-events:none;z-index:5}
-#verse p{font-size:clamp(14.5px,3.75vw,19px);line-height:2.05;letter-spacing:.14em;font-weight:500;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);opacity:0;filter:blur(5px);transform:translateY(5px);transition:opacity 1s ease,filter 1s ease,transform 1s ease}
+#verse p{font-size:clamp(13px,3.4vw,16.5px);line-height:2.05;letter-spacing:.17em;font-weight:500;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);opacity:0;filter:blur(5px);transform:translateY(5px);transition:opacity 1s ease,filter 1s ease,transform 1s ease}
 #verse p.on{opacity:.96;filter:none;transform:none}
 #verse small{display:block;margin-top:.9em;font:400 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.32em;opacity:.5}
 #verse small::before{content:'';display:block;width:18px;height:1px;margin:0 auto 1em;background:rgba(246,231,193,.55)}
+ /* 章のタイトル */
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;z-index:5;opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 24px rgba(0,0,0,.9)}
+#card.on{opacity:1}
+#card b{font-weight:500;font-size:clamp(24px,6.6vw,40px);letter-spacing:.6em;margin-right:-.6em}
+#card b.t{font-weight:700;font-size:clamp(34px,10vw,68px);letter-spacing:.42em;margin-right:-.42em;background:linear-gradient(180deg,#fffaf0,#e3cf98);-webkit-background-clip:text;background-clip:text;color:transparent}
+#card i{width:0;height:1px;background:linear-gradient(90deg,transparent,#e9d8a6,transparent);transition:width 2.4s ease .3s}
+#card.on i{width:min(46vw,260px)}
+#card span{font-size:clamp(12px,3.2vw,15px);letter-spacing:.5em;margin-right:-.5em;opacity:.8}
+/* 時間と距離の表示 */
+#data{position:fixed;left:16px;top:calc(62px + env(safe-area-inset-top));z-index:5;pointer-events:none;font:300 15px/1.2 system-ui,-apple-system,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#f3ead6;opacity:0;transition:opacity 1s;text-shadow:0 0 8px #000}
+#data.on{opacity:.85}
+#data b{display:block;font-weight:400;font-size:9px;letter-spacing:.35em;color:#cdb98a;margin-bottom:4px}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 120% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.42) 100%)}
 /* 宇宙のいま（科学の注） */
-#note{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);width:min(86vw,560px);text-align:center;pointer-events:none;z-index:5;font:400 11px/1.8 system-ui,-apple-system,sans-serif;letter-spacing:.16em;color:#e8dfc8;opacity:0;transition:opacity 1.2s;text-shadow:0 0 8px #000,0 0 3px #000,0 0 16px rgba(0,0,0,.8)}
+#note{position:fixed;left:50%;top:calc(108px + env(safe-area-inset-top));transform:translateX(-50%);width:min(86vw,560px);text-align:center;pointer-events:none;z-index:5;font:400 11px/1.8 system-ui,-apple-system,sans-serif;letter-spacing:.16em;color:#e8dfc8;opacity:0;transition:opacity 1.2s;text-shadow:0 0 8px #000,0 0 3px #000,0 0 16px rgba(0,0,0,.8)}
 #note.on{opacity:.72}
 #note b{display:block;font-weight:500;font-size:9px;letter-spacing:.4em;color:#cdb98a;margin-bottom:2px}
 /* 見わたす誘い */
@@ -90,6 +103,9 @@ body.fin #tl{opacity:0;pointer-events:none}
  <button id="bSnd" aria-label="音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sw" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
  <button id="bNext" aria-label="つぎの日へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
 </div></div>
+<div id="vig"></div>
+<div id="card"></div>
+<div id="data"></div>
 <div id="note"></div>
 <div id="hint"><svg viewBox="0 0 32 32" fill="none" stroke="#f6e7c1" stroke-width="1.5" stroke-linecap="round"><rect x="10" y="5" width="12" height="22" rx="2.5"/><path d="M4 12c-2 3-2 5 0 8M28 12c2 3 2 5 0 8"/></svg><span id="ht"></span></div>
 <div id="arw"><i></i><span></span></div>
@@ -98,11 +114,11 @@ body.fin #tl{opacity:0;pointer-events:none}
  <h1>天地創造</h1>
  <p class="sub">宇宙にダイブする七日間</p>
  <button id="go">はじめる</button>
- <p class="note">スマホを動かすと、まわりを見わたせます（パソコンはドラッグ）<br>音が出ます　約6分</p>
+ <p class="note">スマホを動かすと、まわりを見わたせます（パソコンはドラッグ）<br>音とナレーションが出ます　約8分</p>
  <p class="load" id="load"></p>
 </div>
 <div id="end"><button id="again">もう一度</button></div>
-<p id="credit">聖書：口語訳（日本聖書協会 1955年）／ 星：HYGデータベース（CC BY-SA 4.0）／ 地球：NASA ／ 天の川：NASA ／ 月・太陽：Solar System Scope（CC BY 4.0）</p>
+<p id="credit">聖書：口語訳（日本聖書協会 1955年）／ 星：HYGデータベース（CC BY-SA 4.0）／ 地球：NASA ／ 天の川：NASA ／ 月・太陽：Solar System Scope（CC BY 4.0）／ 朗読の声：Style-Bert-VITS2 JVNVモデル（JVNVコーパス、CC BY-SA 4.0）</p>
 <script type="module" src="./main.js"></script>
 </body>
 </html>
