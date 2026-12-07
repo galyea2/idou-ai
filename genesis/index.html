@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>天地創造 ― 宇宙にダイブする七日間</title>
+<meta name="description" content="旧約聖書・創世記1章の天地創造を、本物の星々の宇宙の中で体験する。">
+<meta property="og:title" content="天地創造 ― 宇宙にダイブする七日間">
+<meta property="og:description" content="「光あれ」。創世記1章の七日間を、本物の星々の宇宙の中で。">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#f6f1e7;font-family:"Shippori Mincho","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-font-smoothing:antialiased;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ことば */
+#verse{position:fixed;left:50%;bottom:calc(13vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,760px);text-align:center;pointer-events:none;z-index:5}
+#verse p{font-size:clamp(17px,4.6vw,27px);line-height:1.95;letter-spacing:.08em;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.9);opacity:0;transition:opacity 1.6s ease;font-weight:500}
+#verse p.on{opacity:1}
+#verse small{display:block;margin-top:.55em;font-size:.55em;letter-spacing:.2em;opacity:.62}
+#big{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+#big p{font-size:clamp(30px,9vw,64px);letter-spacing:.3em;font-weight:700;opacity:0;transition:opacity 1.2s ease;text-shadow:0 0 30px rgba(0,0,0,.8)}
+#big p.on{opacity:1}
+
+/* 日の表示・操作 */
+#hud{position:fixed;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;z-index:6;opacity:0;transition:opacity 1s}
+#hud.on{opacity:1}
+#day{font-size:14px;letter-spacing:.35em;opacity:.8}
+.ctl{display:flex;gap:8px}
+.ctl button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ctl svg{width:18px;height:18px}
+#dots{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;z-index:6;opacity:0;transition:opacity 1s}
+#dots.on{opacity:.75}
+#dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:.6s}
+#dots i.now{background:#f6e7c1;box-shadow:0 0 8px #f6e7c1}
+#dots i.done{background:rgba(246,231,193,.55)}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:4}
+#labels span{position:absolute;font-size:12px;letter-spacing:.12em;color:#e9e2ff;opacity:.85;transform:translate(10px,-50%);white-space:nowrap;text-shadow:0 0 6px #000}
+
+/* はじめ */
+#start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,30px);text-align:center;background:radial-gradient(ellipse at 50% 60%,rgba(40,34,70,.35),#000 70%);transition:opacity 1.6s}
+#start.off{opacity:0;pointer-events:none}
+#start h1{font-size:clamp(44px,13vw,96px);letter-spacing:.32em;margin-right:-.32em;font-weight:700;background:linear-gradient(180deg,#fffaf0,#e9d8a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#start .sub{font-size:clamp(14px,3.8vw,19px);letter-spacing:.3em;opacity:.8}
+#go{margin-top:8px;padding:16px 44px;border-radius:999px;border:1px solid rgba(246,231,193,.6);font-size:clamp(17px,4.6vw,21px);letter-spacing:.3em;background:rgba(246,231,193,.06);box-shadow:0 0 40px rgba(246,231,193,.15)}
+#go:hover{background:rgba(246,231,193,.14)}
+#start .note{font-size:12px;letter-spacing:.12em;opacity:.55;line-height:1.9}
+#start .load{font-size:12px;letter-spacing:.2em;opacity:.5;height:1em}
+#end{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(14vh + env(safe-area-inset-bottom));gap:14px;opacity:0;pointer-events:none;transition:opacity 2s}
+#end.on{opacity:1;pointer-events:auto}
+#end button{padding:13px 34px;border-radius:999px;border:1px solid rgba(246,231,193,.55);letter-spacing:.25em;background:rgba(0,0,0,.35)}
+#credit{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:9.5px;opacity:.42;letter-spacing:.04em;z-index:11;pointer-events:none;font-family:system-ui,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="big"><p id="bigp"></p></div>
+<div id="verse"><p id="vp"></p></div>
+<div id="hud"><span id="day"></span><div class="ctl">
+ <button id="bSnd" aria-label="音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sw" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+ <button id="bNext" aria-label="つぎの日へ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
+</div></div>
+<div id="dots"></div>
+<div id="start">
+ <h1>天地創造</h1>
+ <p class="sub">宇宙にダイブする七日間</p>
+ <button id="go">はじめる</button>
+ <p class="note">スマホを動かすと、まわりを見わたせます（パソコンはドラッグ）<br>音が出ます　約6分</p>
+ <p class="load" id="load"></p>
+</div>
+<div id="end"><button id="again">もう一度</button></div>
+<p id="credit">聖書：口語訳（日本聖書協会 1955年）／ 星：HYGデータベース（CC BY-SA 4.0）／ 地球：NASA ／ 天の川：NASA ／ 月・太陽：Solar System Scope（CC BY 4.0）</p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
