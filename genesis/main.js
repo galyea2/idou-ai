@@ -384,12 +384,12 @@ function fadeTo(v){fade.style.opacity=(1-clamp(v,0,1)).toFixed(3)}
 let AC=null,sndOn=true,master=null,cur=null;const BUF={};
 let mus=null,nar=null,duck=0;const NB={};
 function audioStart(){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=sndOn?.9:0;master.connect(AC.destination);
- mus=AC.createGain();mus.connect(master);nar=AC.createGain();nar.gain.value=1.15;nar.connect(master);load(0);load(1);preN(0)}catch(e){}}
+ mus=AC.createGain();mus.connect(master);nar=AC.createGain();nar.gain.value=.9;nar.connect(master);load(0);load(1);preN(0)}catch(e){}}
 /* ナレーション（聖句の朗読）：あらかじめ読みこみ、話すあいだは音楽を下げる */
 function nbuf(id){if(!AC)return null;return NB[id]||(NB[id]=fetch(`audio/n/${id}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null))}
 function preN(i){if(NARR&&NARR[i])NARR[i].forEach(q=>nbuf(q.a));if(NARR&&NARR[i+1])NARR[i+1].slice(0,2).forEach(q=>nbuf(q.a))}
 let speaking=0;async function speak(id){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(nar);s.start();speaking++;
- const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.4,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(1,u+.6,.9)}}}
+ const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.3,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(1,u+.6,.9)}}}
 /* 音の演出：静けさ（大事な瞬間の前に音楽をしずめる）、光の一撃、見わたす合図の澄んだ音（その方向から聞こえる） */
 function hushMusic(on,sec=1.5){if(!AC)return;const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?.06:1,t,on?sec/3:sec/4)}
 function boom(){if(!AC||!sndOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+3.5);
