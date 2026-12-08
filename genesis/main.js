@@ -183,7 +183,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000,1,1).rotateX(-PI/2)
  fragmentShader:`uniform float uT,uLI,uLight;uniform vec3 uL;varying vec3 vW;${NOISE}
  void main(){vec2 p=vW.xz;float e=.12;float h0=fbm(p*.06+vec2(uT*.03,uT*.02)),hx=fbm((p+vec2(e,0.))*.06+vec2(uT*.03,uT*.02)),hz=fbm((p+vec2(0.,e))*.06+vec2(uT*.03,uT*.02));
   vec3 N=normalize(vec3((h0-hx)*3.,1.,(h0-hz)*3.));vec3 Vd=normalize(cameraPosition-vW);vec3 Ld=normalize(uL-vW);float dist=length(uL-vW);
-  float sp=pow(max(dot(reflect(-Ld,N),Vd),0.),60.)*uLI*1.6/(1.+dist*.03);float fr=pow(1.-max(dot(N,Vd),0.),4.);
+  float sp=pow(max(dot(reflect(-Ld,N),Vd),0.),110.)*uLI*.55/(1.+dist*.05);float fr=pow(1.-max(dot(N,Vd),0.),4.);
   vec3 c=vec3(.004,.007,.012)+sp*vec3(.85,.9,1.)+fr*vec3(.02,.025,.035)*(1.+uLight*1.2)+uLight*vec3(.9,.72,.45)*(.006+fr*.05);float fog=exp(-length(vW.xz-cameraPosition.xz)*.0035);
   gl_FragColor=vec4(mix(uLight*vec3(.9,.72,.45)*.035,c,fog),1.);}`}));
 deep.add(water);
@@ -191,6 +191,16 @@ deep.add(water);
 const spirit=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,color:new THREE.Color(.5,.62,1)}));spirit.scale.setScalar(7);deep.add(spirit);
 const mist=(()=>{const N=1400,p=new Float32Array(N*3);for(let i=0;i<N;i++){p[i*3]=(Math.random()-.5)*600;p[i*3+1]=Math.random()*40;p[i*3+2]=-Math.random()*700+120}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
  const m=new THREE.PointsMaterial({size:5,map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:new THREE.Color(.09,.11,.16)});const pts=new THREE.Points(g,m);deep.add(pts);return pts})();
+/* 霊の光のあとに続く、かすかな光の粒と、水面にひろがる波紋（まわり360度をめぐる） */
+const wisps=[...Array(14)].map((_,i)=>{const w=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,color:new THREE.Color(.45,.58,1)}));w.scale.setScalar(2.4-i*.12);deep.add(w);return w});
+const ringTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,90,128,128,127);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(200,220,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)})();
+const rings=[...Array(7)].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:ringTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:new THREE.Color(.35,.45,.8)}));m.position.y=.05;m.userData.t=-9;deep.add(m);return m});
+let ringK=0,ringLast=0;const SPIRIT=V3();
+function spiritUp(t,cam,R0,on){const a=t*.2,h=3.2+Math.sin(t*.63)*1.4;SPIRIT.set(cam.x+Math.sin(a)*R0,h,cam.z-Math.cos(a)*R0);spirit.position.copy(SPIRIT);spirit.material.opacity=on*.34;spirit.scale.setScalar(6+Math.sin(t*1.7)*.8);
+ DEEP.u.uL.value.set(SPIRIT.x,-3000+SPIRIT.y,SPIRIT.z);DEEP.u.uLI.value=on;
+ wisps.forEach((w,i)=>{const b=a-(i+1)*.045,hh=3.2+Math.sin((t-(i+1)*.22)*.63)*1.4;w.position.set(cam.x+Math.sin(b)*R0,hh+Math.sin(t*2+i)*.25,cam.z-Math.cos(b)*R0);w.material.opacity=on*.2*(1-i/14)});
+ if(on>.2&&t-ringLast>1.1){ringLast=t;const r=rings[ringK++%rings.length];r.position.set(SPIRIT.x,.05,SPIRIT.z);r.userData.t=t}
+ rings.forEach(r=>{const u=(t-r.userData.t)/6;if(u<0||u>1){r.material.opacity=0;return}r.scale.setScalar(2+u*26);r.material.opacity=on*.22*(1-u)*Math.min(1,u*8)})}
 /* 光あれ：はじまりの光の球、そして光とやみの分かれ */
 const burst=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));burst.position.set(0,12,-260);deep.add(burst);
 const PRIM={u:{uK:{value:0},uSplit:{value:V3(1,0,0)},uT:{value:0},uDiv:{value:0}}};
@@ -247,6 +257,20 @@ const COS={on:false,R:300,u:{uE:{value:0},uB:{value:0},uX:{value:1},uPx:{value:R
  fog.renderOrder=10;fog.frustumCulled=false;fog.onBeforeRender=(r,s,c)=>fog.position.copy(c.position);cS.add(fog);COS.nodes=nodes}
 const pc=new RenderPass(cS,cC);pc.clear=false;pc.clearDepth=true;pc.enabled=false;comp.insertPass(pc,1);CAMS.push(cC);resize();
 
+/* 原始の地球のまわり：まだ多くの岩や塵が飛びかい、流れ星がまわり中を横切る */
+const ROCK={on:0,g:new THREE.Group()};lS.add(ROCK.g);ROCK.g.visible=false;
+{const N=MOB?1400:2600,p=new Float32Array(N*3),c=new Float32Array(N*3);for(let i=0;i<N;i++){const z=Math.random()*2-1,a=Math.random()*PI*2,r=Math.sqrt(1-z*z),d=ER*(1.8+Math.pow(Math.random(),.7)*12);p.set([Math.cos(a)*r*d,z*d*.6,Math.sin(a)*r*d],i*3);const k=.18+Math.random()*.3;c.set([k,k*.8,k*.62],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ ROCK.dust=new THREE.Points(g,new THREE.PointsMaterial({size:2.2,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));ROCK.g.add(ROCK.dust);
+ const M=26,lp=new Float32Array(M*6),lc=new Float32Array(M*6);const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
+ ROCK.lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));ROCK.lines.frustumCulled=false;ROCK.g.add(ROCK.lines);
+ ROCK.m=[...Array(M)].map(()=>({t:-Math.random()*4,life:1,p:V3(),v:V3()}))}
+function rocksUp(t,dt,on){ROCK.g.visible=on>.01;if(!ROCK.g.visible)return;ROCK.dust.material.opacity=on*.5;ROCK.dust.rotation.y+=dt*.01;
+ const cam=lC.position,P=ROCK.lines.geometry.attributes.position,C=ROCK.lines.geometry.attributes.color;
+ ROCK.m.forEach((m,i)=>{m.t+=dt;if(m.t>m.life){/* 見る人のまわり、あらゆる方向に */const z=Math.random()*2-1,a=Math.random()*PI*2,r=Math.sqrt(1-z*z);m.p.set(Math.cos(a)*r,z,Math.sin(a)*r).multiplyScalar(ER*(2+Math.random()*5)).add(cam);
+   m.v.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(ER*(1.2+Math.random()*1.6));m.t=0;m.life=1.2+Math.random()*1.8}
+  const u=m.t/m.life,f=Math.sin(PI*Math.min(1,u))*on*(m.t>=0?1:0),h=m.p.clone().addScaledVector(m.v,m.t),tl=h.clone().addScaledVector(m.v,-.35);
+  P.setXYZ(i*2,h.x,h.y,h.z);P.setXYZ(i*2+1,tl.x,tl.y,tl.z);C.setXYZ(i*2,1*f,.86*f,.7*f);C.setXYZ(i*2+1,0,0,0)});P.needsUpdate=true;C.needsUpdate=true}
 /* ---------- ことば ---------- */
 let G={};fetch('data/gen1.json').then(r=>r.json()).then(j=>G=j);
 const vp=$('#vp'),bp=$('#bigp');
@@ -261,7 +285,7 @@ function plan(b){VQ=[];if(NARR&&NARR[bi]){VQ=NARR[bi].map(q=>({s:q.s,e:q.e,a:q.a
  const ref='創世記 '+(a===z?a:a+'〜'+(a.split(':')[0]===z.split(':')[0]?z.split(':')[1]:z));let s0=Math.max(t,end+.9);
  for(const c of chunks(txt,mx)){const d=1.8+c.length/6.2;VQ.push({s:s0,e:s0+d,h:c+`<small>${ref}</small>`});end=s0+d;s0=end+.9}}vNow=-1}
 function updVerse(t){if(!VQ.length&&BEATS[bi].lines.length&&(NARR||G['1:1']))plan(BEATS[bi]);let k=VQ.findIndex(q=>t>=q.s&&t<q.e);if(k===vNow)return;vNow=k;clearTimeout(vSwap);if(k>=0&&VQ[k].a&&t-VQ[k].s<.6)speak(VQ[k].a);
- const show=()=>{if(k>=0){vp.innerHTML=VQ[k].h;void vp.offsetWidth;vp.classList.add('on')}};if(vp.classList.contains('on')){vp.classList.remove('on');vSwap=setTimeout(show,750)}else show()}
+ const show=()=>{if(k>=0){const q=VQ[k],tale=bi===0;$('#verse').classList.toggle('tale',tale);if(tale){const tx=q.h.replace(/<small>.*$/,''),dl=Math.max(.04,(q.e-q.s-1)*.8/tx.length);vp.innerHTML=[...tx].map((c,j)=>`<span style="animation-delay:${(j*dl).toFixed(2)}s">${c}</span>`).join('')+q.h.slice(q.h.indexOf('<small>'))}else vp.innerHTML=q.h;void vp.offsetWidth;vp.classList.add('on')}};if(vp.classList.contains('on')){vp.classList.remove('on');vSwap=setTimeout(show,750)}else show()}
 function hush(){vp.classList.remove('on');vNow=-1}
 /* 章のタイトル（ドキュメンタリーの章立て） */
 const CD=$('#card');let cdT=null;
@@ -304,18 +328,19 @@ const SD=SUN.dir;
 const BEATS=[
  {day:'',name:'はじめに',dur:44,enter(){show({deep:1,prim:1});PRIM.u.uK.value=0;DEEP.u.uLight.value=0;STAR.u.uFade.value=0;MW.material.uniforms.k.value=0;GAL.u.uA.value=0;mist.material.opacity=0},
   lines:[[4,'1:1'],[16,'1:2']],
-  looks:[[28,38,'やみが淵のおもてに ― {d}見わたしてみて']],
+  looks:[[22,36,'神の霊が、あなたのまわりをめぐっています ― {d}',()=>({c:lC,p:V3(SPIRIT.x,-3000+SPIRIT.y,SPIRIT.z),n:'霊の光'})]],
+  notes:[[24,34,'|暗闇のなか、かすかな光が水のおもてをわたっていく']],
   up(t,dt){if(t>9.5&&t<14&&once('title'))titleCard(true);if(t>14.5&&once('title2'))titleCard(false);const p=V3(0,-3000+6,40-t*1.4);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));fadeTo(ss(0,6,t)*1,'in');
-   spirit.material.opacity=ss(13,20,t)*.3;const a=t*.18;DEEP.u.uL.value.set(Math.sin(a)*60,-3000+5,-120+Math.cos(a*.7)*40-t*1.4);spirit.position.set(Math.sin(a)*60,5,-120+Math.cos(a*.7)*40-t*1.4);DEEP.u.uLI.value=ss(13,20,t);mist.material.opacity=ss(4,14,t)*.22}},
+   spiritUp(t,V3(0,0,40-t*1.4),34,ss(15,22,t));mist.material.opacity=ss(4,14,t)*.22;amb(0,t)}},
  {day:'第一日',name:'光',dur:72,enter(){show({deep:1});lOn=1;STAR.u.uFade.value=0;Object.assign(COS,{});COS.u.uE.value=0;COS.u.uB.value=0;COS.u.uG.value=0;COS.u.uX.value=.55;COS.f.uFog.value=1;COS.f.uTemp.value=1;COS.f.uCmb.value=0;spirit.material.opacity=.3;DEEP.u.uLight.value=0;burst.material.opacity=0},
   lines:[[11,'1:3'],[20,'1:4'],[46,'1:5']],
   notes:[[11.5,19,'誕生直後の宇宙|まぶしい光と熱に満ちていた（約138億年前）'],[19.5,29,'宇宙の晴れ上がり|誕生から約38万年。光がまっすぐ進めるようになった'],[30,40,'最初の星|誕生から1〜2億年ほどで、闇の中に星がともりはじめた'],
    [41,52,'銀河の誕生|星は集まって銀河に、銀河は網の目のようにつながっていく'],[53,62,'宇宙の大規模構造|観測できる宇宙には、数千億個以上の銀河があると考えられている'],[62.5,71,'|わたしたちの天の川銀河も、この中のひとつ']],
   looks:[[12.5,19,'光に包まれています ― {d}見わたしてみて'],[31,41,'あちこちで星が生まれています ― {d}見わたして']],
   data(t){if(t<10.6)return'';const y=t<26?lgi(3.2e-8,3.8e5,ss(10.6,26,t)):t<40?lgi(3.8e5,2e8,ss(26,40,t)):lgi(2e8,1.38e10,ss(40,62,t));return '宇宙誕生から|'+fmtAge(y)},
-  up(t,dt){if(t>1.2&&once('hush'))hushMusic(true,3);if(t>9.6&&once('boom')){boom();hushMusic(false,2)}const cos=t>=10.6;show(cos?{cos:1}:{deep:1});lOn=cos?0:1;
+  up(t,dt){if(t>1.2&&once('hush'))hushMusic(true,3);if(t>8.6&&once('boom')){boom();}if(t>10&&once('unhush'))hushMusic(false,4);amb(1,t);const cos=t>=10.6;show(cos?{cos:1}:{deep:1});lOn=cos?0:1;
    if(!cos){const p=V3(0,-3000+6,-22-t*.6);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,.25,-20))));
-    if(t>4.6&&t<9.2)big('「光あれ」');else big('');DEEP.u.uLI.value=1-ss(9,10.5,t);spirit.material.opacity=.3*(1-ss(9,10.5,t));
+    if(t>4.6&&t<9.2)big('「光あれ」');else big('');spiritUp(t+44,V3(0,0,-22-t*.6),34,1-ss(8,10.2,t));
     const b=ss(9,10.2,t);burst.material.opacity=b*.9;burst.scale.setScalar(20+Math.pow(ss(9,10.6,t),2)*900);DEEP.u.uLight.value=ss(9.6,10.6,t)}
    else big('');
    flash.style.opacity=(ss(9.6,10.6,t)*(1-ss(10.9,13.5,t))).toFixed(3);
@@ -329,14 +354,15 @@ const BEATS=[
    fadeTo(1-ss(69,72,t),'')}},
  {day:'第二日',name:'おおぞら',dur:42,data(t){return t>2?'いまから|約46億年前':''},enter(){show({earth:1,prim:1});EU.uLit.value=0;EU.uAmb.value=.32;EU.uLand.value=0;EU.uGreen.value=0;EU.uVapor.value=1;EU.uCloud.value=0;EU.uAtmo.value=0;PRIM.u.uDiv.value=0;PRIM.u.uK.value=.05},
   lines:[[3,'1:6'],[14,'1:7'],[28,'1:8']],
-  notes:[[4,13,'原始の地球|およそ46億年前。厚い水蒸気の大気に包まれていた'],[15,27,'海と大気|地表が冷えると水蒸気は雨となって海をつくり、空には大気の層が残った']],
+  looks:[[5,14,'まわり中を岩や流れ星が飛びかっています ― {d}']],
+  notes:[[4,13,'原始の地球|およそ46億年前。厚い水蒸気の大気に包まれていた'],[30,40,'|生まれたばかりの地球のまわりには、まだ多くの岩や塵が飛びかっていた'],[15,27,'海と大気|地表が冷えると水蒸気は雨となって海をつくり、空には大気の層が残った']],
   up(t){const ang=-.6+t*.012,dist=ER*(3.6-ss(0,40,t)*.9),p=V3(Math.sin(ang)*dist,ER*.55,Math.cos(ang)*dist);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,V3(0,-ER*.1,0)));
-   EU.uVapor.value=1-ss(12,26,t);EU.uCloud.value=ss(14,26,t)*.8;EU.uAtmo.value=ss(16,30,t);PRIM.u.uK.value=.05-ss(20,36,t)*.03;fadeTo(ss(0,3,t)*(1-ss(39,42,t)),'')}},
+   rocksUp(t,1/60,ss(1,5,t)*(1-ss(34,41,t)));EU.uVapor.value=1-ss(12,26,t);EU.uCloud.value=ss(14,26,t)*.8;EU.uAtmo.value=ss(16,30,t);PRIM.u.uK.value=.05-ss(20,36,t)*.03;fadeTo(ss(0,3,t)*(1-ss(39,42,t)),'')}},
  {day:'第三日',name:'陸と海、草木',dur:55,data(t){return t<2?'':t<26?'いまから|約40億年前':'いまから|約4億7千万年前'},enter(){show({earth:1,prim:1});EU.uVapor.value=0;EU.uCloud.value=.45;EU.uAtmo.value=1;EU.uLit.value=0;PRIM.u.uK.value=.06},
   lines:[[3,'1:9'],[15,'1:10'],[27,'1:11'],[44,'1:13']],
   notes:[[6,20,'陸と海|いまの地球の表面は、約7割が海、約3割が陸'],[28,42,'緑の陸地|陸に植物が広がりはじめたのは、およそ4億7千万年前']],
   up(t){const ang=.2+t*.03,dist=ER*2.7,p=V3(Math.sin(ang)*dist,ER*.85,Math.cos(ang)*dist);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,V3(0,0,0)));
-   EU.uLand.value=ss(5,20,t);EU.uGreen.value=ss(27,41,t);fadeTo(ss(0,3,t)*(1-ss(52,55,t)),'')}},
+   rocksUp(t,1/60,.6*(1-ss(10,22,t)));EU.uLand.value=ss(5,20,t);EU.uGreen.value=ss(27,41,t);fadeTo(ss(0,3,t)*(1-ss(52,55,t)),'')}},
  {day:'第四日',name:'太陽と月と星',dur:76,data(t){if(t<40)return'';const pc=sC.position.length();return '地球から|'+(pc<.002?fmtKm(rig.lp.length()*1000):fmtLy(pc*3.2616))},enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,prim:1,sun:1,moon:1});EU.uLand.value=1;EU.uGreen.value=1;EU.uCloud.value=.55;EU.uLit.value=0;sunU.uOn.value=0;moonU.uOn.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=-3;sC.position.set(0,0,0);labels(false);MW.material.uniforms.k.value=0},
   lines:[[3,['1:14','1:15']],[27.5,'1:16'],[41,['1:17','1:18']],[66,'1:19']],
   notes:[[8,17,'太陽|地球から約1億5千万km。直径は地球の約109倍'],[19,27,'月|地球から約38万km。直径は地球の約4分の1'],[29,40,'星|ここに見えるのは、実際に観測された約11万個の星（位置・明るさ・色）'],[52,66,'オリオン座の方へ|約1,000光年、本物の星々のあいだを進む']],
@@ -388,16 +414,41 @@ function audioStart(){try{AC=new (window.AudioContext||window.webkitAudioContext
 /* ナレーション（聖句の朗読）：あらかじめ読みこみ、話すあいだは音楽を下げる */
 function nbuf(id){if(!AC)return null;return NB[id]||(NB[id]=fetch(`audio/n/${id}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null))}
 function preN(i){if(NARR&&NARR[i])NARR[i].forEach(q=>nbuf(q.a));if(NARR&&NARR[i+1])NARR[i+1].slice(0,2).forEach(q=>nbuf(q.a))}
-let speaking=0;async function speak(id){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(nar);s.start();speaking++;
- const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.3,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(1,u+.6,.9)}}}
+let speaking=0,musBase=1;async function speak(id){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(nar);s.start();speaking++;
+ const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.3,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(musBase,u+.6,.9)}}}
 /* 音の演出：静けさ（大事な瞬間の前に音楽をしずめる）、光の一撃、見わたす合図の澄んだ音（その方向から聞こえる） */
-function hushMusic(on,sec=1.5){if(!AC)return;const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?.06:1,t,on?sec/3:sec/4)}
-function boom(){if(!AC||!sndOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(28,t+3.5);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+5);o.connect(g).connect(master);o.start(t);o.stop(t+5.2);
- const n=AC.createBufferSource(),nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);
- n.buffer=nb;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(200,t+3);const ng=AC.createGain();ng.gain.value=.35;n.connect(f).connect(ng).connect(master);n.start(t)}
+function hushMusic(on,sec=1.5){if(!AC)return;const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?.06:musBase,t,on?sec/3:sec/4)}
+/* 残響（大聖堂のような長い響き） */
+let REV=null;function rev(){if(REV||!AC)return REV;const n=AC.sampleRate*5.5,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<AC.sampleRate*.02?i/(AC.sampleRate*.02):1)}
+ const cv=AC.createConvolver();cv.buffer=b;const g=AC.createGain();g.gain.value=.55;cv.connect(g).connect(master);REV=cv;return REV}
+/* 「光あれ」：大きな音ではなく、静けさの中から澄んだ和音がゆっくり満ちてくる */
+function boom(){if(!AC||!sndOn)return;const t=AC.currentTime,out=AC.createGain();out.gain.value=1;out.connect(master);out.connect(rev());
+ const notes=[65.41,98,130.81,196,261.63,329.63,392,587.33,783.99,1174.66];
+ notes.forEach((f,i)=>{for(const dt of[-1.6,1.6]){const o=AC.createOscillator(),g=AC.createGain();o.type=i<3?'sine':'triangle';o.frequency.value=f;o.detune.value=dt*(i+1);
+  const pk=(i<3?.07:.035)/(1+i*.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+1.6+i*.18);g.gain.setTargetAtTime(pk*.55,t+3.5,2);g.gain.setTargetAtTime(0,t+7,3.2);
+  o.connect(g).connect(out);o.start(t);o.stop(t+20)}});
+ /* きらめき：高い音が上へひろがる */
+ for(let k=0;k<14;k++){const o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null,st=t+.9+k*.16;o.type='sine';o.frequency.value=1567.98*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24,26,28,31][k]/12)/2;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.012,st+.08);g.gain.exponentialRampToValueAtTime(.0003,st+4.5);if(p){p.pan.value=Math.sin(k*1.9)*.8;o.connect(g).connect(p).connect(rev())}else o.connect(g).connect(rev());o.start(st);o.stop(st+4.6)}}
+/* 序の環境音：低くうなる響き・水面をわたる風・霊の光の澄んだ音（その光の方向から聞こえる） */
+let AMB=null,ambLv=-1;
+function ambMake(){const t=AC.currentTime,bus=AC.createGain();bus.gain.value=0;bus.connect(master);bus.connect(rev());
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=320;lp.connect(bus);
+ for(const[f,k]of[[41.2,.09],[61.74,.06],[82.41,.045],[123.47,.02]]){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.frequency.value=f;g.gain.value=k;l.frequency.value=.05+f*.0007;lg.gain.value=k*.6;l.connect(lg).connect(g.gain);o.connect(g).connect(lp);o.start();l.start()}
+ const n=AC.sampleRate*6,nb=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=nb.getChannelData(c);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.997*b0+w*.03;b1=.985*b1+w*.03;b2=.95*b2+w*.03;d[i]=(b0+b1+b2)*.6}}
+ const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.6;const ng=AC.createGain();ng.gain.value=.22;
+ const nl=AC.createOscillator(),nlg=AC.createGain();nl.frequency.value=.07;nlg.gain.value=220;nl.connect(nlg).connect(bp.frequency);ns.connect(bp).connect(ng).connect(bus);ns.start();nl.start();
+ const sp=AC.createGain();sp.gain.value=0;const pn=AC.createPanner();pn.panningModel='HRTF';pn.distanceModel='inverse';pn.refDistance=12;pn.rolloffFactor=.6;sp.connect(pn).connect(bus);pn.connect(rev());
+ for(const[f,k]of[[1046.5,.016],[1567.98,.011],[2093,.007],[2637,.004]]){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;g.gain.value=k;l.frequency.value=.3+Math.random()*.5;lg.gain.value=k*.9;l.connect(lg).connect(g.gain);o.connect(g).connect(sp);o.start();l.start()}
+ return{bus,sp,pn}}
+function amb(i,t){if(!AC)return;if(!AMB)AMB=ambMake();const lv=sndOn?(i===0?ss(0,7,t):1-ss(8.6,12,t)):0,spv=i===0?ss(15,22,t):1-ss(8,10.2,t);
+ if(Math.abs(lv-ambLv)>.01){ambLv=lv;AMB.bus.gain.setTargetAtTime(lv*.9,AC.currentTime,.4)}AMB.sp.gain.setTargetAtTime(spv,AC.currentTime,.3);
+ const L=AC.listener,c=lC.position,f=V3(0,0,-1).applyQuaternion(lC.quaternion),u=V3(0,1,0).applyQuaternion(lC.quaternion),P=AMB.pn,X=SPIRIT.x-c.x,Y=SPIRIT.y-3000-c.y,Z=SPIRIT.z-c.z;
+ if(L.forwardX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0;L.forwardX.value=f.x;L.forwardY.value=f.y;L.forwardZ.value=f.z;L.upX.value=u.x;L.upY.value=u.y;L.upZ.value=u.z}else{L.setPosition(0,0,0);L.setOrientation(f.x,f.y,f.z,u.x,u.y,u.z)}
+ if(P.positionX){P.positionX.value=X;P.positionY.value=Y;P.positionZ.value=Z}else P.setPosition(X,Y,Z)}
+function ambOff(){if(AMB&&AC){AMB.bus.gain.setTargetAtTime(0,AC.currentTime,.8);ambLv=0}}
 function chime(pan){if(!AC||!sndOn)return;const t=AC.currentTime,p=AC.createStereoPanner?AC.createStereoPanner():null;const out=p||master;if(p){p.pan.value=clamp(pan,-1,1);p.connect(master)}
- for(const[fq,k]of[[880,1],[1318.5,.55],[1760,.3]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07*k,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+2.6);o.connect(g).connect(out);o.start(t);o.stop(t+2.7)}}
+ for(const[fq,k,d]of[[659.25,1,0],[987.77,.6,.12],[1318.5,.35,.24]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fq;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.035*k,t+d+.06);g.gain.exponentialRampToValueAtTime(.0004,t+d+3.4);o.connect(g);g.connect(out);g.connect(rev());o.start(t+d);o.stop(t+d+3.5)}}
 function load(i){if(!AC||BUF[i]||i>7)return BUF[i];return BUF[i]=fetch(`audio/d${i}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null)}
 function voice(buf,off,t){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g).connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(off>0?1.2:3));s.start(t,off);return{s,g}}
 async function cue(i){if(!AC)return;const my=i;const buf=await load(i);load(i+1);if(!buf||bi!==my)return;const t=AC.currentTime;
@@ -411,7 +462,7 @@ $('#bSnd').onclick=()=>{sndOn=!sndOn;$('#sw').style.opacity=sndOn?1:.15;if(maste
 /* ---------- すすめかた ---------- */
 let bi=-1,bt=0,run=false;const TLN=['序','一','二','三','四','五','六','七'];const tl=$('#tl'),dots=tl;
 BEATS.forEach((b,k)=>{const e=document.createElement('button');e.style.flexGrow=b.dur;e.innerHTML=`<em></em>${TLN[k]}`;e.setAttribute('aria-label',(b.day||'はじめに')+'へ');e.onclick=()=>{if(!run)return;fadeTo(0);setTimeout(()=>go(k),250)};tl.appendChild(e)});
-function go(i){ONCE.clear();titleCard(false);hush();preN(i);if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(1,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
+function go(i){ONCE.clear();ROCK.g.visible=false;if(i>1)ambOff();titleCard(false);hush();preN(i);musBase=i===0?.45:1;if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(musBase,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
  [...tl.children].forEach((d,k)=>{d.className=k<i?'done':k===i?'now':'';d.firstChild.style.width=k<i?'100%':'0'});document.body.classList.toggle('fin',false)}
 $('#bNext').onclick=()=>{if(bi<BEATS.length-1){fadeTo(0);setTimeout(()=>go(bi+1),300)}};
 $('#again').onclick=()=>{$('#end').classList.remove('on');STAR.u.uFade.value=1;GAL.u.uA.value=0;go(0)};

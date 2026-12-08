@@ -21,6 +21,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #verse{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88vw,620px);text-align:center;pointer-events:none;z-index:5}
 #verse p{font-size:clamp(13px,3.4vw,16.5px);line-height:2.05;letter-spacing:.17em;font-weight:500;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);opacity:0;filter:blur(5px);transform:translateY(5px);transition:opacity 1s ease,filter 1s ease,transform 1s ease}
 #verse p.on{opacity:.96;filter:none;transform:none}
+#verse.tale{bottom:auto;top:44%;transform:translate(-50%,-50%)}
+#verse.tale{width:min(94vw,640px)}
+#verse.tale p{font-size:clamp(15.5px,4.2vw,22px);letter-spacing:.16em;line-height:2.2}
+#verse.tale p span{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(4px);animation:ch 1.6s ease forwards;text-shadow:0 0 18px rgba(170,190,255,.55),0 0 3px #000}
+@keyframes ch{to{opacity:1;filter:none;transform:none}}
 #verse small{display:block;margin-top:.9em;font:400 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.32em;opacity:.5}
 #verse small::before{content:'';display:block;width:18px;height:1px;margin:0 auto 1em;background:rgba(246,231,193,.55)}
  /* 章のタイトル */
