@@ -465,7 +465,7 @@ $('#bSnd').onclick=()=>{sndOn=!sndOn;$('#sw').style.opacity=sndOn?1:.15;if(maste
 /* ---------- すすめかた ---------- */
 let bi=-1,bt=0,run=false;const TLN=['はじめに','第一日|光','第二日|おおぞら','第三日|陸と草木','第四日|日・月・星','第五日|魚と鳥','第六日|獣と人','第七日|安息'];const tl=$('#tl'),dots=tl;
 BEATS.forEach((b,k)=>{const e=document.createElement('button');const[d0,n0]=TLN[k].split('|');e.innerHTML=`<em></em><b>${d0}</b>${n0?`<small>${n0}</small>`:''}`;e.setAttribute('aria-label',(b.day||'はじめに')+'へ');e.onclick=()=>{if(!run)return;fadeTo(0);setTimeout(()=>go(k),250)};tl.appendChild(e)});
-function go(i){ONCE.clear();ROCK.g.visible=false;if(i>1)ambOff();titleCard(false);hush();preN(i);musBase=i===0?.45:1;if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(musBase,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
+function go(i){ONCE.clear();GAL.u.uA.value=0;LG.u.uA.value=0;sC.position.set(0,0,0);rig.sq.identity();ROCK.g.visible=false;if(i>1)ambOff();titleCard(false);hush();preN(i);musBase=i===0?.45:1;if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(musBase,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
  [...tl.children].forEach((d,k)=>{d.className=k<i?'done':k===i?'now':'';d.firstChild.style.width=k<i?'100%':'0'});document.body.classList.toggle('fin',false)}
 $('#bNext').onclick=()=>{if(bi<BEATS.length-1){fadeTo(0);setTimeout(()=>go(bi+1),300)}};
 /* 画面を離れたら一時停止し、戻ったらタップでつづきから（音声も確実に再開） */
