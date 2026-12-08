@@ -3,6 +3,7 @@
    星：HYGデータベース v4.1（ヒッパルコス・イェール・グリーゼ、CC BY-SA 4.0）約11万個の本物の位置と明るさ
    地球：NASA Blue Marble ／ 天の川：NASA ／ 月・太陽：Solar System Scope（CC BY 4.0） */
 import * as THREE from 'three';
+import {makeClock} from './clock.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -288,7 +289,7 @@ function hush(){vp.classList.remove('on');vNow=-1}
 /* 章のタイトル（ドキュメンタリーの章立て） */
 const CD=$('#card');let cdT=null;
 function chapter(i){clearTimeout(cdT);CD.classList.remove('on');const b=BEATS[i];if(!b.day)return;cdT=setTimeout(()=>{CD.innerHTML=`<b>${b.day}</b><i></i><span>${b.name}</span>`;CD.classList.add('on');cdT=setTimeout(()=>CD.classList.remove('on'),2700)},300)}
-function titleCard(on){clearTimeout(cdT);if(on){CD.innerHTML='<b class="t">天地創造</b><i></i><span>宇宙にダイブする七日間</span>';CD.classList.add('on')}else CD.classList.remove('on')}
+function titleCard(on){clearTimeout(cdT);if(on){CD.innerHTML='<b class="t">天地創造</b><i></i><span>天地創造を追体験</span>';CD.classList.add('on')}else CD.classList.remove('on')}
 /* 時間と距離の表示（宇宙の年齢・地球からの距離） */
 const DT=$('#data');let dtNow='';
 const fmtAge=y=>y<3e-5?Math.max(1,Math.round(y*3.156e7))+'秒':y<.003?Math.round(y*8766)+'時間':y<1?Math.round(y*365)+'日':y<1e4?Math.round(y).toLocaleString()+'年':y<1e8?Math.round(y/1e4).toLocaleString()+'万年':y<1e9?(y/1e8).toFixed(1)+'億年':Math.round(y/1e8)+'億年';
@@ -470,13 +471,21 @@ $('#load').textContent='星を読みこんでいます…';loadStars().then(()=>
 const clock=new THREE.Clock();
 function frame(){const dt=Math.min(clock.getDelta(),.05);const T=clock.elapsedTime;
  EU.uT.value=T;DEEP.u.uT.value=T;PRIM.u.uT.value=T;sunU.uT.value=T;
+ if(!run){attract(T)}
  if(run&&bi>=0){bt+=dt;const b=BEATS[bi];updVerse(bt);updNote(b,bt);updData(b,bt);tl.children[bi].firstChild.style.width=(clamp(bt/b.dur,0,1)*100).toFixed(2)+'%';
   b.up(bt,dt);if(bt>=b.dur&&bi<BEATS.length-1)go(bi+1)}
  else{/* はじめの画面のうしろ：闇の淵 */const p=V3(0,-3000+6,40-T*.6);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));show({deep:1});DEEP.u.uLI.value=0;fade.style.opacity=.6}
  /* 太陽の向き（地球を照らす） */EU.uSun.value.copy(SD);
  const lq=lookQ();lC.position.copy(rig.lp);lC.quaternion.copy(rig.lq).multiply(lq);
  if(pc.enabled){cC.position.copy(rig.cp);cC.quaternion.copy(rig.cq).multiply(lq);COS.u.uT.value=T;COS.f.uT.value=T}
- if(!(bi>=4&&bi!==5&&bi!==6)&&!(bi===7))rig.sq.copy(rig.lq);sC.quaternion.copy(rig.sq).multiply(lq);
+ if(run&&!(bi>=4&&bi!==5&&bi!==6)&&!(bi===7))rig.sq.copy(rig.lq);sC.quaternion.copy(rig.sq).multiply(lq);
  p2.enabled=lOn>.001;if(lbls.length)drawLabels();if(run&&bi>=0)updHint(BEATS[bi],bt);comp.render();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+/* トップページの背景：天の川銀河とアンドロメダ銀河を、外からゆっくりめぐる */
+function attract(T){show({});fadeTo(Math.min(1,T/2.5));lOn=0;STAR.u.uFade.value=0;MW.material.uniforms.k.value=0;GAL.u.uA.value=Math.min(1,T/3);LG.u.uA.value=Math.min(1,T/3)*.8;
+ const a=T*.012,R0=52000,p=GAL.C.clone().addScaledVector(GAL.e1,Math.cos(a)*R0).addScaledVector(GAL.e2,Math.sin(a)*R0).addScaledVector(GAL.e3,R0*.42);sC.position.copy(p);rig.sq.copy(lookAtQ(p,GAL.C,GAL.e3))}
+/* トップページ：星座盤の目盛り、時計 */
+{let t='';for(let i=0;i<120;i++){const a=i*3*PI/180,r0=i%10===0?88:i%5===0?91:93;t+=`<line x1="${(Math.sin(a)*r0).toFixed(2)}" y1="${(-Math.cos(a)*r0).toFixed(2)}" x2="${(Math.sin(a)*94.5).toFixed(2)}" y2="${(-Math.cos(a)*94.5).toFixed(2)}" stroke-width="${i%10===0?.3:.12}"/>`}
+ $('#astTicks').innerHTML=t;const sg=['光','空','陸','星','魚','獣','安'];$('#astSigns').innerHTML=sg.map((c,i)=>`<text transform="rotate(${i*360/7}) translate(0 -86)" font-family="Shippori Mincho,serif" font-size="5">${c}</text>`).join('')}
+makeClock($('#clock'));
 /* 確認用 */window.__o={sunMesh,corona,bloom,lC,earth,rig};window.__dbg={jump(i,t){run=true;$('#start').classList.add('off');$('#hud').classList.add('on');tl.classList.add('on');document.body.classList.add('run');go(i);bt=t;vp.classList.remove('on')},state(){return{bi,bt,stars:!!STAR.pts}}};
