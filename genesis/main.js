@@ -351,12 +351,12 @@ const BEATS=[
    const sq=lookAtQ(V3(),dir.clone().add(V3(0,.12,0)));rig.sq.copy(new THREE.Quaternion().slerpQuaternions(rig.lq,sq,ss(44,54,t)));
    if(t>48&&!lbls.length){lbMax=90;labels(true,STAR.names.map(([i,n])=>[i,n]))}
    lOn=1-ss(47,53,t);fadeTo(ss(0,3,t)*(1-ss(72,76,t)),'')}},
- {day:'第五日',name:'海の生き物と鳥',dur:54,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});labels(false);sC.position.set(0,0,0);STAR.u.uRev.value=14;MW.material.uniforms.k.value=.9;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1},
+ {day:'第五日',name:'海の生き物と鳥',dur:57,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});labels(false);sC.position.set(0,0,0);STAR.u.uRev.value=14;MW.material.uniforms.k.value=.9;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1},
   lines:[[3,'1:20'],[13,'1:21'],[33.5,'1:22'],[46,'1:23']],
-  up(t){const a=.4+t*.004,dist=ER*(1.35-ss(0,40,t)*.28),p=V3(Math.sin(a)*dist,ER*.25,Math.cos(a)*dist);const tg=V3(Math.sin(a+.5)*ER,0,Math.cos(a+.5)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(51,54,t)),'')}},
- {day:'第六日',name:'地の獣と人',dur:68,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1})},
+  up(t){const a=.4+t*.004,dist=ER*(1.35-ss(0,40,t)*.28),p=V3(Math.sin(a)*dist,ER*.25,Math.cos(a)*dist);const tg=V3(Math.sin(a+.5)*ER,0,Math.cos(a+.5)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(54,57,t)),'')}},
+ {day:'第六日',name:'地の獣と人',dur:71,enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1})},
   lines:[[3,'1:24'],[21.5,'1:27'],[33.5,'1:28'],[50,'1:31']],
-  up(t){const a=2.2+t*.004,dist=ER*(1.3-ss(0,50,t)*.2),p=V3(Math.sin(a)*dist,ER*.45,Math.cos(a)*dist);const tg=V3(Math.sin(a+.6)*ER,ER*.2,Math.cos(a+.6)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(65,68,t)),'')}},
+  up(t){const a=2.2+t*.004,dist=ER*(1.3-ss(0,50,t)*.2),p=V3(Math.sin(a)*dist,ER*.45,Math.cos(a)*dist);const tg=V3(Math.sin(a+.6)*ER,ER*.2,Math.cos(a+.6)*ER);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,tg));rig.sq.copy(rig.lq);fadeTo(ss(0,3,t)*(1-ss(68,71,t)),'')}},
  {day:'第七日',name:'安息',dur:82,data(t){if(t<3)return'';const pc=sC.position.length();return '地球から|'+(pc<.002?fmtKm(rig.lp.length()*1000):fmtLy(pc*3.2616))},enter(){EU.uVapor.value=0;EU.uAtmo.value=1;EU.uLand.value=1;EU.uGreen.value=1;show({earth:1,sun:1,moon:1});sC.position.set(0,0,0);GAL.u.uA.value=0;LG.u.uA.value=0;STAR.u.uFade.value=1;STAR.u.uRev.value=14;EU.uLit.value=1;sunU.uOn.value=1;moonU.uOn.value=1;corona.material.opacity=.85;lOn=1;lbSet=''},
   lines:[[6,'2:1'],[30,'2:2'],[58,'2:3']],
   notes:[[16,27,'太陽の居場所|太陽は、天の川銀河の中心から約2万6千光年のところをまわっている'],[29,40,'天の川銀河|直径およそ10万光年。数千億個の星の集まり'],[41,51,'大マゼラン雲・小マゼラン雲|天の川銀河のそばをめぐる小さな銀河（約16万・20万光年）'],
