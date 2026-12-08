@@ -289,7 +289,7 @@ function hush(){vp.classList.remove('on');vNow=-1}
 /* 章のタイトル（ドキュメンタリーの章立て） */
 const CD=$('#card');let cdT=null;
 function chapter(i){clearTimeout(cdT);CD.classList.remove('on');const b=BEATS[i];if(!b.day)return;cdT=setTimeout(()=>{CD.innerHTML=`<b>${b.day}</b><i></i><span>${b.name}</span>`;CD.classList.add('on');cdT=setTimeout(()=>CD.classList.remove('on'),2700)},300)}
-function titleCard(on){clearTimeout(cdT);if(on){CD.innerHTML='<b class="t">天地創造</b><i></i><span>天地創造を追体験</span>';CD.classList.add('on')}else CD.classList.remove('on')}
+function titleCard(on){clearTimeout(cdT);if(on){CD.innerHTML='<b class="t">天地創造</b><i></i><span>宇宙の始まりから辿る旅</span>';CD.classList.add('on')}else CD.classList.remove('on')}
 /* 時間と距離の表示（宇宙の年齢・地球からの距離） */
 const DT=$('#data');let dtNow='';
 const fmtAge=y=>y<3e-5?Math.max(1,Math.round(y*3.156e7))+'秒':y<.003?Math.round(y*8766)+'時間':y<1?Math.round(y*365)+'日':y<1e4?Math.round(y).toLocaleString()+'年':y<1e8?Math.round(y/1e4).toLocaleString()+'万年':y<1e9?(y/1e8).toFixed(1)+'億年':Math.round(y/1e8)+'億年';
