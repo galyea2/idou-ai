@@ -280,11 +280,17 @@ function chunks(t,mx){const parts=t.match(/[^、。」]*[、。」]+|[^、。」
  return out.flatMap(c=>{const r=[];while(c.length>mx){r.push(c.slice(0,mx));c=c.slice(mx)}r.push(c);return r})}
 let VQ=[],vNow=-1,vSwap=null;
 let NARR=null;fetch('data/narr.json').then(r=>r.json()).then(j=>NARR=j);
-function plan(b){VQ=[];if(NARR&&NARR[bi]){VQ=NARR[bi].map(q=>({s:q.s,e:q.e,a:q.a,h:q.h+`<small>${q.r}</small>`}));vNow=-1;return}let end=-9;const mx=VMAX();for(const[t,keys]of b.lines){const ks=[].concat(keys),txt=ks.map(k=>G[k]||'').join(''),a=ks[0],z=ks[ks.length-1];
+function plan(b){VQ=[];if(NARR&&NARR[bi]){const src=NARR[bi];let line=null,lineS=0,shift=0,prevEnd=-9;
+  /* 一節の朗読を区切りごとに鳴らし、字幕が読みきれない区切りのあとには少し間を足す */
+  src.forEach((q,k)=>{if(q.a){line=q.a;lineS=q.s;shift=Math.max(0,prevEnd+.8-q.s)}const nx=src[k+1],same=nx&&!nx.a,off=q.s-lineS,seg=same?nx.s-q.s:null,n=q.h.length;
+   const s0=q.s+shift;let need=n/6.5+1.3;if(same&&seg<need)shift+=Math.min(1.8,need-seg);
+   const e0=same?nx.s+shift-.05:q.e+shift;VQ.push({s:s0,e:e0,a:line,off,seg,n,h:q.h+`<small>${q.r}</small>`});prevEnd=e0});
+  VQ.forEach((q,k)=>{const nx=VQ[k+1],want=Math.max(q.e+1.8,q.s+q.n/5+(bi===0?3.2:2.2));q.e=nx?Math.min(nx.s-.05,Math.max(q.e,want)):Math.min(b.dur-1.2,want)});
+  vNow=-1;return}let end=-9;const mx=VMAX();for(const[t,keys]of b.lines){const ks=[].concat(keys),txt=ks.map(k=>G[k]||'').join(''),a=ks[0],z=ks[ks.length-1];
  const ref='創世記 '+(a===z?a:a+'〜'+(a.split(':')[0]===z.split(':')[0]?z.split(':')[1]:z));let s0=Math.max(t,end+.9);
  for(const c of chunks(txt,mx)){const d=1.8+c.length/6.2;VQ.push({s:s0,e:s0+d,h:c+`<small>${ref}</small>`});end=s0+d;s0=end+.9}}vNow=-1}
-function updVerse(t){if(!VQ.length&&BEATS[bi].lines.length&&(NARR||G['1:1']))plan(BEATS[bi]);let k=VQ.findIndex(q=>t>=q.s&&t<q.e);if(k===vNow)return;vNow=k;clearTimeout(vSwap);if(k>=0&&VQ[k].a&&t-VQ[k].s<.6)speak(VQ[k].a);
- const show=()=>{if(k>=0){const q=VQ[k],tale=bi===0;$('#verse').classList.toggle('tale',tale);if(tale){const tx=q.h.replace(/<small>.*$/,''),dl=Math.max(.04,(q.e-q.s-1)*.8/tx.length);vp.innerHTML=[...tx].map((c,j)=>`<span style="animation-delay:${(j*dl).toFixed(2)}s">${c}</span>`).join('')+q.h.slice(q.h.indexOf('<small>'))}else vp.innerHTML=q.h;void vp.offsetWidth;vp.classList.add('on')}};if(vp.classList.contains('on')){vp.classList.remove('on');vSwap=setTimeout(show,750)}else show()}
+function updVerse(t){if(!VQ.length&&BEATS[bi].lines.length&&(NARR||G['1:1']))plan(BEATS[bi]);let k=VQ.findIndex(q=>t>=q.s&&t<q.e);if(k===vNow)return;vNow=k;clearTimeout(vSwap);if(k>=0&&VQ[k].a&&t-VQ[k].s<.6)speak(VQ[k].a,VQ[k].off,VQ[k].seg);
+ const show=()=>{if(k>=0){const q=VQ[k],tale=bi===0;$('#verse').classList.toggle('tale',tale);if(tale){const tx=q.h.replace(/<small>.*$/,''),dl=Math.min(.07,Math.max(.03,(q.e-q.s)*.35/tx.length));vp.innerHTML=[...tx].map((c,j)=>`<span style="animation-delay:${(j*dl).toFixed(2)}s">${c}</span>`).join('')+q.h.slice(q.h.indexOf('<small>'))}else vp.innerHTML=q.h;void vp.offsetWidth;vp.classList.add('on')}};if(vp.classList.contains('on')){vp.classList.remove('on');vSwap=setTimeout(show,750)}else show()}
 function hush(){vp.classList.remove('on');vNow=-1}
 /* 章のタイトル（ドキュメンタリーの章立て） */
 const CD=$('#card');let cdT=null;
@@ -411,7 +417,7 @@ function audioStart(){try{AC=new (window.AudioContext||window.webkitAudioContext
 /* ナレーション（聖句の朗読）：あらかじめ読みこみ、話すあいだは音楽を下げる */
 function nbuf(id){if(!AC)return null;return NB[id]||(NB[id]=fetch(`audio/n/${id}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))).catch(()=>null))}
 function preN(i){if(NARR&&NARR[i])NARR[i].forEach(q=>nbuf(q.a));if(NARR&&NARR[i+1])NARR[i+1].slice(0,2).forEach(q=>nbuf(q.a))}
-let speaking=0,musBase=1;async function speak(id){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.connect(nar);s.start();speaking++;
+let speaking=0,musBase=1;async function speak(id,off=0,seg=null){if(!AC)return;const b=await nbuf(id);if(!b)return;const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();s.connect(g).connect(nar);const t0=AC.currentTime;if(seg){s.start(t0,off,seg+.12);g.gain.setValueAtTime(1,t0+seg);g.gain.linearRampToValueAtTime(0,t0+seg+.12)}else s.start(t0,off);speaking++;
  const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(.3,t,.25);s.onended=()=>{speaking--;if(!speaking){const u=AC.currentTime;mus.gain.setTargetAtTime(musBase,u+.6,.9)}}}
 /* 音の演出：静けさ（大事な瞬間の前に音楽をしずめる）、光の一撃、見わたす合図の澄んだ音（その方向から聞こえる） */
 function hushMusic(on,sec=1.5){if(!AC)return;const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(on?.06:musBase,t,on?sec/3:sec/4)}
@@ -462,9 +468,18 @@ BEATS.forEach((b,k)=>{const e=document.createElement('button');const[d0,n0]=TLN[
 function go(i){ONCE.clear();ROCK.g.visible=false;if(i>1)ambOff();titleCard(false);hush();preN(i);musBase=i===0?.45:1;if(AC){mus.gain.cancelScheduledValues(AC.currentTime);mus.gain.setTargetAtTime(musBase,AC.currentTime,.5)}chapter(i);$('#end').classList.remove('on');big('');bi=i;bt=0;VQ=[];labels(false);const b=BEATS[i];b.enter();cue(i);$('#day').textContent=b.day?b.day+'　'+b.name:b.name;
  [...tl.children].forEach((d,k)=>{d.className=k<i?'done':k===i?'now':'';d.firstChild.style.width=k<i?'100%':'0'});document.body.classList.toggle('fin',false)}
 $('#bNext').onclick=()=>{if(bi<BEATS.length-1){fadeTo(0);setTimeout(()=>go(bi+1),300)}};
-$('#again').onclick=()=>{$('#end').classList.remove('on');STAR.u.uFade.value=1;GAL.u.uA.value=0;go(0)};
+/* 画面を離れたら一時停止し、戻ったらタップでつづきから（音声も確実に再開） */
+let paused=false;const PZ=document.createElement('button');PZ.id='resume';PZ.innerHTML='<span>▶</span>つづきから';document.body.appendChild(PZ);
+function unlockAudio(){if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}
+['pointerdown','touchend','click'].forEach(e=>addEventListener(e,unlockAudio,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!run)return;if(document.hidden){paused=true;if(AC)AC.suspend().catch(()=>{});PZ.classList.add('on')}else keepAwake()});
+PZ.onclick=()=>{paused=false;PZ.classList.remove('on');unlockAudio();keepAwake();if(cur===null||!cur)cue(bi);vNow=-1};
+/* スリープ対策：画面を点けたままにする（Wake Lock）、使えない端末では無音の小さな動画で代用 */
+let WL=null;const KV=document.createElement('video');KV.src='audio/keep.mp4';KV.loop=true;KV.muted=true;KV.playsInline=true;KV.setAttribute('playsinline','');KV.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';document.body.appendChild(KV);
+async function keepAwake(){try{if('wakeLock' in navigator){if(!WL||WL.released){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}return}}catch(e){}KV.play().catch(()=>{})}
+$('#again').onclick=()=>{unlockAudio();keepAwake();$('#end').classList.remove('on');STAR.u.uFade.value=1;GAL.u.uA.value=0;go(0)};
 $('#go').onclick=async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}look.on=true;
- audioStart();$('#start').classList.add('off');$('#hud').classList.add('on');tl.classList.add('on');document.body.classList.add('run');run=true;go(0)};
+ audioStart();keepAwake();$('#start').classList.add('off');$('#hud').classList.add('on');tl.classList.add('on');document.body.classList.add('run');run=true;go(0)};
 $('#load').textContent='星を読みこんでいます…';loadStars().then(()=>{$('#load').textContent=''}).catch(()=>{$('#load').textContent='星のデータを読みこめませんでした'});
 
 /* ---------- 毎フレーム ---------- */
@@ -472,7 +487,7 @@ const clock=new THREE.Clock();
 function frame(){const dt=Math.min(clock.getDelta(),.05);const T=clock.elapsedTime;
  EU.uT.value=T;DEEP.u.uT.value=T;PRIM.u.uT.value=T;sunU.uT.value=T;
  if(!run){attract(T)}
- if(run&&bi>=0){bt+=dt;const b=BEATS[bi];updVerse(bt);updNote(b,bt);updData(b,bt);tl.children[bi].firstChild.style.width=(clamp(bt/b.dur,0,1)*100).toFixed(2)+'%';
+ if(run&&bi>=0&&!paused){bt+=dt;const b=BEATS[bi];updVerse(bt);updNote(b,bt);updData(b,bt);tl.children[bi].firstChild.style.width=(clamp(bt/b.dur,0,1)*100).toFixed(2)+'%';
   b.up(bt,dt);if(bt>=b.dur&&bi<BEATS.length-1)go(bi+1)}
  else{/* はじめの画面のうしろ：闇の淵 */const p=V3(0,-3000+6,40-T*.6);rig.lp.copy(p);rig.lq.copy(lookAtQ(p,p.clone().add(V3(0,-1.2,-20))));show({deep:1});DEEP.u.uLI.value=0;fade.style.opacity=.6}
  /* 太陽の向き（地球を照らす） */EU.uSun.value.copy(SD);
