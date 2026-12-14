@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>宇宙 ― 地球から宇宙の大規模構造まで</title>
+<meta name="description" content="本物の星・今日の惑星の位置・天の川銀河・局部銀河群・宇宙の大規模構造を、一つながりで旅できる3Dの宇宙">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f3ead6;overflow:hidden;font-family:"Shippori Mincho",serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#top{position:fixed;left:16px;top:calc(14px + env(safe-area-inset-top));z-index:5;pointer-events:none;text-shadow:0 0 10px #000}
+#top b{display:block;font-size:11px;letter-spacing:.4em;color:#d9c48f;font-weight:500}
+#place{display:block;font-size:clamp(20px,5.4vw,28px);letter-spacing:.16em;margin-top:6px}
+#dist{display:block;margin-top:6px;font:300 12px/1.6 system-ui,-apple-system,sans-serif;letter-spacing:.06em;color:#e8dfc8;opacity:.85;font-variant-numeric:tabular-nums}
+#labels{position:fixed;inset:0;z-index:4;pointer-events:none}
+#labels span{position:absolute;transform:translate(10px,-50%);font:400 11.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.08em;color:#f3ead6;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;pointer-events:auto;cursor:pointer;padding:6px 4px}
+#labels span::before{content:'';position:absolute;left:-9px;top:50%;width:6px;height:6px;margin-top:-3px;border:1px solid rgba(243,234,214,.7);border-radius:50%}
+#labels span.galaxy{color:#cdd6ff}#labels span.star{color:#e9e2cf;opacity:.8;font-size:10.5px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75) 40%)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid rgba(246,231,193,.3);background:rgba(20,18,26,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13px;letter-spacing:.12em;white-space:nowrap}
+#chips button.on{border-color:#e9d8a6;background:rgba(233,216,166,.18);color:#fff6dc}
+#chips i{flex:none;width:1px;background:rgba(246,231,193,.25);margin:4px 4px}
+#time{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-shadow:0 0 8px #000}
+#time .row{display:flex;gap:6px}
+#time button{padding:7px 12px;border-radius:999px;border:1px solid rgba(246,231,193,.3);background:rgba(20,18,26,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:400 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.08em}
+#date{font:300 11.5px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.05em;opacity:.8;font-variant-numeric:tabular-nums}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000;transition:opacity 1.2s;font-size:13px;letter-spacing:.3em;color:#d9c48f}
+#load.off{opacity:0;pointer-events:none}
+#credit{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:5;text-align:center;font:9px/1.5 system-ui,sans-serif;opacity:.35;pointer-events:none;padding:0 12px}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="top"><b>宇宙</b><span id="place">地球</span><span id="dist"></span></div>
+<div id="time"><div class="row"><button id="tNow">今</button><button id="tRate">実時間</button></div><span id="date"></span></div>
+<p id="credit">星：HYG v4.1（CC BY-SA 4.0）／ 地球・天の川：NASA ／ 太陽・惑星・月：Solar System Scope（CC BY 4.0）／ 惑星の位置：JPL 近似軌道要素</p>
+<div id="bar"><div id="chips"></div></div>
+<div id="load">宇宙を準備しています</div>
+<script type="module">
+import { createSpace } from './engine/space.js';
+const $ = s => document.querySelector(s);
+const sp = await createSpace({ canvas: $('#c'), base: './', onProgress: t => $('#load').textContent = t });
+/* 行き先のボタン */
+const chips = $('#chips'); let lastGroup = null;
+for (const t of sp.targets) { if (lastGroup && t.group !== lastGroup && (t.group === 'scale' || lastGroup === 'scale')) chips.appendChild(document.createElement('i'));
+  lastGroup = t.group; const b = document.createElement('button'); b.textContent = t.name; b.dataset.id = t.id; b.onclick = () => sp.flyTo(t.id); chips.appendChild(b); }
+/* 時間の速さ */
+const RATES = [[1, '実時間'], [3600, '1秒＝1時間'], [86400, '1秒＝1日'], [86400 * 30, '1秒＝30日'], [86400 * 365, '1秒＝1年']]; let ri = 0;
+$('#tRate').onclick = () => { ri = (ri + 1) % RATES.length; sp.time.rate = RATES[ri][0]; $('#tRate').textContent = RATES[ri][1]; };
+$('#tNow').onclick = () => { sp.time.now(); ri = 0; sp.time.rate = 1; $('#tRate').textContent = RATES[0][1]; };
+/* 名前（タップでそこへ） */
+const L = $('#labels'), pool = new Map();
+function drawLabels() { const seen = new Set();
+  for (const l of sp.labels()) { seen.add(l.id); let e = pool.get(l.id); if (!e) { e = document.createElement('span'); e.textContent = l.name; e.className = l.kind; if (l.fly) e.onclick = () => sp.flyTo(l.fly); L.appendChild(e); pool.set(l.id, e); }
+    e.style.left = l.x + 'px'; e.style.top = l.y + 'px'; e.style.display = ''; }
+  for (const [id, e] of pool) if (!seen.has(id)) e.style.display = 'none'; }
+const fmtDate = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const name = id => (sp.targets.find(t => t.id === id) || {}).name || '';
+function ui() { const i = sp.info(); $('#place').textContent = i.flying ? '移動中…' : name(i.target);
+  $('#dist').textContent = '地球から ' + sp.format.dist(i.fromEarth) + '\n';
+  $('#date').textContent = fmtDate(i.date);
+  for (const b of chips.querySelectorAll('button')) b.classList.toggle('on', b.dataset.id === i.target && !i.flying);
+  drawLabels(); requestAnimationFrame(ui); }
+sp.jump('earth'); sp.start(); ui();
+setTimeout(() => $('#load').classList.add('off'), 600);
+window.__sp = sp;
+</script>
+</body>
+</html>
