@@ -134,7 +134,7 @@ export const CHAPTERS = [
   { t: 'say', w: 'bible', s: '神はノアと、箱舟の中にいたすべての生き物と、すべての家畜とを心にとめられた。', r: '創世記 8:1' },
   { t: 'go', v: R('ararat', { head: 200, alt: 500, back: 700 }), hour: 15 },
   { t: 'fx', k: 'flood', v: 0, dur: 6 },
-  { t: 'mark', add: [{ id: 'ark', name: '箱舟', at: 'ararat' }] },
+  { t: 'mark', add: [{ id: 'ark', name: 'ノアと箱舟', at: 'ararat' }] },
   { t: 'say', w: 'angel', s: '水がひき、箱舟はアララテの山にとどまった。はとがオリーブの若葉をくわえて戻ってきた。' },
   { t: 'swipe', kind: 'rainbow', s: '空を指でなぞって、主の約束を架ける' },
   { t: 'say', w: 'god', s: '「わたしは雲の中に、にじを置く。これがわたしと地との間の契約のしるしとなる」。', r: '創世記 9:13' },

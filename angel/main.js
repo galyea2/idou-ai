@@ -62,11 +62,21 @@ const guide = s => { const g = $('#guide'); if (s) { g.textContent = s; g.classL
 const music = makeMusic();
 $('#bSnd').onclick = () => { music.setOn(!music.on); $('#sw').style.opacity = music.on ? 1 : 0; };
 
+/* ---------- 人物の絵（Gemini / Nano Banana）。絵ができた人物は chars/ に「名前.webp」「名前_face.png」を置いて HAVE に足すだけで出てくる ---------- */
+const HAVE = new Set(['adam', 'eve', 'cain', 'enoch', 'noah']);
+const PIN_ART = { adam: 'adam', eve: 'eve', cain: 'cain', seth: 'seth', enoch: 'enoch', noah: 'noah', ark: 'noah', abram: 'abraham', sarah: 'sarah', hagar: 'hagar', isaac: 'isaac', rebekah: 'rebekah', jacob: 'jacob', jacob2: 'jacob', esau: 'esau', joseph: 'joseph' };
+const NAME_ART = { 'アダム': 'adam', 'エバ': 'eve', 'カイン': 'cain', 'エノク': 'enoch', 'ノア': 'noah', 'アブラハム': 'abraham', 'サラ': 'sarah', 'ハガル': 'hagar', 'イサク': 'isaac', 'リベカ': 'rebekah', 'ヤコブ': 'jacob', 'エサウ': 'esau', 'ヨセフ': 'joseph' };
+let personNow = null;
+function showPerson(k) { if (!k || !HAVE.has(k)) return; const e = $('#fPerson'); if (personNow === k && e.classList.contains('on')) return;
+  const go = () => { e.src = `chars/${k}.webp`; personNow = k; e.classList.add('on'); };
+  if (e.classList.contains('on')) { e.classList.remove('on'); setTimeout(go, 700); } else go(); }
+function hidePerson(k) { if (k && k !== personNow) return; $('#fPerson').classList.remove('on'); personNow = null; }
+
 /* ---------- 人々の灯（地上の位置に光と名前） ---------- */
 const PINS = new Map();
-function addPin(o) { const e = document.createElement('div'); e.className = 'pin'; e.innerHTML = `<i></i><span>${o.name}</span>`; $('#pins').appendChild(e);
+function addPin(o) { const e = document.createElement('div'); e.className = 'pin'; const art = PIN_ART[o.id]; e.innerHTML = `<i></i>${art && HAVE.has(art) && o.name ? `<b style="background-image:url(chars/${art}_face.png)"></b>` : ''}<span>${o.name}</span>`; if (o.name) showPerson(art); $('#pins').appendChild(e);
   const pl = P[o.at]; PINS.set(o.id, { ...o, e, lat: pl[0], lon: pl[1], dx: o.dx || 0, dy: o.dy || 0, h: 0, a: 0, mv: null }); }
-function delPin(id, up) { const p = PINS.get(id); if (!p) return; if (up) { p.rise = 0; return; } p.e.style.opacity = 0; setTimeout(() => p.e.remove(), 900); PINS.delete(id); }
+function delPin(id, up) { const p = PINS.get(id); if (!p) return; hidePerson(PIN_ART[id]); if (up) { p.rise = 0; return; } p.e.style.opacity = 0; setTimeout(() => p.e.remove(), 900); PINS.delete(id); }
 function movePin(m, dur = 0) { const p = PINS.get(m.id); if (!p) return; const pl = P[m.at];
   p.mv = { a: [p.lat, p.lon, p.dx, p.dy], b: [pl[0], pl[1], m.dx || 0, m.dy || 0], t: 0, dur: Math.max(dur, 0.001) }; }
 function clearPins() { for (const id of [...PINS.keys()]) { PINS.get(id).e.remove(); PINS.delete(id); } }
@@ -159,7 +169,7 @@ function chunks(s) {
 }
 const readSecs = c => clamp(1.4 + c.length * 0.14, 3, 9.5);
 const FACES = { god: 'chars/god_face.png', angel: 'chars/angel_face.png' };
-function setFace(w) { const f = $('#face'); if (FACES[w]) { f.src = FACES[w]; f.classList.add('on'); } else f.classList.remove('on'); }
+function setFace(w) { const f = $('#face'), a = NAME_ART[w]; if (a && HAVE.has(a)) { showPerson(a); f.src = `chars/${a}_face.png`; f.classList.add('on'); return; } if (FACES[w]) { f.src = FACES[w]; f.classList.add('on'); } else f.classList.remove('on'); }
 async function say(step) {
   const box = $('#box'), [label, cls] = WHO[step.w] || [step.w, 'person'], T = $('#txt');
   box.classList.remove('q'); setFace(step.w); $('#who').textContent = label; $('#who').className = cls; T.className = cls; $('#opts').innerHTML = ''; $('#ex').style.display = 'none'; $('#more').classList.remove('on');
@@ -182,7 +192,7 @@ function flyEngine(id, jump) { if (geo.st.on) geo.release(); if (jump) { sp.jump
 function hourTarget(lon, hour) { const keep = sp.time.ms; geo.setLocalHour(lon, hour); let t = sp.time.ms; sp.time.ms = keep; while (t < keep - 3600e3) t += 86164091; return t; }
 let timeAnim = null;
 async function goGeo(step) {
-  hideBox(); FXS.path = null;
+  hideBox(); hidePerson(); FXS.path = null;
   if (!geo.st.on) geo.takeOver();
   const v = step.v; const d = geo.flyTo(v, step.dur);
   if (step.hour != null) { const t1 = hourTarget(v.place[1], step.hour); timeAnim = { t0: sp.time.ms, t1, u: 0, dur: geo.st.fly ? geo.st.fly.dur : 2 }; }
@@ -274,6 +284,7 @@ async function baton(step) {
   /* 灯は、天使（あなた）の持つランプへ。最後だけは、天使のランプから「あなた」へ */
   const shownHere = !figOn('angel'); if (shownHere) fig('angel', 1, 'side');
   let from = figOn('god') ? figPt('god', 0.5, 0.38) : [innerWidth / 2, innerHeight * 0.3], pin = null;
+  if (step.from) showPerson(PIN_ART[step.from]);
   if (step.from) { pin = PINS.get(step.from); if (!pin) { const pl = P[step.from]; if (pl) { addPin({ id: '_b', name: '', at: step.from }); pin = PINS.get('_b'); } } }
   guide(step.s);
   if (step.last) { await sleep(1900); from = figPt('angel', 0.664, 0.326); const e = document.createElement('div'); e.className = 'pin big tap'; e.innerHTML = '<i></i>'; e.style.transform = `translate(${from[0]}px,${from[1]}px)`; $('#pins').appendChild(e); await new Promise(r => input.tapH = r); e.remove(); }
@@ -289,6 +300,7 @@ async function baton(step) {
   if (PINS.has('_b')) delPin('_b');
   await sleep(1200);
   if (shownHere) { fig('angel', 0); await sleep(600); }
+  hidePerson();
 }
 async function chapterCard(ch) {
   const C = $('#card'); C.querySelector('b').textContent = ch.n; C.querySelector('strong').textContent = ch.name; C.querySelector('span').textContent = ch.sub;
@@ -344,7 +356,7 @@ async function playFrom(ci) {
 }
 /* 章のはじめ：その章の最初の場所にすぐいる状態にする（途中の章からはじめたとき用） */
 async function setupChapter(i) {
-  const ch = CHAPTERS[i]; cityLights(false); fig('all', 0); clearPins(); FXS.path = null; FXS.rainbow = null; FXS.marks = []; FXS.ladder = 0; flood.m.visible = false; flood.u.uA.value = 0; $('#hills').classList.remove('on'); sp.stars.u.uExp.value = 6.3;
+  const ch = CHAPTERS[i]; cityLights(false); fig('all', 0); hidePerson(); clearPins(); FXS.path = null; FXS.rainbow = null; FXS.marks = []; FXS.ladder = 0; flood.m.visible = false; flood.u.uA.value = 0; $('#hills').classList.remove('on'); sp.stars.u.uExp.value = 6.3;
   setLamp(CHAPTERS.slice(0, i).reduce((n, c) => n + c.steps.filter(s => s.t === 'baton' && !s.last).length, 0)); $('#dark').style.opacity = 0; $('#place').textContent = '';
   if (ch.id === 'pro' || ch.id === 'creation') { if (geo.st.on || ch.id === 'pro') flyEngine('web', true); sp.time.rate = 0; return; }
   if (!geo.st.on) { geo.takeOver(); }
