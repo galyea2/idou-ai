@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createSpace, astro as A } from './engine/space.js';
 import { makeGeoCam, localDir, offsetGeo } from './cam.js';
 import { CHAPTERS, P, CARD_ORDER } from './story.js';
+import { makeMusic } from './music.js';
 
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -58,15 +59,8 @@ const flashOn = () => { const f = $('#flash'); f.style.transition = 'none'; f.st
 const guide = s => { const g = $('#guide'); if (s) { g.textContent = s; g.classList.add('on'); } else g.classList.remove('on'); };
 
 /* ---------- 音 ---------- */
-const snd = { on: true, bgm: null, cur: -1, narr: new Audio() };
-function bgm(i) {
-  if (i === snd.cur) return; snd.cur = i; const old = snd.bgm;
-  if (old) { const o = old; let v = o.volume; const t = setInterval(() => { v -= 0.03; if (v <= 0) { o.pause(); clearInterval(t); } else o.volume = v; }, 80); }
-  const a = new Audio(`audio/d${i}.mp3`); a.loop = true; a.volume = 0; snd.bgm = a;
-  if (snd.on) a.play().catch(() => {}); let v = 0; const t = setInterval(() => { v += 0.02; if (v >= 0.32 || snd.bgm !== a) clearInterval(t); a.volume = Math.min(v, 0.32) * (snd.duck ? 0.45 : 1); }, 100);
-}
-function speak(a) { if (!a || !snd.on) return; snd.narr.src = `audio/n/${a}.mp3`; snd.narr.play().catch(() => {}); snd.duck = true; if (snd.bgm) snd.bgm.volume = 0.14; snd.narr.onended = () => { snd.duck = false; if (snd.bgm) snd.bgm.volume = 0.32; }; }
-$('#bSnd').onclick = () => { snd.on = !snd.on; $('#sw').style.opacity = snd.on ? 1 : 0; if (snd.bgm) snd.on ? snd.bgm.play().catch(() => {}) : snd.bgm.pause(); if (!snd.on) snd.narr.pause(); };
+const music = makeMusic();
+$('#bSnd').onclick = () => { music.setOn(!music.on); $('#sw').style.opacity = music.on ? 1 : 0; };
 
 /* ---------- 人々の灯（地上の位置に光と名前） ---------- */
 const PINS = new Map();
@@ -150,19 +144,34 @@ const input = { tapH: null, drag: null, moved: 0, swipeH: null };
 addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') advance(); });
 
 /* ---------- ことばの箱 ---------- */
-let waitTap = null, typing = null;
-function advance() { if (typing) { typing.finish(); return; } if (waitTap) { const w = waitTap; waitTap = null; $('#more').classList.remove('on'); w(); } }
+/* 字幕：ことばを短く区切って、読める時間だけ出して自動で進む（タップすると先へ） */
+let waitTap = null, sub = null;
+function advance() { if (sub) { sub.left = 0; return; } if (waitTap) { const w = waitTap; waitTap = null; $('#more').classList.remove('on'); w(); } }
 $('#box').addEventListener('click', e => { if (e.target.closest('#opts')) return; advance(); });
 const WHO = { angel: ['天使（あなた）', 'angel'], god: ['主', 'god'], bible: ['聖書', 'bible'] };
-function say(step) {
-  const box = $('#box'), [label, cls] = WHO[step.w] || [step.w, 'person'];
-  $('#who').textContent = label; $('#who').className = cls; $('#txt').className = cls; $('#ref').textContent = step.r || ''; $('#opts').innerHTML = ''; $('#ex').style.display = 'none';
-  box.classList.add('on'); speak(step.a);
-  return new Promise(res => { const T = $('#txt'), s = step.s; let i = 0; T.textContent = '';
-    const tm = setInterval(() => { i += 2; T.textContent = s.slice(0, i); if (i >= s.length) typing.finish(); }, 45);
-    typing = { finish() { clearInterval(tm); T.textContent = s; typing = null; $('#more').classList.add('on'); waitTap = res; } }; });
+/** 長い文を、字幕にちょうどよい長さ（だいたい44字まで）に区切る */
+function chunks(s) {
+  if (s.length <= 46) return [s];
+  const parts = s.match(/[^。！？」]*[。！？」]+|[^。！？」]+$/g) || [s], out = []; let cur = '';
+  for (const p of parts) { if ((cur + p).length > 46 && cur) { out.push(cur); cur = p; } else cur += p; }
+  if (cur) out.push(cur);
+  return out.flatMap(c => c.length > 60 ? c.match(/.{1,40}(、|$)|.{1,44}/g) : [c]).map(c => c.trim()).filter(Boolean);
 }
-function hideBox() { $('#box').classList.remove('on'); }
+const readSecs = c => clamp(1.4 + c.length * 0.14, 3, 9.5);
+async function say(step) {
+  const box = $('#box'), [label, cls] = WHO[step.w] || [step.w, 'person'], T = $('#txt');
+  box.classList.remove('q'); $('#who').textContent = label; $('#who').className = cls; T.className = cls; $('#opts').innerHTML = ''; $('#ex').style.display = 'none'; $('#more').classList.remove('on');
+  const cs = chunks(step.s);
+  for (let i = 0; i < cs.length; i++) {
+    $('#ref').textContent = i === cs.length - 1 ? (step.r || '') : '';
+    T.style.opacity = 0; box.classList.add('on'); await sleep(i ? 260 : 120); T.textContent = cs[i]; T.style.opacity = 1;
+    const dur = readSecs(cs[i]) * (step.w === 'god' || step.w === 'bible' ? 1.15 : 1);
+    await new Promise(res => { sub = { left: dur, dur, res }; });
+  }
+}
+/* 毎フレーム：字幕の残り時間を減らす（画面を離れているあいだは止まる） */
+function tickSub(dt) { if (!sub) { $('#bar').style.transform = 'scaleX(0)'; return; } sub.left -= dt; $('#bar').style.transform = `scaleX(${clamp(1 - sub.left / sub.dur, 0, 1)})`; if (sub.left <= 0) { const r = sub.res; sub = null; r(); } }
+function hideBox() { $('#box').classList.remove('on', 'q'); }
 
 /* ---------- 一つひとつの出来事 ---------- */
 let RUN = 0;   // 章をえらび直したら、前の流れを止めるための番号
@@ -194,7 +203,7 @@ async function hold(step) {
 }
 const flashSoft = () => { const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = .35; requestAnimationFrame(() => { f.style.transition = 'opacity 1.6s ease'; f.style.opacity = 0; }); };
 async function question(step) {
-  const box = $('#box'); $('#who').textContent = '天使の問い'; $('#who').className = 'angel'; $('#txt').className = 'angel'; $('#txt').textContent = step.s; $('#ref').textContent = ''; $('#ex').style.display = 'none'; box.classList.add('on');
+  const box = $('#box'); box.classList.add('q'); $('#who').textContent = '天使の問い'; $('#who').className = 'angel'; $('#txt').className = 'angel'; $('#txt').textContent = step.s; $('#ref').textContent = ''; $('#ex').style.display = 'none'; box.classList.add('on');
   const O = $('#opts'); O.innerHTML = '';
   await new Promise(res => step.o.forEach((o, i) => { const b = document.createElement('button'); b.textContent = o; O.appendChild(b);
     b.onclick = () => { [...O.children].forEach((c, j) => { c.disabled = true; c.classList.add(j === step.k ? 'ok' : 'ng'); });
@@ -309,7 +318,7 @@ async function playFrom(ci) {
   for (let i = ci; i < CHAPTERS.length; i++) {
     const ch = CHAPTERS[i]; if (my !== RUN) return;
     await setupChapter(i);
-    $('#chN').textContent = ch.n; $('#chT').textContent = ch.name; bgm(ch.bgm);
+    $('#chN').textContent = ch.n; $('#chT').textContent = ch.name; music.play(ch.id);
     for (const [si, st] of ch.steps.entries()) { if (my !== RUN) return; window.__at = ch.id + ':' + si + ':' + st.t; await exec(st, ch); }
     if (!SAVE.done.includes(ch.id)) { SAVE.done.push(ch.id); save(); }
     clearPins(); FXS.path = null;
@@ -335,7 +344,7 @@ function loop(now) {
     if (geo.st.on && !input.drag && !input.swipeH && !input.tapH) { geo.st.look.h *= 0.985; geo.st.look.p *= 0.985; }
     flood.u.uT.value += dt;
     sp.frame(now);
-    updPins(dt); drawFX(dt);
+    updPins(dt); drawFX(dt); tickSub(dt);
   }
   requestAnimationFrame(loop);
 }
@@ -349,6 +358,7 @@ function chapterButtons() { const C = $('#chs'); C.innerHTML = ''; CHAPTERS.forE
   b.disabled = !open; if (SAVE.done.includes(ch.id)) b.className = 'done'; b.onclick = () => begin(i); C.appendChild(b); }); }
 chapterButtons();
 async function begin(i) {
+  music.unlock();
   $('#title').classList.add('off'); $('#hud').classList.add('on'); $('#credit').classList.add('hide'); keepAwake();
   fade(1); await sleep(700); playFrom.fresh = true; playFrom(i); await sleep(400); fade(0);
 }
@@ -364,5 +374,5 @@ $('#bBook').onclick = openBook; $('#bEndBook').onclick = openBook; $('#bBookX').
 /* ---------- 画面を離れたとき・スリープ防止 ---------- */
 let WL = null;
 async function keepAwake() { try { if ('wakeLock' in navigator && (!WL || WL.released)) WL = await navigator.wakeLock.request('screen'); } catch (e) {} }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { paused = true; if (snd.bgm) snd.bgm.pause(); snd.narr.pause(); if ($('#title').classList.contains('off')) $('#resume').classList.add('on'); } else if (!$('#title').classList.contains('off')) paused = false; });
-$('#bResume').onclick = () => { $('#resume').classList.remove('on'); paused = false; last = performance.now(); if (snd.on && snd.bgm) snd.bgm.play().catch(() => {}); keepAwake(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { paused = true; music.pause(); if ($('#title').classList.contains('off')) $('#resume').classList.add('on'); } else if (!$('#title').classList.contains('off')) paused = false; });
+$('#bResume').onclick = () => { $('#resume').classList.remove('on'); paused = false; last = performance.now(); music.resume(); keepAwake(); };
