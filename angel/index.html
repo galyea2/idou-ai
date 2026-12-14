@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>天使のバトン ― 天地創造から創世記をめぐる旅</title>
+<meta name="claude:search" content="天使になって、本物の星々と3Dの地球の上から、創世記の天地創造からヨセフまでの物語を見守るゲーム。人物に「約束の灯」というバトンを手わたしながら、長押し・タップ・なぞる操作で場面を体験し、神の愛のしるしを記憶の書に集める。聖書の物語・宇宙・教会学校向けの体験型コンテンツ。">
+<meta name="description" content="神さまに遣わされた天使になって、本物の宇宙と地球の上から、天地創造からヨセフまでの創世記を見守り、一人ひとりに歴史のバトンを手わたしていくゲーム。">
+<meta property="og:title" content="天使のバトン ― 創世記をめぐる旅">
+<meta property="og:description" content="本物の星々と地球の上で、創世記の人々を見守る天使になる。">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#f6f1e7;font-family:"Shippori Mincho","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#touch{position:fixed;inset:0;z-index:3}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 120% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%)}
+#hills{position:fixed;left:0;bottom:0;width:100%;height:30vh;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s}
+#hills.on{opacity:1}
+#dreamv{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 40%,rgba(120,90,200,.0) 30%,rgba(60,30,110,.45) 100%)}
+#dreamv.on{opacity:1}
+#fade{position:fixed;inset:0;background:#000;z-index:8;pointer-events:none;opacity:1;transition:opacity 1.2s}
+#flash{position:fixed;inset:0;background:#fffaf0;z-index:8;pointer-events:none;opacity:0}
+
+/* 人々の灯 */
+#pins{position:fixed;inset:0;z-index:2;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .8s}
+.pin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe7a8 18%,rgba(255,200,110,.45) 42%,transparent 70%);animation:breath 2.6s ease-in-out infinite}
+.pin span{position:absolute;left:0;top:-36px;transform:translateX(-50%);white-space:nowrap;font-size:13px;letter-spacing:.18em;text-shadow:0 0 8px #000,0 0 3px #000;color:#fff3d6}
+.pin.big i{left:-30px;top:-30px;width:60px;height:60px;animation:breath 1.2s ease-in-out infinite}
+.pin.tap{pointer-events:auto;cursor:pointer}
+.pin.tap::after{content:'';position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,236,180,.8);animation:ring 1.6s ease-out infinite}
+@keyframes breath{50%{transform:scale(1.25);opacity:.85}}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* 上の表示 */
+#hud{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:6;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;opacity:0;transition:opacity 1s}
+#hud.on{opacity:1}
+#where{text-shadow:0 0 10px #000,0 0 3px #000}
+#where b{display:block;font-size:10.5px;letter-spacing:.4em;color:#d9c48f;font-weight:500}
+#where span{display:block;font-size:clamp(17px,4.6vw,22px);letter-spacing:.14em;margin-top:4px}
+#where small{display:block;font:300 11px/1.5 system-ui,-apple-system,sans-serif;letter-spacing:.06em;opacity:.75;margin-top:4px}
+#tools{display:flex;gap:8px;pointer-events:auto;align-items:center}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(20,18,26,.5);border:1px solid rgba(246,231,193,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ic svg{width:19px;height:19px}
+#lamp{display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;height:40px;border-radius:999px;background:rgba(20,18,26,.5);border:1px solid rgba(246,231,193,.28);font:400 13px/1 system-ui,sans-serif;letter-spacing:.06em}
+#lamp em{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe3a0 25%,rgba(255,190,90,.4) 55%,transparent 72%)}
+#lamp.pop{animation:pop .7s ease}
+@keyframes pop{40%{transform:scale(1.35);box-shadow:0 0 30px rgba(255,220,150,.8)}}
+
+/* ことばの箱 */
+#box{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(94vw,640px);z-index:6;padding:16px 18px 18px;border-radius:16px;background:linear-gradient(180deg,rgba(14,12,22,.78),rgba(8,7,14,.86));border:1px solid rgba(246,231,193,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#box.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#who{display:inline-block;font-size:11.5px;letter-spacing:.3em;padding:3px 10px 3px 12px;border-radius:999px;margin-bottom:9px;border:1px solid rgba(246,231,193,.35);color:#e9d8a6}
+#who.god{background:linear-gradient(90deg,rgba(255,226,150,.25),rgba(255,226,150,.05));border-color:rgba(255,226,150,.7);color:#fff1c8;text-shadow:0 0 10px rgba(255,220,140,.8)}
+#who.angel{color:#cfe0ff;border-color:rgba(190,210,255,.45)}
+#who.person{color:#ffd9c8;border-color:rgba(255,200,180,.45)}
+#txt{font-size:clamp(15px,4.1vw,18px);line-height:1.95;letter-spacing:.06em;min-height:3.6em}
+#txt.god{color:#fff4d4;text-shadow:0 0 14px rgba(255,214,130,.35)}
+#txt.angel{font-style:normal;color:#e6edff}
+#ref{display:block;margin-top:6px;font:400 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#cdb98a;opacity:.85}
+#more{position:absolute;right:16px;bottom:10px;width:10px;height:10px;border-right:1.5px solid #e9d8a6;border-bottom:1.5px solid #e9d8a6;transform:rotate(45deg);opacity:0;animation:bob 1s ease-in-out infinite}
+#more.on{opacity:.9}
+@keyframes bob{50%{transform:translateY(4px) rotate(45deg)}}
+#opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#opts button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(246,231,193,.3);background:rgba(255,255,255,.04);font-size:15px;letter-spacing:.06em;line-height:1.5}
+#opts button.ok{border-color:#ffe2a0;background:rgba(255,220,140,.16)}
+#opts button.ng{opacity:.45}
+#ex{margin-top:10px;font-size:14px;line-height:1.85;color:#ffeccc;display:none}
+
+/* 長押し */
+#hold{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:none;flex-direction:column;align-items:center;gap:14px}
+#hold.on{display:flex}
+#hold p{font-size:15px;letter-spacing:.14em;text-shadow:0 0 10px #000,0 0 3px #000;min-height:1.6em;text-align:center;max-width:88vw;transition:opacity .6s}
+#hbtn{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,236,190,.35),rgba(255,236,190,.06) 60%,transparent 72%);touch-action:none}
+#hbtn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#hbtn em{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe1a0 40%,transparent 72%);transition:transform .2s}
+#hbtn.down em{transform:scale(1.5)}
+#hold small{font:400 12px/1 system-ui,sans-serif;letter-spacing:.14em;opacity:.8;text-shadow:0 0 6px #000}
+
+/* 操作の案内 */
+#guide{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;pointer-events:none;padding:9px 18px;border-radius:999px;background:rgba(10,10,16,.55);border:1px solid rgba(246,231,193,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13.5px;letter-spacing:.12em;opacity:0;transition:opacity .6s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#guide.on{opacity:1}
+#count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font-size:clamp(46px,14vw,88px);letter-spacing:.1em;color:#fff6dc;text-shadow:0 0 30px rgba(255,220,150,.7),0 0 6px #000;opacity:0;transition:opacity .5s;font-variant-numeric:tabular-nums}
+#count.on{opacity:.9}
+
+/* 章の扉 */
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;z-index:7;opacity:0;transition:opacity 1.2s;text-shadow:0 0 24px rgba(0,0,0,.9)}
+#card.on{opacity:1}
+#card b{font-weight:500;font-size:clamp(14px,3.8vw,18px);letter-spacing:.6em;margin-right:-.6em;color:#e3cf98}
+#card strong{font-weight:700;font-size:clamp(30px,9vw,56px);letter-spacing:.3em;margin-right:-.3em;background:linear-gradient(180deg,#fffaf0,#e3cf98);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+#card i{width:min(46vw,260px);height:1px;background:linear-gradient(90deg,transparent,#e9d8a6,transparent)}
+#card span{font-size:clamp(12px,3.2vw,14px);letter-spacing:.4em;margin-right:-.4em;opacity:.8}
+
+/* 愛のしるし */
+#love{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#love.on{display:flex}
+.lcard{width:min(86vw,420px);padding:28px 24px 22px;border-radius:18px;text-align:center;background:linear-gradient(170deg,#2a2236,#141019 60%);border:1px solid rgba(255,226,160,.55);box-shadow:0 0 60px rgba(255,210,140,.25);animation:rise .9s ease}
+@keyframes rise{from{transform:translateY(20px) scale(.96);opacity:0}}
+.lcard small{font:400 11px/1 system-ui,sans-serif;letter-spacing:.4em;color:#d9c48f}
+.lcard h3{margin:14px 0 12px;font-size:clamp(20px,5.6vw,26px);letter-spacing:.14em;color:#fff3d0}
+.lcard p{font-size:15px;line-height:2;letter-spacing:.05em;text-align:left}
+.lcard em{display:block;margin-top:12px;font:400 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#cdb98a;font-style:normal}
+.lcard button,.btn{margin-top:20px;padding:12px 28px;border-radius:999px;border:1px solid rgba(255,226,160,.7);background:rgba(255,220,140,.12);font-size:15px;letter-spacing:.2em;color:#fff1c8}
+
+/* 記憶の書 */
+#book{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:rgba(6,5,10,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+#book.on{display:flex}
+#book h2{font-size:20px;letter-spacing:.3em;font-weight:500;color:#f3e2b4;text-align:center}
+#book .sub{font-size:12px;letter-spacing:.15em;opacity:.7;text-align:center;margin:8px 0 14px}
+#book ul{list-style:none;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;max-width:640px;width:100%;margin:0 auto}
+#book li{padding:14px 16px;border-radius:12px;border:1px solid rgba(246,231,193,.22);background:rgba(255,255,255,.03)}
+#book li.off{opacity:.35}
+#book li b{font-size:15px;letter-spacing:.1em;color:#fff0c8;font-weight:500}
+#book li p{font-size:13.5px;line-height:1.85;margin-top:6px}
+#book li em{font:400 10.5px/1 system-ui,sans-serif;letter-spacing:.15em;color:#cdb98a;font-style:normal;display:block;margin-top:6px}
+#book .close{align-self:center;margin-top:14px}
+
+/* はじめの画面・章のえらび */
+#title{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.1),rgba(0,0,0,.65));transition:opacity 1.2s}
+#title.off{opacity:0;pointer-events:none}
+#title b{font-weight:500;font-size:12px;letter-spacing:.6em;color:#d9c48f;margin-right:-.6em}
+#title h1{font-weight:700;font-size:clamp(36px,11vw,72px);letter-spacing:.24em;margin-right:-.24em;background:linear-gradient(180deg,#fffaf0,#e3cf98);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 24px rgba(255,220,150,.35))}
+#title p{font-size:clamp(13px,3.6vw,15px);letter-spacing:.14em;line-height:2;opacity:.9;max-width:34em;text-shadow:0 0 10px #000}
+#start{margin-top:18px;padding:14px 40px;border-radius:999px;border:1px solid rgba(255,226,160,.75);background:rgba(255,220,140,.14);font-size:17px;letter-spacing:.3em;color:#fff1c8;box-shadow:0 0 30px rgba(255,210,140,.2)}
+#start:disabled{opacity:.4}
+#chs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:560px;margin-top:10px}
+#chs button{padding:7px 12px;border-radius:999px;border:1px solid rgba(246,231,193,.25);font-size:12px;letter-spacing:.08em;background:rgba(20,18,26,.5)}
+#chs button:disabled{opacity:.3}
+#chs button.done{border-color:rgba(255,226,160,.6)}
+#ld{font:400 11px/1 system-ui,sans-serif;letter-spacing:.2em;opacity:.6;margin-top:8px;min-height:1em}
+#end{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.1),rgba(0,0,0,.7))}
+#end.on{display:flex}
+#end h2{font-size:clamp(26px,7vw,40px);letter-spacing:.3em;font-weight:700;color:#fff1c8}
+#end p{font-size:14px;line-height:2;letter-spacing:.1em;max-width:30em}
+#end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#credit{position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom));z-index:9;text-align:center;font:9px/1.5 system-ui,sans-serif;opacity:.45;pointer-events:none;padding:0 12px}
+#credit.hide{display:none}
+#resume{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+#resume.on{display:flex}
+#resume button{padding:14px 30px;border-radius:999px;border:1px solid rgba(246,231,193,.55);background:rgba(10,9,14,.8);font-size:16px;letter-spacing:.2em;color:#f6e7c1}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="dark" style="position:fixed;inset:0;background:#000;z-index:1;pointer-events:none;opacity:0;transition:opacity 2.5s ease"></div>
+<svg id="hills" viewBox="0 0 1000 240" preserveAspectRatio="none"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07070d"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+ <path d="M0 150 C120 110 200 130 300 118 C380 108 430 70 520 86 C600 100 650 128 740 112 C820 98 900 120 1000 104 L1000 240 L0 240Z" fill="url(#hg)"/>
+ <path d="M0 190 C150 160 260 176 380 170 C520 162 600 150 720 168 C840 184 920 170 1000 176 L1000 240 L0 240Z" fill="#000"/>
+ <path d="M612 172 L650 132 L688 172Z" fill="#000"/><path d="M650 132 L650 172" stroke="#1a140c" stroke-width="2"/></svg>
+<div id="dreamv"></div>
+<canvas id="fx"></canvas>
+<div id="pins"></div>
+<div id="touch"></div>
+<div id="hud"><div id="where"><b id="chN"></b><span id="chT"></span><small id="place"></small></div>
+ <div id="tools"><div id="lamp" title="約束の灯"><em></em><span id="lampN">0</span></div>
+  <button class="ic" id="bBook" aria-label="記憶の書"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e2b4" stroke-width="1.5"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg></button>
+  <button class="ic" id="bSnd" aria-label="音"><svg viewBox="0 0 24 24" fill="none" stroke="#f3e2b4" stroke-width="1.5"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button></div></div>
+<div id="guide"></div>
+<div id="count"></div>
+<div id="card"><b></b><strong></strong><i></i><span></span></div>
+<div id="box"><span id="who"></span><div id="txt"></div><span id="ref"></span><div id="opts"></div><div id="ex"></div><i id="more"></i></div>
+<div id="hold"><p></p><div id="hbtn"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(246,231,193,.25)" stroke-width="2"/><circle id="hring" cx="50" cy="50" r="46" fill="none" stroke="#ffe6a8" stroke-width="3" stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"/></svg><em></em></div><small></small></div>
+<div id="love"></div>
+<div id="book"><h2>記憶の書</h2><div class="sub">天使が見てきた、神さまの愛のしるし</div><ul id="bookL"></ul><button class="btn close" id="bBookX">とじる</button></div>
+<div id="title"><b>創世記をめぐる旅</b><h1>天使のバトン</h1>
+ <p>あなたは、神さまに遣わされた天使。<br>本物の星々と地球の上から、天地創造からヨセフまでの人々を見守り、<br>「約束の灯」を一人ひとりに手わたしていく。</p>
+ <button id="start" disabled>はじめる</button><div id="chs"></div><div id="ld">宇宙を準備しています</div></div>
+<div id="end"><h2>おわり</h2><p>天使の務めは、ここまで。<br>灯はいま、あなたの手に。</p><div class="row"><button class="btn" id="bEndBook">記憶の書をひらく</button><button class="btn" id="bAgain">はじめから</button></div></div>
+<div id="resume"><button id="bResume">つづける</button></div>
+<p id="credit">聖書：口語訳（1955年）／ 星：HYG Database v4.1（CC BY-SA 4.0）／ 地球・天の川：NASA ／ 太陽・惑星・月：Solar System Scope（CC BY 4.0）／ 惑星の位置：JPL 近似軌道要素 ／ 古代の地名の位置は伝承・学説の一つによるおおよその場所</p>
+<div id="fade"></div><div id="flash"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
