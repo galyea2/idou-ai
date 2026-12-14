@@ -129,6 +129,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #book li em{font:400 10.5px/1 system-ui,sans-serif;letter-spacing:.15em;color:#cdb98a;font-style:normal;display:block;margin-top:6px}
 #book .close{align-self:center;margin-top:14px}
 
+
+/* 神さま・天使の姿（Gemini / Nano Banana で作成） */
+.fig{position:fixed;left:50%;z-index:2;pointer-events:none;opacity:0;transform:translate(-50%,18px);transition:opacity 1.8s ease,transform 1.8s ease;width:auto}
+.fig.on{opacity:1;transform:translate(-50%,0)}
+#fGod{bottom:30vh;height:min(58vh,125vw);filter:drop-shadow(0 0 40px rgba(255,222,160,.28))}
+#fAngel{height:min(30vh,62vw);bottom:15vh;left:68%;filter:drop-shadow(0 0 24px rgba(255,222,160,.22))}
+#fAngel.side{left:auto;right:max(2vw,8px);transform:translate(0,18px);height:min(36vh,50vw);bottom:16vh}
+#fAngel.side.on{transform:translate(0,0)}
+#face{display:none;width:44px;height:44px;border-radius:50%;margin:0 auto 6px;box-shadow:0 0 18px rgba(255,220,150,.35)}
+#face.on{display:block}
+#box.q #face{margin:0 0 8px}
 /* はじめの画面・章のえらび */
 #title{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.1),rgba(0,0,0,.65));transition:opacity 1.2s}
 #title.off{opacity:0;pointer-events:none}
@@ -165,6 +176,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <path d="M612 172 L650 132 L688 172Z" fill="#000"/><path d="M650 132 L650 172" stroke="#1a140c" stroke-width="2"/></svg>
 <div id="dreamv"></div>
 <canvas id="fx"></canvas>
+<img id="fGod" class="fig" src="chars/god.webp" alt="" decoding="async"><img id="fAngel" class="fig" src="chars/angel.webp" alt="" decoding="async">
 <div id="pins"></div>
 <div id="touch"></div>
 <div id="hud"><div id="where"><b id="chN"></b><span id="chT"></span><small id="place"></small></div>
@@ -174,7 +186,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div id="guide"></div>
 <div id="count"></div>
 <div id="card"><b></b><strong></strong><i></i><span></span></div>
-<div id="box"><span id="who"></span><div id="txt"></div><span id="ref"></span><div id="opts"></div><div id="ex"></div><i id="more"></i><i id="bar"></i></div>
+<div id="box"><img id="face" alt=""><span id="who"></span><div id="txt"></div><span id="ref"></span><div id="opts"></div><div id="ex"></div><i id="more"></i><i id="bar"></i></div>
 <div id="hold"><p></p><div id="hbtn"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(246,231,193,.25)" stroke-width="2"/><circle id="hring" cx="50" cy="50" r="46" fill="none" stroke="#ffe6a8" stroke-width="3" stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"/></svg><em></em></div><small></small></div>
 <div id="love"></div>
 <div id="book"><h2>記憶の書</h2><div class="sub">天使が見てきた、神さまの愛のしるし</div><ul id="bookL"></ul><button class="btn close" id="bBookX">とじる</button></div>
@@ -183,7 +195,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  <button id="start" disabled>はじめる</button><div id="chs"></div><div id="ld">宇宙を準備しています</div></div>
 <div id="end"><h2>おわり</h2><p>天使の務めは、ここまで。<br>灯はいま、あなたの手に。</p><div class="row"><button class="btn" id="bEndBook">記憶の書をひらく</button><button class="btn" id="bAgain">はじめから</button></div></div>
 <div id="resume"><button id="bResume">つづける</button></div>
-<p id="credit">聖書：口語訳（1955年）／ 星：HYG Database v4.1（CC BY-SA 4.0）／ 地球・天の川：NASA ／ 太陽・惑星・月：Solar System Scope（CC BY 4.0）／ 惑星の位置：JPL 近似軌道要素 ／ 古代の地名の位置は伝承・学説の一つによるおおよその場所</p>
+<p id="credit">聖書：口語訳（1955年）／ 人物の絵：Gemini（Nano Banana）で作成 ／ 星：HYG Database v4.1（CC BY-SA 4.0）／ 地球・天の川：NASA ／ 太陽・惑星・月：Solar System Scope（CC BY 4.0）／ 惑星の位置：JPL 近似軌道要素 ／ 古代の地名の位置は伝承・学説の一つによるおおよその場所</p>
 <div id="fade"></div><div id="flash"></div>
 <script type="module" src="./main.js"></script>
 </body>

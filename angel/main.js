@@ -158,9 +158,11 @@ function chunks(s) {
   return out.flatMap(c => c.length > 60 ? c.match(/.{1,40}(、|$)|.{1,44}/g) : [c]).map(c => c.trim()).filter(Boolean);
 }
 const readSecs = c => clamp(1.4 + c.length * 0.14, 3, 9.5);
+const FACES = { god: 'chars/god_face.png', angel: 'chars/angel_face.png' };
+function setFace(w) { const f = $('#face'); if (FACES[w]) { f.src = FACES[w]; f.classList.add('on'); } else f.classList.remove('on'); }
 async function say(step) {
   const box = $('#box'), [label, cls] = WHO[step.w] || [step.w, 'person'], T = $('#txt');
-  box.classList.remove('q'); $('#who').textContent = label; $('#who').className = cls; T.className = cls; $('#opts').innerHTML = ''; $('#ex').style.display = 'none'; $('#more').classList.remove('on');
+  box.classList.remove('q'); setFace(step.w); $('#who').textContent = label; $('#who').className = cls; T.className = cls; $('#opts').innerHTML = ''; $('#ex').style.display = 'none'; $('#more').classList.remove('on');
   const cs = chunks(step.s);
   for (let i = 0; i < cs.length; i++) {
     $('#ref').textContent = i === cs.length - 1 ? (step.r || '') : '';
@@ -203,7 +205,7 @@ async function hold(step) {
 }
 const flashSoft = () => { const f = $('#flash'); f.style.transition = 'none'; f.style.opacity = .35; requestAnimationFrame(() => { f.style.transition = 'opacity 1.6s ease'; f.style.opacity = 0; }); };
 async function question(step) {
-  const box = $('#box'); box.classList.add('q'); $('#who').textContent = '天使の問い'; $('#who').className = 'angel'; $('#txt').className = 'angel'; $('#txt').textContent = step.s; $('#ref').textContent = ''; $('#ex').style.display = 'none'; box.classList.add('on');
+  const box = $('#box'); box.classList.add('q'); setFace('angel'); $('#who').textContent = '天使の問い'; $('#who').className = 'angel'; $('#txt').className = 'angel'; $('#txt').textContent = step.s; $('#ref').textContent = ''; $('#ex').style.display = 'none'; box.classList.add('on');
   const O = $('#opts'); O.innerHTML = '';
   await new Promise(res => step.o.forEach((o, i) => { const b = document.createElement('button'); b.textContent = o; O.appendChild(b);
     b.onclick = () => { [...O.children].forEach((c, j) => { c.disabled = true; c.classList.add(j === step.k ? 'ok' : 'ng'); });
@@ -256,22 +258,37 @@ async function loveCard(step) {
   hideBox(); const L = $('#love'); L.innerHTML = `<div class="lcard"><small>愛のしるし　${CARD_ORDER.indexOf(step.k) + 1} / ${CARD_ORDER.length}</small><h3>${step.title}</h3><p>${step.s}</p><em>${step.r}</em><button>記憶の書にしるす</button></div>`; L.classList.add('on');
   await new Promise(r => L.querySelector('button').onclick = r); L.classList.remove('on');
 }
+/* 神さま・天使の姿 */
+function fig(who, on, at) {
+  for (const w of who === 'all' ? ['god', 'angel'] : [who]) {
+    const e = $(w === 'god' ? '#fGod' : '#fAngel');
+    if (w === 'angel' && on) { e.classList.toggle('side', at === 'side'); }
+    e.classList.toggle('on', !!on);
+  }
+}
+const figOn = w => $(w === 'god' ? '#fGod' : '#fAngel').classList.contains('on');
+/** 絵の中の一点（割合）が画面のどこか。天使のランプの炎は (0.664, 0.326)、神さまの胸は (0.5, 0.38) */
+function figPt(w, fx, fy) { const r = $(w === 'god' ? '#fGod' : '#fAngel').getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; }
 async function baton(step) {
-  hideBox(); const lampEl = $('#lamp').getBoundingClientRect(), to = [lampEl.left + 18, lampEl.top + 20];
-  let from = [innerWidth / 2, innerHeight * 0.3], pin = null;
+  hideBox();
+  /* 灯は、天使（あなた）の持つランプへ。最後だけは、天使のランプから「あなた」へ */
+  const shownHere = !figOn('angel'); if (shownHere) fig('angel', 1, 'side');
+  let from = figOn('god') ? figPt('god', 0.5, 0.38) : [innerWidth / 2, innerHeight * 0.3], pin = null;
   if (step.from) { pin = PINS.get(step.from); if (!pin) { const pl = P[step.from]; if (pl) { addPin({ id: '_b', name: '', at: step.from }); pin = PINS.get('_b'); } } }
-  if (step.last) from = to;
   guide(step.s);
-  if (pin) { pin.e.classList.add('big', 'tap'); updPins(0); await new Promise(r => { pin.e.onclick = r; input.tapH = r; }); pin.e.classList.remove('tap', 'big'); pin.e.onclick = null; if (pin.x != null) from = [pin.x, pin.y]; }
+  if (step.last) { await sleep(1900); from = figPt('angel', 0.664, 0.326); const e = document.createElement('div'); e.className = 'pin big tap'; e.innerHTML = '<i></i>'; e.style.transform = `translate(${from[0]}px,${from[1]}px)`; $('#pins').appendChild(e); await new Promise(r => input.tapH = r); e.remove(); }
+  else if (pin) { pin.e.classList.add('big', 'tap'); updPins(0); await new Promise(r => { pin.e.onclick = r; input.tapH = r; }); pin.e.classList.remove('tap', 'big'); pin.e.onclick = null; if (pin.x != null) from = [pin.x, pin.y]; }
   else { const e = document.createElement('div'); e.className = 'pin big tap'; e.innerHTML = '<i></i>'; e.style.transform = `translate(${from[0]}px,${from[1]}px)`; $('#pins').appendChild(e); await new Promise(r => { e.onclick = r; input.tapH = r; }); e.remove(); }
   input.tapH = null; guide('');
-  const target = step.last ? [innerWidth / 2, innerHeight * 0.45] : to;
-  await new Promise(res => { const t0 = performance.now(); const tick = now => { const u = clamp((now - t0) / 1300, 0, 1), e = ss(0, 1, u); const x = from[0] + (target[0] - from[0]) * e, y = from[1] + (target[1] - from[1]) * e - Math.sin(u * Math.PI) * 120;
+  const target = step.last ? [innerWidth / 2, innerHeight * 0.45] : figPt('angel', 0.664, 0.326);
+  await new Promise(res => { const t0 = performance.now(); const tick = now => { const u = clamp((now - t0) / 1400, 0, 1), e = ss(0, 1, u); const x = from[0] + (target[0] - from[0]) * e, y = from[1] + (target[1] - from[1]) * e - Math.sin(u * Math.PI) * 110;
       FXS.sparks.push({ x, y, vx: 0, vy: 0, t: 0, life: 0.5, r: 16 + (step.last ? u * 40 : 0) }); if (u >= 1) { res(); return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
-  if (step.last) { burst(target[0], target[1], 50, 160); flashOn(); }
+  burst(target[0], target[1], step.last ? 50 : 18, step.last ? 160 : 60);
+  if (step.last) flashOn();
   else { setLamp(lamp.n + 1); $('#lamp').classList.remove('pop'); void $('#lamp').offsetWidth; $('#lamp').classList.add('pop'); }
-  if (step.from === '_b' || PINS.has('_b')) delPin('_b');
-  await sleep(500);
+  if (PINS.has('_b')) delPin('_b');
+  await sleep(1200);
+  if (shownHere) { fig('angel', 0); await sleep(600); }
 }
 async function chapterCard(ch) {
   const C = $('#card'); C.querySelector('b').textContent = ch.n; C.querySelector('strong').textContent = ch.name; C.querySelector('span').textContent = ch.sub;
@@ -308,6 +325,7 @@ async function exec(step, ch) {
       return;
     case 'now': hideBox(); cityLights(true); sp.time.now(); sp.time.rate = 1; return flyEngine('earth');
     case 'recap': return;
+    case 'fig': fig(step.who, step.v, step.at); if (step.v) await sleep(1200); return;
     case 'fin': hideBox(); $('#end').classList.add('on'); $('#credit').classList.remove('hide'); return new Promise(() => {});
   }
 }
@@ -326,7 +344,7 @@ async function playFrom(ci) {
 }
 /* 章のはじめ：その章の最初の場所にすぐいる状態にする（途中の章からはじめたとき用） */
 async function setupChapter(i) {
-  const ch = CHAPTERS[i]; cityLights(false); clearPins(); FXS.path = null; FXS.rainbow = null; FXS.marks = []; FXS.ladder = 0; flood.m.visible = false; flood.u.uA.value = 0; $('#hills').classList.remove('on'); sp.stars.u.uExp.value = 6.3;
+  const ch = CHAPTERS[i]; cityLights(false); fig('all', 0); clearPins(); FXS.path = null; FXS.rainbow = null; FXS.marks = []; FXS.ladder = 0; flood.m.visible = false; flood.u.uA.value = 0; $('#hills').classList.remove('on'); sp.stars.u.uExp.value = 6.3;
   setLamp(CHAPTERS.slice(0, i).reduce((n, c) => n + c.steps.filter(s => s.t === 'baton' && !s.last).length, 0)); $('#dark').style.opacity = 0; $('#place').textContent = '';
   if (ch.id === 'pro' || ch.id === 'creation') { if (geo.st.on || ch.id === 'pro') flyEngine('web', true); sp.time.rate = 0; return; }
   if (!geo.st.on) { geo.takeOver(); }
@@ -357,6 +375,7 @@ $('#ld').textContent = ''; $('#start').disabled = false;
 function chapterButtons() { const C = $('#chs'); C.innerHTML = ''; CHAPTERS.forEach((ch, i) => { const b = document.createElement('button'); b.textContent = ch.n + '　' + ch.name; const open = i === 0 || SAVE.done.includes(CHAPTERS[i - 1].id) || SAVE.done.includes(ch.id);
   b.disabled = !open; if (SAVE.done.includes(ch.id)) b.className = 'done'; b.onclick = () => begin(i); C.appendChild(b); }); }
 chapterButtons();
+for (const s of ['chars/god_face.png', 'chars/angel_face.png']) new Image().src = s;
 async function begin(i) {
   music.unlock();
   $('#title').classList.add('off'); $('#hud').classList.add('on'); $('#credit').classList.add('hide'); keepAwake();
