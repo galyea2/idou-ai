@@ -143,6 +143,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #face{display:none;width:44px;height:44px;border-radius:50%;margin:0 auto 6px;box-shadow:0 0 18px rgba(255,220,150,.35)}
 #face.on{display:block}
 #box.q #face{margin:0 0 8px}
+
+/* 読みこみ中：パラパラ漫画の小さな手帳（天使がランプを持って羽ばたく） */
+#loader{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;transition:opacity .9s}
+#loader.off{opacity:0;pointer-events:none}
+#book3{position:relative;width:132px;height:150px}
+#book3 .edge{position:absolute;left:6px;right:-6px;top:6px;bottom:-6px;border-radius:6px 10px 10px 6px;background:repeating-linear-gradient(90deg,#d8ccb0 0 2px,#efe5cc 2px 4px);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#book3 .pg{position:absolute;inset:0;border-radius:4px 10px 10px 4px;background:#f6eedb;box-shadow:inset 6px 0 10px -6px rgba(90,60,20,.45);overflow:hidden;transform-origin:left center;animation:jig .96s steps(1) infinite}
+#book3 .pg::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 17px,rgba(140,110,60,.12) 17px 18px)}
+#book3 svg{position:absolute;inset:6px 4px 4px 10px;width:calc(100% - 14px);height:calc(100% - 10px)}
+#book3 .f{opacity:0;animation:fr .96s steps(1) infinite}
+#book3 .flip{position:absolute;right:0;top:0;bottom:0;width:46%;background:linear-gradient(90deg,#efe4c8,#fbf5e6);border-radius:0 10px 10px 0;transform-origin:left center;animation:flip .16s ease-in infinite;opacity:.85;box-shadow:-4px 0 8px rgba(0,0,0,.15)}
+@keyframes fr{0%{opacity:1}16.66%{opacity:0}100%{opacity:0}}
+@keyframes jig{0%{transform:rotate(-.6deg)}33%{transform:rotate(.5deg) translateY(-1px)}66%{transform:rotate(-.2deg)}}
+@keyframes flip{0%{transform:perspective(300px) rotateY(0);opacity:.75}45%{transform:perspective(300px) rotateY(-150deg);opacity:0}100%{transform:perspective(300px) rotateY(-150deg);opacity:0}}
+#loader p{font-size:13px;letter-spacing:.3em;margin-right:-.3em;color:#e9d8a6;opacity:.85}
+#loader small{font:400 10.5px/1 system-ui,sans-serif;letter-spacing:.18em;opacity:.5;min-height:1em}
+@media (prefers-reduced-motion:reduce){#book3 .flip{display:none}#book3 .pg{animation:none}}
 /* はじめの画面・章のえらび */
 #title{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.1),rgba(0,0,0,.65));transition:opacity 1.2s}
 #title.off{opacity:0;pointer-events:none}
@@ -200,6 +217,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div id="resume"><button id="bResume">つづける</button></div>
 <p id="credit">聖書：口語訳（1955年）／ 人物の絵：Gemini（Nano Banana）で作成 ／ 星：HYG Database v4.1（CC BY-SA 4.0）／ 地球・天の川：NASA ／ 太陽・惑星・月：Solar System Scope（CC BY 4.0）／ 惑星の位置：JPL 近似軌道要素 ／ 古代の地名の位置は伝承・学説の一つによるおおよその場所</p>
 <div id="fade"></div><div id="flash"></div>
+<div id="loader"><div id="book3"><div class="edge"></div><div class="pg"><svg id="flipsvg" viewBox="0 0 120 130"></svg></div><div class="flip"></div></div><p>天使が向かっています</p><small id="ldp"></small></div>
+<script>
+/* パラパラ漫画のコマを作る（6コマ）：羽ばたき・上下のゆれ・ランプの炎 */
+(function(){var s=document.getElementById('flipsvg'),out='',W=[[-40,-55],[-15,-25],[12,8],[30,25],[8,0],[-20,-35]];
+for(var i=0;i<6;i++){var y=Math.sin(i/6*Math.PI*2)*4,a=W[i][0],b=W[i][1],fl=5+(i%3)*1.6;
+var wing=function(sx,ang){var r=ang*Math.PI/180,x2=sx*(26+Math.cos(r)*8),y2=-Math.sin(r)*26;return '<path d="M'+(sx*6)+' 0 C '+(sx*18)+' '+(y2*0.3-10)+' '+(x2)+' '+(y2-6)+' '+(x2+sx*4)+' '+(y2)+' C '+(x2-sx*2)+' '+(y2+12)+' '+(sx*16)+' 14 '+(sx*6)+' 12 Z" fill="#fffdf6" stroke="#5a4326" stroke-width="1.6" stroke-linejoin="round"/>'+'<path d="M'+(sx*10)+' 4 Q '+(sx*18)+' '+(y2*0.4)+' '+(x2-sx*2)+' '+(y2+4)+'" fill="none" stroke="#5a4326" stroke-width="1" opacity=".5"/>';};
+out+='<g class="f" style="animation-delay:'+(i*0.16)+'s"><g transform="translate(60,'+(58+y)+')">'+
+wing(-1,a)+wing(1,a)+
+'<path d="M-9 0 Q-12 26 -16 40 L16 40 Q12 26 9 0 Z" fill="#fbf7ee" stroke="#5a4326" stroke-width="1.6" stroke-linejoin="round"/>'+
+'<path d="M-10 26 L10 26" stroke="#c9a14a" stroke-width="2.2"/>'+
+'<circle cx="0" cy="-9" r="8.5" fill="#fbe6cf" stroke="#5a4326" stroke-width="1.6"/>'+
+'<path d="M-8.5 -11 Q-6 -20 0 -18.5 Q7 -20 8.5 -11 Q6 -15 0 -14 Q-6 -15 -8.5 -11Z" fill="#e7c37a" stroke="#5a4326" stroke-width="1"/>'+
+'<path d="M-3 -8 h1.4 M2 -8 h1.4" stroke="#5a4326" stroke-width="1.2" stroke-linecap="round"/><path d="M-2 -4 Q0 -2.6 2 -4" fill="none" stroke="#5a4326" stroke-width="1"/>'+
+'<ellipse cx="0" cy="-23" rx="9" ry="2.4" fill="none" stroke="#c9a14a" stroke-width="1.4"/>'+
+'<path d="M-6 19 Q0 23 6 19 L4 23 L-4 23Z" fill="#c9a14a" stroke="#5a4326" stroke-width="1.2"/>'+
+'<circle cx="0" cy="'+(16-fl*0.4)+'" r="'+(fl*1.8)+'" fill="#ffd98a" opacity=".35"/>'+
+'<path d="M0 '+(18-fl*1.4)+' Q3 '+(16-fl*0.4)+' 0 18 Q-3 '+(16-fl*0.4)+' 0 '+(18-fl*1.4)+'Z" fill="#ffb347" stroke="#a5551a" stroke-width=".8"/>'+
+'</g><path d="M'+(16+i*3)+' '+(112-i)+' q6 -4 12 0" fill="none" stroke="#b9a37a" stroke-width="1" opacity=".6"/>'+
+'<text x="104" y="124" font-size="8" fill="#9c8660" font-family="serif">'+(i+1)+'</text></g>';}
+s.innerHTML=out;})();
+</script>
+
 <script type="module" src="./main.js"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ const SAVE = (() => { let s = { done: [], cards: [] }; try { s = Object.assign(s
 const save = () => { try { localStorage.setItem('angel-baton.v1', JSON.stringify(SAVE)); } catch (e) {} };
 
 /* ---------- 宇宙 ---------- */
-const sp = await createSpace({ canvas: $('#c'), base: './', onProgress: t => $('#ld').textContent = t });
+const sp = await createSpace({ canvas: $('#c'), base: './', onProgress: t => { $('#ld').textContent = t; const p = $('#ldp'); if (p) p.textContent = t; } });
 const geo = makeGeoCam(sp);
 window.__sp = sp; window.__geo = geo;
 sp.time.rate = 0;
@@ -384,6 +384,8 @@ sp.jump('web'); sp.view.yaw = 0.3;
 requestAnimationFrame(loop);
 setTimeout(() => fade(0), 300);
 $('#ld').textContent = ''; $('#start').disabled = false;
+/* 読みこみが終わったら、パラパラ漫画を消す */
+{ const L = $('#loader'); L.classList.add('off'); setTimeout(() => L.remove(), 1000); }
 function chapterButtons() { const C = $('#chs'); C.innerHTML = ''; CHAPTERS.forEach((ch, i) => { const b = document.createElement('button'); b.textContent = ch.n + '　' + ch.name; const open = i === 0 || SAVE.done.includes(CHAPTERS[i - 1].id) || SAVE.done.includes(ch.id);
   b.disabled = !open; if (SAVE.done.includes(ch.id)) b.className = 'done'; b.onclick = () => begin(i); C.appendChild(b); }); }
 chapterButtons();
