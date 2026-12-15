@@ -63,9 +63,9 @@ const music = makeMusic();
 $('#bSnd').onclick = () => { music.setOn(!music.on); $('#sw').style.opacity = music.on ? 1 : 0; };
 
 /* ---------- 人物の絵（Gemini / Nano Banana）。絵ができた人物は chars/ に「名前.webp」「名前_face.png」を置いて HAVE に足すだけで出てくる ---------- */
-const HAVE = new Set(['adam', 'eve', 'cain', 'enoch', 'noah', 'abraham', 'sarah', 'hagar', 'isaac', 'rebekah', 'jacob', 'esau', 'joseph']);
-const PIN_ART = { adam: 'adam', eve: 'eve', cain: 'cain', seth: 'seth', enoch: 'enoch', noah: 'noah', ark: 'noah', abram: 'abraham', sarah: 'sarah', hagar: 'hagar', isaac: 'isaac', rebekah: 'rebekah', jacob: 'jacob', jacob2: 'jacob', esau: 'esau', joseph: 'joseph' };
-const NAME_ART = { 'アダム': 'adam', 'エバ': 'eve', 'カイン': 'cain', 'エノク': 'enoch', 'ノア': 'noah', 'アブラハム': 'abraham', 'サラ': 'sarah', 'ハガル': 'hagar', 'イサク': 'isaac', 'リベカ': 'rebekah', 'ヤコブ': 'jacob', 'エサウ': 'esau', 'ヨセフ': 'joseph' };
+const HAVE = new Set(['adam', 'eve', 'cain', 'enoch', 'noah', 'abraham', 'sarah', 'hagar', 'isaac', 'rebekah', 'jacob', 'esau', 'joseph', 'brothers']);
+const PIN_ART = { adam: 'adam', eve: 'eve', cain: 'cain', seth: 'seth', enoch: 'enoch', noah: 'noah', ark: 'noah', abram: 'abraham', sarah: 'sarah', hagar: 'hagar', isaac: 'isaac', rebekah: 'rebekah', jacob: 'jacob', jacob2: 'jacob', esau: 'esau', joseph: 'joseph', bros: 'brothers' };
+const NAME_ART = { 'アダム': 'adam', 'エバ': 'eve', 'カイン': 'cain', 'エノク': 'enoch', 'ノア': 'noah', 'アブラハム': 'abraham', 'サラ': 'sarah', 'ハガル': 'hagar', 'イサク': 'isaac', 'リベカ': 'rebekah', 'ヤコブ': 'jacob', 'エサウ': 'esau', 'ヨセフ': 'joseph', '兄たち': 'brothers' };
 let personNow = null;
 function showPerson(k) { if (!k || !HAVE.has(k)) return; const e = $('#fPerson'); if (personNow === k && e.classList.contains('on')) return;
   const go = () => { e.src = `chars/${k}.webp`; personNow = k; e.classList.add('on'); };
